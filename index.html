@@ -2,781 +2,657 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anorganik Kimyo — Nazariya, Kartalar va Test</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kimyo Nazariya — Interaktiv Mini Ilova</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
-      --bg: #f3f6fa;
+      --bg: #f4f7fb;
       --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --accent: #0284c7;
-      --accent-2: #0f766e;
-      --accent-text: #ffffff;
-      --border: #e2e8f0;
-      --ok: #16a34a;
-      --err: #dc2626;
-      --chip: rgba(2, 132, 199, 0.11);
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #0f766e;
+      --primary-light: #ccfbf1;
+      --accent: #d97706;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --border: #e5e7eb;
+      --shadow: 0 8px 24px rgba(15, 118, 110, 0.08);
     }
 
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 14px;
-      padding-bottom: 52px;
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #14b8a6;
+      --primary-light: rgba(20, 184, 166, 0.16);
+      --border: #334155;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
-    .header {
-      background: linear-gradient(135deg, #0369a1, #0f766e);
-      color: #fff;
-      border-radius: 16px;
-      padding: 16px 18px;
-      margin-bottom: 12px;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; transition: background 0.25s, color 0.25s; }
 
-    .header h1 {
-      margin: 0 0 4px;
-      font-size: 20px;
+    header {
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: #fff; padding: 18px 16px 16px; border-radius: 0 0 22px 22px;
+      box-shadow: var(--shadow); position: sticky; top: 0; z-index: 20;
     }
+    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 19px; font-weight: 800; letter-spacing: 0.2px; }
+    .brand span { opacity: 0.85; font-weight: 500; font-size: 12px; display: block; }
+    .theme-btn {
+      background: rgba(255,255,255,0.18); border: none; color: #fff;
+      padding: 7px 10px; border-radius: 10px; cursor: pointer; font-size: 14px;
+    }
+    .progress-wrap { margin-top: 12px; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; opacity: 0.95; }
+    .progress-bar { height: 7px; background: rgba(255,255,255,0.28); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: #fde68a; width: 0%; transition: width 0.4s ease; }
 
-    .header p {
-      margin: 0;
-      font-size: 13px;
-      opacity: 0.94;
-    }
-
-    .stats-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-    }
-
-    .stat-pill {
-      background: rgba(255, 255, 255, 0.18);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: var(--bg);
-      padding: 4px 0 8px;
-    }
-
-    .tab-btn {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      padding: 10px 8px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-    }
+    main { padding: 14px; max-width: 720px; margin: 0 auto; }
+    .section { display: none; animation: fadeIn 0.25s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
     .search-box {
-      width: 100%;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 14px;
-      margin-bottom: 10px;
-      outline: none;
+      width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 14px; margin-bottom: 12px; outline: none;
     }
-
-    .filter-row {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 10px;
+    .pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; scrollbar-width: none; }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      white-space: nowrap; padding: 7px 14px; border-radius: 99px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
     }
-
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .chip.active {
-      background: var(--accent-2);
-      color: #fff;
-      border-color: var(--accent-2);
-    }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 15px; margin-bottom: 12px; box-shadow: var(--shadow);
     }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .card h3 {
-      margin: 0 0 6px;
-      font-size: 15px;
-    }
-
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 8px;
-      background: var(--chip);
-      color: var(--accent);
-      white-space: nowrap;
+      font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 99px;
+      background: var(--primary-light); color: var(--primary); white-space: nowrap;
     }
-
-    .card p {
-      margin: 0;
-      font-size: 13.5px;
-      line-height: 1.55;
-      color: var(--muted);
-    }
-
-    .formula {
-      margin-top: 8px;
-      display: inline-block;
-      background: var(--chip);
-      color: var(--accent);
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 12.5px;
-    }
-
-    .check-btn {
-      margin-top: 10px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--text);
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .check-btn.done {
-      background: rgba(22, 163, 74, 0.14);
-      border-color: var(--ok);
-      color: var(--ok);
-    }
-
-    .flashcard {
-      min-height: 165px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      cursor: pointer;
-    }
-
-    .flashcard .label {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .flashcard .term {
-      font-size: 17px;
-      font-weight: 700;
-      line-height: 1.45;
-    }
-
-    .row {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
+    .badge.done { background: #dcfce7; color: #15803d; }
+    .card h3 { font-size: 16px; margin-bottom: 4px; }
+    .card p { font-size: 13.5px; color: var(--muted); line-height: 1.5; margin: 6px 0; }
+    .formula-box {
+      background: var(--primary-light); color: var(--text); padding: 9px 12px;
+      border-radius: 10px; font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 13px; font-weight: 600; margin: 8px 0; border-left: 3px solid var(--primary);
     }
 
     .btn {
-      flex: 1;
-      border: none;
-      border-radius: 12px;
-      padding: 11px;
-      font-weight: 700;
-      font-size: 13.5px;
-      cursor: pointer;
-      background: var(--accent);
-      color: var(--accent-text);
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      width: 100%; padding: 11px 14px; border-radius: 12px; border: none;
+      background: var(--primary); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 8px;
     }
+    .btn.secondary { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn.gold { background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .btn.secondary {
-      background: var(--border);
-      color: var(--text);
+    /* Quiz styles */
+    .quiz-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; font-weight: 700; }
+    .timer { background: #fef3c7; color: #b45309; padding: 5px 10px; border-radius: 99px; }
+    .timer.low { background: #fee2e2; color: #b91c1c; }
+    .option-btn {
+      width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 8px;
+      border-radius: 12px; border: 1.5px solid var(--border); background: var(--card);
+      color: var(--text); font-size: 14px; cursor: pointer; transition: 0.15s;
     }
+    .option-btn:hover { border-color: var(--primary); }
+    .option-btn.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; font-weight: 700; }
+    .option-btn.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
 
-    .option {
-      width: 100%;
-      text-align: left;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 11px 12px;
-      margin-top: 8px;
-      font-size: 14px;
-      cursor: pointer;
+    /* Games */
+    .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .match-item {
+      padding: 12px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: var(--card); text-align: center; font-weight: 600; font-size: 13.5px; cursor: pointer;
     }
+    .match-item.selected { border-color: var(--primary); background: var(--primary-light); }
+    .match-item.matched { border-color: var(--success); background: #dcfce7; color: #14532d; pointer-events: none; }
 
-    .option.correct {
-      border-color: var(--ok);
-      background: rgba(22, 163, 74, 0.14);
+    /* Certificate */
+    .cert-frame {
+      background: #fffdf7; color: #1f2937; border: 8px double #0f766e;
+      border-radius: 14px; padding: 22px 18px; text-align: center; position: relative;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.12); overflow: hidden;
     }
-
-    .option.wrong {
-      border-color: var(--err);
-      background: rgba(220, 38, 38, 0.14);
+    .cert-title { font-size: 22px; font-weight: 900; color: #0f766e; letter-spacing: 1px; margin-top: 6px; }
+    .cert-sub { font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 14px; }
+    .cert-name {
+      font-size: 24px; font-weight: 800; color: #111827; border-bottom: 2px solid #d97706;
+      display: inline-block; padding: 4px 18px; margin: 10px 0;
     }
-
-    .explain {
-      margin-top: 10px;
-      font-size: 13px;
-      line-height: 1.45;
-      color: var(--text);
-      background: var(--chip);
-      padding: 10px;
-      border-radius: 10px;
+    .cert-body { font-size: 13px; color: #374151; line-height: 1.6; max-width: 440px; margin: 8px auto 16px; }
+    .cert-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; gap: 8px; }
+    .seal {
+      width: 96px; height: 96px; border: 3px dashed #0f766e; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 8.5px; font-weight: 800; color: #0f766e; transform: rotate(-10deg);
+      background: rgba(15, 118, 110, 0.06); padding: 6px; text-align: center; line-height: 1.25;
     }
+    #qrcode { background: #fff; padding: 6px; border-radius: 8px; border: 1px solid #e5e7eb; }
+    .cert-meta { font-size: 11px; color: #4b5563; text-align: left; }
 
-    .confetti-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 999;
+    /* Bottom Nav */
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px; z-index: 30;
     }
-
-    .confetti-piece {
-      position: absolute;
-      top: -18px;
-      width: 10px;
-      height: 16px;
-      border-radius: 2px;
-      opacity: 0.95;
-      animation: confettiFall var(--dur, 2.8s) cubic-bezier(0.22, 0.61, 0.36, 1) var(--delay, 0s) forwards;
+    .nav-btn {
+      background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
     }
+    .nav-btn .ico { font-size: 18px; }
+    .nav-btn.active { color: var(--primary); }
 
-    @keyframes confettiFall {
-      0% {
-        transform: translate3d(0, 0, 0) rotate(0deg);
-        opacity: 1;
-      }
-      85% {
-        opacity: 1;
-      }
-      100% {
-        transform: translate3d(var(--drift, 0px), 105vh, 0) rotate(var(--spin, 720deg));
-        opacity: 0;
-      }
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 16px;
     }
-
-    .hidden { display: none; }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card); color: var(--text); border-radius: 20px; padding: 20px;
+      width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
   </style>
 </head>
 <body>
-  <div class="confetti-layer hidden" id="confettiLayer" aria-hidden="true"></div>
-  <div class="header">
-    <h1>Anorganik Kimyo — Nazariya</h1>
-    <p id="subtitle">Telegram Mini Ilova • To‘liq konspekt, kartalar va test</p>
-    <div class="stats-bar">
-      <div class="stat-pill" id="statTopics">Mavzular: 0</div>
-      <div class="stat-pill" id="statLearned">O‘qildi: 0</div>
-      <div class="stat-pill" id="statBest">Eng yaxshi test: 0</div>
-    </div>
+
+<header>
+  <div class="header-top">
+    <div class="brand">⚗️ Kimyo Nazariya<span>7–11-sinf interaktiv o‘quv platformasi</span></div>
+    <button class="theme-btn" id="themeBtn" title="Mavzuni almashtirish">🌙</button>
   </div>
-
-  <div class="tabs">
-    <button class="tab-btn active" data-tab="theory">Nazariya</button>
-    <button class="tab-btn" data-tab="cards">Kartalar</button>
-    <button class="tab-btn" data-tab="quiz">Test</button>
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span>O‘qish progressi</span>
+      <span id="progressText">0 / 0 mavzu (0%)</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
   </div>
+</header>
 
-  <section id="theory">
-    <input class="search-box" id="searchInput" type="text" placeholder="Mavzu, formula yoki kalit so‘z qidiring..." />
-    <div class="filter-row" id="categoryChips"></div>
-    <div id="theoryList"></div>
+<main>
+  <!-- 1. MAVZULAR -->
+  <section id="tab-topics" class="section active">
+    <input type="text" id="searchInput" class="search-box" placeholder="🔍 Mavzu, formula yoki reaksiya qidiring..." />
+    <div class="pills" id="gradePills"></div>
+    <div id="topicsList"></div>
   </section>
 
-  <section id="cards" class="hidden">
-    <div class="card flashcard" id="flashcard">
-      <div class="label" id="fcLabel">Savol (bosib javobni ko‘ring)</div>
-      <div class="term" id="fcText"></div>
+  <!-- 2. TESTLAR -->
+  <section id="tab-tests" class="section">
+    <div id="quizMenu"></div>
+    <div id="quizStage" style="display:none;"></div>
+  </section>
+
+  <!-- 3. O'YINLAR -->
+  <section id="tab-games" class="section">
+    <div class="card">
+      <h3>🎮 Formula — Nom juftligini top</h3>
+      <p>Chapdan formulani, o‘ngdan uning nomini tanlang. Ball to‘plang!</p>
+      <div style="font-size:13px;font-weight:700;color:var(--primary);" id="matchScore">Ball: 0 | Topildi: 0 / 5</div>
+      <div class="match-grid" id="matchGrid"></div>
+      <button class="btn secondary" onclick="initMatchGame()">🔄 Yangi raund</button>
     </div>
-    <div class="row">
-      <button class="btn secondary" id="prevCard">Oldingi</button>
-      <button class="btn secondary" id="shuffleCard">Aralashtir</button>
-      <button class="btn" id="nextCard">Keyingi</button>
+
+    <div class="card">
+      <h3>🧪 Tezkor sifat reaksiyasi</h3>
+      <p id="rxnQuestion">Savol yuklanmoqda...</p>
+      <div style="font-size:12px;color:var(--accent);font-weight:700;margin-bottom:8px;" id="rxnStreak">Seriya: 0 🔥</div>
+      <div id="rxnOptions"></div>
     </div>
   </section>
 
-  <section id="quiz" class="hidden">
-    <div id="quizBox"></div>
-  </section>
+  <!-- 4. PROFIL VA SERTIFIKAT -->
+  <section id="tab-profile" class="section">
+    <div class="card">
+      <h3>👤 O‘quvchi profili</h3>
+      <p>Sertifikatda chiqadigan rasmiy ism-familiyangizni kiriting:</p>
+      <input type="text" id="studentName" class="search-box" placeholder="Masalan: Karimova Madina" style="margin-bottom:8px;" />
+      <button class="btn" onclick="saveName()">💾 Saqlash</button>
+      <p style="margin-top:10px;font-size:13px;" id="profileStats"></p>
+    </div>
 
-  <script>
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      const tp = tg.themeParams || {};
-      const r = document.documentElement.style;
-      if (tp.bg_color) r.setProperty("--bg", tp.bg_color);
-      if (tp.secondary_bg_color) r.setProperty("--card", tp.secondary_bg_color);
-      if (tp.text_color) r.setProperty("--text", tp.text_color);
-      if (tp.hint_color) r.setProperty("--muted", tp.hint_color);
-      if (tp.button_color) r.setProperty("--accent", tp.button_color);
-      if (tp.button_text_color) r.setProperty("--accent-text", tp.button_text_color);
+    <div class="card" id="certLockedCard">
+      <h3>🔒 QR kodli sertifikat</h3>
+      <p>Sertifikatni olish uchun istalgan sinf bo‘limi yoki <b>Yakuniy imtihon</b> testidan <b>100%</b> natija oling.</p>
+      <div style="font-size:13px;font-weight:700;color:var(--primary);" id="bestScoreText">Eng yaxshi natija: 0%</div>
+      <button class="btn gold" onclick="switchTab('tests')">🏆 Test ishlashga o‘tish</button>
+    </div>
 
-      const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
-      if (user && user.first_name) {
-        document.getElementById("subtitle").textContent =
-          `Salom, ${user.first_name}! Anorganik kimyoni mustahkamlang.`;
-      }
-    }
-
-    const categories = [
-      "Barchasi",
-      "Atom va Davriylik",
-      "Bog‘lanish",
-      "Sinfga ajratish",
-      "Reaksiyalar",
-      "Eritmalar",
-      "Metall va Nometallar"
-    ];
-
-    const theoryData = [
-      {
-        id: "t1", cat: "Atom va Davriylik",
-        title: "Atom tuzilishi va zarrachalar",
-        text: "Yadro proton (p⁺, zaryadi +1) va neytron (n⁰, zaryadsiz)dan iborat; atrofida elektron (e⁻, zaryadi -1) qobiqlari joylashgan. Izotoplar — protoni bir xil, neytroni har xil atomlar.",
-        formula: "A = Z + N  (Massa = Proton + Neytron)"
-      },
-      {
-        id: "t2", cat: "Atom va Davriylik",
-        title: "Elektron konfiguratsiya va kvant sonlari",
-        text: "Bosh kvant soni (n) qobiqni, orbital (l) shaklni (s, p, d, f), magnit (m) fazoviy yo‘nalishni, spin (s) elektron yo‘nalishini bildiradi. Pauli tamoyili: bir orbitalda max 2 ta qarama-qarshi spinli elektron.",
-        formula: "Max elektronlar: 2n²  |  s:2, p:6, d:10, f:14"
-      },
-      {
-        id: "t3", cat: "Atom va Davriylik",
-        title: "Davriy qonun va davriy xossalar",
-        text: "Davr bo‘yicha chapdan o‘ngga: radius kamayadi, elektrmanfiylik va metallmaslik ortadi. Guruh bo‘yicha yuqoridan pastga: radius ortadi, metallik xossasi kuchayadi.",
-        formula: "χ(F) ≈ 4.0 (eng yuqori elektrmanfiylik)"
-      },
-      {
-        id: "t4", cat: "Bog‘lanish",
-        title: "Kimyoviy bog‘lanish turlari",
-        text: "Ion bog‘lanish — elektronlarning ko‘chishi (Δχ katta). Kovalent bog‘lanish — umumiy elektron jufti (qutbsiz: O₂, N₂; qutbli: HCl, H₂O). Metall bog‘lanish — metall kationlari va erkin elektronlar.",
-        formula: "σ (birinchi bog‘) • π (qo‘shimcha bog‘)"
-      },
-      {
-        id: "t5", cat: "Bog‘lanish",
-        title: "Oksidlanish darajasi (OD)",
-        text: "Shartli zaryad. Ishqoriy metallar +1, ishqoriy-er metallari +2, ftor doim -1, kislorod odatda -2 (peroksidda -1, OF₂ da +2), vodorod odatda +1 (gidridda -1).",
-        formula: "Neytral molekulada OD yig‘indisi = 0"
-      },
-      {
-        id: "t6", cat: "Sinfga ajratish",
-        title: "Oksidlar va ularning turlari",
-        text: "Ikki elementdan iborat, biri kislorod (-2) bo‘lgan birikmalar. Tuz hosil qiluvchi: asosli (metal OD ≥ +3 emas, ko‘pincha +1..+2), kislotali (nometal/yuqori OD), amfoter (ZnO, Al₂O₃, BeO, Cr₂O₃). Tuz hosil qilmaydigan: CO, NO, N₂O.",
-        formula: "Asosli + kislota → tuz + H₂O"
-      },
-      {
-        id: "t7", cat: "Sinfga ajratish",
-        title: "Asoslar va amfoter gidroksidlar",
-        text: "Metall atomi va OH⁻ guruhidan iborat. Ishqorlar (suvda eriydi: LiOH, NaOH, KOH, Ba(OH)₂, Ca(OH)₂) indikatorlarni o‘zgartiradi. Amfoter gidroksidlar ham kislota, ham ishqor bilan reaksiyaga kirishadi.",
-        formula: "Al(OH)₃ + 3HCl → AlCl₃ + 3H₂O"
-      },
-      {
-        id: "t8", cat: "Sinfga ajratish",
-        title: "Kislotalar",
-        text: "Vodorod kationi (H⁺) va kislota qoldig‘idan iborat. Kislorodsiz (HCl, H₂S) va kislorodli (HNO₃, H₂SO₄, H₃PO₄); kuchli (HCl, H₂SO₄, HNO₃) va kuchsiz (H₂CO₃, H₂S, H₃PO₄).",
-        formula: "Kislota + asos → tuz + H₂O (neytrallanish)"
-      },
-      {
-        id: "t9", cat: "Sinfga ajratish",
-        title: "Tuzlar",
-        text: "O‘rta (NaCl, CaCO₃), nordon (NaHCO₃, NaHSO₄), asosli (CuOHCl, (CuOH)₂CO₃), qo‘sh (KAl(SO₄)₂) va kompleks tuzlar.",
-        formula: "Fe + CuSO₄ → FeSO₄ + Cu"
-      },
-      {
-        id: "t10", cat: "Reaksiyalar",
-        title: "Oksidlanish-qaytarilish reaksiyalari (OQR)",
-        text: "Oksidlanish — elektron berish (OD ortadi). Qaytarilish — elektron olish (OD kamayadi). Oksidlovchi qaytariladi, qaytaruvchi oksidlanadi.",
-        formula: "Zn⁰ - 2e⁻ → Zn⁺² (oksidlanish)"
-      },
-      {
-        id: "t11", cat: "Reaksiyalar",
-        title: "Reaksiya tezligi va kimyoviy muvozanat",
-        text: "Tezlikka konsentratsiya, harorat, sirt yuzasi va katalizator ta’sir etadi. Le Shatelye prinsipi: muvozanat tashqi ta’sirni kamaytiruvchi yo‘nalishga siljiydi.",
-        formula: "Vant-Goff: v₂ = v₁ · γ^((T₂-T₁)/10)"
-      },
-      {
-        id: "t12", cat: "Eritmalar",
-        title: "Elektrolitik dissotsiatsiya va gidroliz",
-        text: "Kuchli elektrolitlar to‘liq, kuchsizlari qisman ionlarga ajraladi. Kuchsiz kislota/asos tuzlarining suv bilan ta’sirlashuvi gidroliz deyiladi (pH < 7, = 7, > 7).",
-        formula: "ω = m(modda) / m(eritma) · 100%"
-      },
-      {
-        id: "t13", cat: "Metall va Nometallar",
-        title: "Metallarning kuchlanish qatori va korroziya",
-        text: "H₂ gacha bo‘lgan metallar kislotalardan H₂ ni siqib chiqaradi. Elektrokimyoviy korroziya — nam muhitda galvanik juft hosil bo‘lib yemirilish; protektor va qoplamalar bilan himoyalanadi.",
-        formula: "K, Na, Ca, Mg, Al ... H₂ ... Cu, Ag, Au"
-      },
-      {
-        id: "t14", cat: "Metall va Nometallar",
-        title: "Galogenlar, xalkogenlar va azot guruhi",
-        text: "F₂ eng kuchli oksidlovchi (suvni ham oksidlaydi). H₂SO₄ (kons.) qizdirilganda mis va kumush bilan reaksiyaga kirishadi (SO₂ ajraladi). NH₃ — kuchsiz asos; HNO₃ (kons.) Al, Fe, Cr ni passivlaydi.",
-        formula: "Cu + 2H₂SO₄(kons.) → CuSO₄ + SO₂↑ + 2H₂O"
-      }
-    ];
-
-    const flashData = [
-      { q: "Izotoplar vs Izobarlar", a: "Izotoplar: Z bir xil, A har xil. Izobarlar: A bir xil, Z har xil." },
-      { q: "Amfoter oksidlarga 3 ta misol", a: "ZnO, Al₂O₃, BeO (shuningdek Cr₂O₃, PbO)." },
-      { q: "Tuz hosil qilmaydigan oksidlar", a: "CO, NO, N₂O, SiO." },
-      { q: "Kuchli kislotalar (asosiy)", a: "HCl, HBr, HI, HNO₃, H₂SO₄, HClO₄." },
-      { q: "Qaysi metallar kons. HNO₃ da passivlanadi?", a: "Al, Fe, Cr (oddiy haroratda)." },
-      { q: "Oksidlovchi nima?", a: "Elektron biriktirib oluvchi zarracha; o‘zi qaytariladi." },
-      { q: "Neytrallanish reaksiyasi", a: "Kislota + asos → tuz + suv (H⁺ + OH⁻ → H₂O)." },
-      { q: "Gidroksidlarning kuchsizlanish yo‘nalishi", a: "Davr bo‘yicha chapdan o‘ngga asosiy xossa kamayadi, kislotali ortadi." }
-    ];
-
-    const quizData = [
-      {
-        q: "Qaysi oksid amfoter hisoblanadi?",
-        opts: ["Na₂O", "SO₃", "ZnO", "CO"],
-        ans: 2,
-        exp: "ZnO kislotalar bilan ham, ishqorlar bilan ham reaksiyaga kirishadi."
-      },
-      {
-        q: "Quyidagilardan qaysi biri tuz hosil qilmaydigan oksid?",
-        opts: ["N₂O₅", "NO", "P₂O₅", "CaO"],
-        ans: 1,
-        exp: "NO, N₂O va CO tuz hosil qilmaydigan oksidlardir."
-      },
-      {
-        q: "H₂O₂ (vodorod peroksid)da kislorodning oksidlanish darajasi qancha?",
-        opts: ["-2", "-1", "+1", "+2"],
-        ans: 1,
-        exp: "Peroksidlarda kislorod -1 oksidlanish darajasiga ega."
-      },
-      {
-        q: "Davr bo‘yicha chapdan o‘ngga harakatlanganda atom radiusi qanday o‘zgaradi?",
-        opts: ["Ortiqcha o‘zgaradi", "Ortadi", "Kamayadi", "0 ga teng bo‘ladi"],
-        ans: 2,
-        exp: "Yadro zaryadi ortishi elektronlarni kuchliroq tortadi, radius kamayadi."
-      },
-      {
-        q: "Qaysi metall suyultirilgan HCl dan vodorodni siqib chiqara olmaydi?",
-        opts: ["Zn", "Mg", "Fe", "Cu"],
-        ans: 3,
-        exp: "Cu kuchlanish qatorida H₂ dan keyin turadi."
-      },
-      {
-        q: "Oksidlanish jarayonida nima sodir bo‘ladi?",
-        opts: ["Elektron olinadi", "Elektron beriladi", "OD kamayadi", "Faqat proton almashadi"],
-        ans: 1,
-        exp: "Oksidlanish — elektron berish (oksidlanish darajasi ortadi)."
-      },
-      {
-        q: "NaHCO₃ qanday tuz turiga kiradi?",
-        opts: ["O‘rta tuz", "Nordon tuz", "Asosli tuz", "Qo‘sh tuz"],
-        ans: 1,
-        exp: "Tarkibida almashtirilmagan vodorod atomi borligi uchun nordon tuz (gidrokarbonat)."
-      },
-      {
-        q: "Oddiy haroratda konsentrlangan HNO₃ da qaysi metallar passivlanadi?",
-        opts: ["Cu, Ag, Au", "Al, Fe, Cr", "Na, K, Ca", "Zn, Mg, Ba"],
-        ans: 1,
-        exp: "Al, Fe va Cr sirtida himoya oksid pardasi hosil bo‘lib passivlanadi."
-      }
-    ];
-
-    const STORAGE_KEY = "kimyo_anorganik_state_v1";
-    const defaultState = { learned: [], bestScore: 0 };
-    let state = defaultState;
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      if (saved) state = { ...defaultState, ...saved };
-    } catch (_) {}
-
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
-      updateStats();
-    }
-
-    function updateStats() {
-      document.getElementById("statTopics").textContent = `Mavzular: ${theoryData.length}`;
-      document.getElementById("statLearned").textContent = `O‘qildi: ${state.learned.length}/${theoryData.length}`;
-      document.getElementById("statBest").textContent = `Eng yaxshi test: ${state.bestScore}/${quizData.length}`;
-    }
-
-    // Chips
-    let activeCat = "Barchasi";
-    let searchQuery = "";
-    const chipsEl = document.getElementById("categoryChips");
-    chipsEl.innerHTML = categories.map(c =>
-      `<button class="chip ${c === activeCat ? "active" : ""}" data-cat="${c}">${c}</button>`
-    ).join("");
-
-    chipsEl.querySelectorAll(".chip").forEach(btn => {
-      btn.onclick = () => {
-        activeCat = btn.dataset.cat;
-        chipsEl.querySelectorAll(".chip").forEach(b => b.classList.toggle("active", b.dataset.cat === activeCat));
-        renderTheory();
-      };
-    });
-
-    document.getElementById("searchInput").oninput = (e) => {
-      searchQuery = e.target.value.trim().toLowerCase();
-      renderTheory();
-    };
-
-    function renderTheory() {
-      const list = theoryData.filter(item => {
-        const catOk = activeCat === "Barchasi" || item.cat === activeCat;
-        const text = `${item.title} ${item.text} ${item.formula} ${item.cat}`.toLowerCase();
-        return catOk && (!searchQuery || text.includes(searchQuery));
-      });
-
-      const container = document.getElementById("theoryList");
-      if (!list.length) {
-        container.innerHTML = `<div class="card"><p>Mos mavzu topilmadi.</p></div>`;
-        return;
-      }
-
-      container.innerHTML = list.map(item => {
-        const done = state.learned.includes(item.id);
-        return `
-          <div class="card">
-            <div class="card-top">
-              <h3>${item.title}</h3>
-              <span class="badge">${item.cat}</span>
-            </div>
-            <p>${item.text}</p>
-            <div class="formula">${item.formula}</div>
-            <div>
-              <button class="check-btn ${done ? "done" : ""}" data-id="${item.id}">
-                ${done ? "✓ O‘qilgan" : "O‘qilgan deb belgilash"}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      container.querySelectorAll(".check-btn").forEach(btn => {
-        btn.onclick = () => {
-          const id = btn.dataset.id;
-          if (state.learned.includes(id)) {
-            state.learned = state.learned.filter(x => x !== id);
-          } else {
-            state.learned.push(id);
-          }
-          saveState();
-          renderTheory();
-        };
-      });
-    }
-
-    // Flashcards
-    let deck = flashData.map((_, i) => i);
-    let fcPos = 0;
-    let showAnswer = false;
-    const fcLabel = document.getElementById("fcLabel");
-    const fcText = document.getElementById("fcText");
-
-    function renderCard() {
-      const item = flashData[deck[fcPos]];
-      fcLabel.textContent = showAnswer
-        ? `Javob (${fcPos + 1}/${deck.length})`
-        : `Savol (${fcPos + 1}/${deck.length}) — bosib javobni ko‘ring`;
-      fcText.textContent = showAnswer ? item.a : item.q;
-    }
-
-    document.getElementById("flashcard").onclick = () => { showAnswer = !showAnswer; renderCard(); };
-    document.getElementById("prevCard").onclick = () => {
-      fcPos = (fcPos - 1 + deck.length) % deck.length;
-      showAnswer = false;
-      renderCard();
-    };
-    document.getElementById("nextCard").onclick = () => {
-      fcPos = (fcPos + 1) % deck.length;
-      showAnswer = false;
-      renderCard();
-    };
-    document.getElementById("shuffleCard").onclick = () => {
-      for (let i = deck.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [deck[i], deck[j]] = [deck[j], deck[i]];
-      }
-      fcPos = 0;
-      showAnswer = false;
-      renderCard();
-    };
-
-    function launchConfetti() {
-      const layer = document.getElementById("confettiLayer");
-      if (!layer) return;
-      layer.innerHTML = "";
-      layer.classList.remove("hidden");
-
-      const colors = ["#0284c7", "#0f766e", "#f59e0b", "#ec4899", "#22c55e", "#eab308", "#8b5cf6"];
-      const count = 90;
-      let maxMs = 0;
-
-      for (let i = 0; i < count; i++) {
-        const piece = document.createElement("span");
-        piece.className = "confetti-piece";
-        const left = Math.random() * 100;
-        const dur = 2.1 + Math.random() * 1.6;
-        const delay = Math.random() * 0.45;
-        const drift = (Math.random() - 0.5) * 180;
-        const spin = (Math.random() > 0.5 ? 1 : -1) * (540 + Math.random() * 540);
-        const w = 7 + Math.random() * 7;
-        const h = 10 + Math.random() * 10;
-
-        piece.style.left = `${left}%`;
-        piece.style.width = `${w}px`;
-        piece.style.height = `${h}px`;
-        piece.style.background = colors[i % colors.length];
-        piece.style.setProperty("--dur", `${dur.toFixed(2)}s`);
-        piece.style.setProperty("--delay", `${delay.toFixed(2)}s`);
-        piece.style.setProperty("--drift", `${drift.toFixed(0)}px`);
-        piece.style.setProperty("--spin", `${spin.toFixed(0)}deg`);
-        if (i % 3 === 0) piece.style.borderRadius = "999px";
-
-        layer.appendChild(piece);
-        maxMs = Math.max(maxMs, (dur + delay) * 1000);
-      }
-
-      window.clearTimeout(launchConfetti._timer);
-      launchConfetti._timer = window.setTimeout(() => {
-        layer.innerHTML = "";
-        layer.classList.add("hidden");
-      }, maxMs + 120);
-    }
-
-    // Quiz
-    let qIndex = 0;
-    let score = 0;
-    let answered = false;
-    const quizBox = document.getElementById("quizBox");
-
-    function renderQuiz() {
-      if (qIndex >= quizData.length) {
-        if (score > state.bestScore) state.bestScore = score;
-        saveState();
-        const percent = Math.round((score / quizData.length) * 100);
-        const perfect = score === quizData.length;
-        if (perfect) {
-          launchConfetti();
-          if (tg && tg.HapticFeedback) {
-            try { tg.HapticFeedback.notificationOccurred("success"); } catch (_) {}
-          }
-        }
-        quizBox.innerHTML = `
-          <div class="card">
-            <h3>${perfect ? "🎉 Tabriklaymiz! 100% to‘g‘ri!" : "Test yakunlandi!"}</h3>
-            <p>${perfect ? "Barcha savollarga to‘g‘ri javob berdingiz! " : ""}Natijangiz: <b>${score} / ${quizData.length}</b> (${percent}%)</p>
-            <div class="row">
-              <button class="btn" id="restartQuiz">Qayta ishlash</button>
-            </div>
-          </div>
-        `;
-        document.getElementById("restartQuiz").onclick = () => {
-          qIndex = 0; score = 0; answered = false; renderQuiz();
-        };
-        return;
-      }
-
-      const item = quizData[qIndex];
-      answered = false;
-      quizBox.innerHTML = `
-        <div class="card">
-          <div class="formula">Savol ${qIndex + 1} / ${quizData.length}</div>
-          <h3 style="margin-top:10px;">${item.q}</h3>
-          ${item.opts.map((opt, i) => `<button class="option" data-i="${i}">${opt}</button>`).join("")}
-          <div class="explain hidden" id="explain"></div>
-          <div class="row hidden" id="nextRow">
-            <button class="btn" id="nextQ">${qIndex + 1 === quizData.length ? "Natijani ko‘rish" : "Keyingi savol"}</button>
-          </div>
+    <div id="certUnlockedWrap" style="display:none;">
+      <div class="cert-frame" id="certificateNode">
+        <div class="cert-sub">Kimyo Nazariya • Rasmiy Sertifikat</div>
+        <div class="cert-title">SERTIFIKAT</div>
+        <div style="font-size:12px;margin-top:6px;">Ushbu sertifikat egasi</div>
+        <div class="cert-name" id="certStudentName">O‘quvchi</div>
+        <div class="cert-body">
+          7–11-sinf kimyo nazariyasi bo‘yicha <b id="certExamTitle">Yakuniy imtihon</b> sinovini
+          <b>100% to‘g‘ri</b> natija bilan muvaffaqiyatli yakunladi va yuqori bilim darajasini tasdiqladi.
         </div>
-      `;
+        <div class="cert-footer">
+          <div class="seal">
+            ★ RASMIY ★<br/>MUHR<br/>Maxamatraximova<br/>Mubina<br/>2027
+          </div>
+          <div class="cert-meta">
+            <div><b>Muallif:</b> Maxamatraximova Mubina</div>
+            <div><b>Sana:</b> <span id="certDate"></span></div>
+            <div><b>ID:</b> <span id="certCode"></span></div>
+          </div>
+          <div id="qrcode"></div>
+        </div>
+      </div>
+      <button class="btn gold" onclick="downloadCertificate()">⬇️ Sertifikatni PNG qilib yuklab olish</button>
+    </div>
+  </section>
+</main>
 
-      quizBox.querySelectorAll(".option").forEach(btn => {
-        btn.onclick = () => {
-          if (answered) return;
-          answered = true;
-          const chosen = Number(btn.dataset.i);
-          quizBox.querySelectorAll(".option").forEach((el, i) => {
-            if (i === item.ans) el.classList.add("correct");
-            else if (i === chosen) el.classList.add("wrong");
-          });
-          if (chosen === item.ans) score++;
-          const exp = document.getElementById("explain");
-          exp.textContent = (chosen === item.ans ? "To‘g‘ri! " : "Noto‘g‘ri. ") + item.exp;
-          exp.classList.remove("hidden");
-          document.getElementById("nextRow").classList.remove("hidden");
-          document.getElementById("nextQ").onclick = () => { qIndex++; renderQuiz(); };
-        };
-      });
+<!-- Review Modal -->
+<div class="modal-backdrop" id="reviewModal">
+  <div class="modal">
+    <h3>🔁 Takrorlash vaqti!</h3>
+    <p style="font-size:13px;color:var(--muted);margin:6px 0 12px;">
+      Avvalgi o‘rgangan mavzularingizni mustahkamlab olaylik. 3 ta tezkor savoldan so‘ng yangi mavzularga o‘tasiz.
+    </p>
+    <div id="reviewBody"></div>
+  </div>
+</div>
+
+<!-- Motivation Modal -->
+<div class="modal-backdrop" id="motivationModal">
+  <div class="modal" style="text-align:center;">
+    <div style="font-size:44px;">🌟</div>
+    <h3 id="motTitle" style="margin:8px 0;">Zo‘r harakat!</h3>
+    <p id="motText" style="font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:14px;"></p>
+    <button class="btn" onclick="closeMotivation()">💪 Yana urinib ko‘raman</button>
+  </div>
+</div>
+
+<nav>
+  <button class="nav-btn active" data-tab="topics" onclick="switchTab('topics')"><span class="ico">📚</span>Mavzular</button>
+  <button class="nav-btn" data-tab="tests" onclick="switchTab('tests')"><span class="ico">⏱️</span>Testlar</button>
+  <button class="nav-btn" data-tab="games" onclick="switchTab('games')"><span class="ico">🎮</span>O‘yinlar</button>
+  <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')"><span class="ico">🏅</span>Profil</button>
+</nav>
+
+<script>
+  const tg = window.Telegram?.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+
+  const TOPICS = [
+    { id: "7-1", grade: "7", title: "Atom-molekulyar ta’limot va valentlik", summary: "Kimyoviy element belgilari, indeks va koeffitsient, nisbiy atom (Ar) va molekulyar (Mr) massa.", formula: "Mr = Σ(Ar × n) | ω = (m_el / Mr) × 100%" },
+    { id: "7-2", grade: "7", title: "Noorganik birikmalarning asosiy sinflari", summary: "Oksidlar, asoslar, kislotalar va tuzlarni nomlash hamda o‘zaro farqlash.", formula: "Asos + Kislota → Tuz + H₂O" },
+    { id: "8-1", grade: "8", title: "Modda miqdori (Mol) va gaz qonunlari", summary: "Avogadro soni, molyar massa va normal sharoitdagi gaz hajmi.", formula: "n = m / M = V / 22.4 = N / (6.02×10²³)" },
+    { id: "8-2", grade: "8", title: "Atom tuzilishi va kimyoviy bog‘lanish", summary: "s, p, d, f-orbitallar, kovalent (qutbli/qutbsiz), ion va metall bog‘lanishlar.", formula: "Δχ > 1.7 → ion bog‘ | 0 < Δχ < 1.7 → qutbli kovalent" },
+    { id: "8-3", grade: "8", title: "Oksidlanish-qaytarilish reaksiyalari (OQR)", summary: "Elektron balans usuli, oksidlovchi (e⁻ oladi) va qaytaruvchi (e⁻ beradi).", formula: "Oksidlovchi + ne⁻ → Qaytarilgan shakl" },
+    { id: "9-1", grade: "9", title: "Eritmalar, EDN va tuzlar gidrolizi", summary: "Massa ulushi, molyar konsentratsiya, kuchli/kuchsiz elektrolitlar va pH muhiti.", formula: "C = n / V (mol/l) | pH = -lg[H⁺]" },
+    { id: "9-2", grade: "9", title: "Nometallar va metallar kimyosi", summary: "Galogenlar, oltingugurt, azot, fosfor hamda metallarning elektrokimyoviy qatori.", formula: "2Na + 2H₂O → 2NaOH + H₂↑" },
+    { id: "10-1", grade: "10", title: "Uglevodorodlar: Alkanlar va Alkenlar", summary: "Gibridlanish (sp³, sp², sp), gomologik qator, izomeriya va Markovnikov qoidasi.", formula: "Alkan: CₙH₂ₙ₊₂ | Alken: CₙH₂ₙ | Alkin: CₙH₂ₙ₋₂" },
+    { id: "10-2", grade: "10", title: "Aromatik uglevodorodlar (Benzol)", summary: "Benzol halqasidagi o‘rin olish reaksiyalari va yo‘naltiruvchi guruhlar.", formula: "C₆H₆ + Br₂ —(FeBr₃)→ C₆H₅Br + HBr" },
+    { id: "11-1", grade: "11", title: "Spirtlar, aldegidlar va karbon kislotalar", summary: "Funksional guruhlar (-OH, -CHO, -COOH), sifat reaksiyalari va efirlanish.", formula: "R-COOH + R'-OH ⇄ R-COOR' + H₂O" },
+    { id: "11-2", grade: "11", title: "Biopolimerlar: Uglevod, oqsil, DNK", summary: "Glukoza, peptid bog‘ (-CO-NH-), nuklein kislotalarda komplementarlik (A=T, G≡C).", formula: "Oqsillar: α-aminokislotalar polikondensatsiyasi" },
+    { id: "11-3", grade: "11", title: "Kimyoviy kinetika, muvozanat va elektroliz", summary: "Vant-Goff qoidasi, Le Shatelye prinsipi va eritmalarda elektroliz qonuniyatlari.", formula: "v₂ = v₁ × γ^((T₂ - T₁) / 10)" }
+  ];
+
+  const QUIZZES = [
+    { grade: "7", q: "Suvning nisbiy molekulyar massasi (Mr) nechaga teng?", opts: ["16", "18", "20", "22"], a: 1 },
+    { grade: "7", q: "Kislota + Asos → Tuz + Suv reaksiyasi qanday ataladi?", opts: ["Birikish", "Neytrallanish", "O‘rin olish", "Parchalanish"], a: 1 },
+    { grade: "7", q: "CO₂ qaysi sinfga kiradi?", opts: ["Asosli oksid", "Kislotali oksid", "Amfoter oksid", "Tuz"], a: 1 },
+    { grade: "8", q: "1 mol gazning normal sharoitdagi (n.sh.) hajmi qancha?", opts: ["11.2 l", "22.4 l", "24 l", "44.8 l"], a: 1 },
+    { grade: "8", q: "NaCl da qanday kimyoviy bog‘lanish mavjud?", opts: ["Qutbsiz kovalent", "Metall", "Ion", "Vodorod"], a: 2 },
+    { grade: "8", q: "Oksidlovchi reaksiya vaqtida elektronni nima qiladi?", opts: ["Beradi", "Oladi", "O‘zgarmaydi", "Bo‘lishadi"], a: 1 },
+    { grade: "9", q: "Neytral muhitda pH qiymati nechaga teng?", opts: ["0", "5", "7", "14"], a: 2 },
+    { grade: "9", q: "Qaysi element eng kuchli galogen (oksidlovchi) hisoblanadi?", opts: ["Xlor", "Brom", "Yod", "Ftor"], a: 3 },
+    { grade: "9", q: "Molyar konsentratsiya formulasi qaysi?", opts: ["C = n / V", "C = m / V", "C = V / n", "C = n × M"], a: 0 },
+    { grade: "10", q: "Alkanlarning umumiy formulasi qaysi?", opts: ["CₙH₂ₙ", "CₙH₂ₙ₋₂", "CₙH₂ₙ₊₂", "CₙH₂ₙ₋₆"], a: 2 },
+    { grade: "10", q: "Benzolda uglerod atomlari qanday gibridlangan?", opts: ["sp³", "sp²", "sp", "Gibridlanmagan"], a: 1 },
+    { grade: "10", q: "Metan molekulasining shakli qanday?", opts: ["Chiziqli", "Yassi uchburchak", "Tetraedr", "Kvadrat"], a: 2 },
+    { grade: "11", q: "Peptid bog‘ qaysi moddalar tarkibida bo‘ladi?", opts: ["Uglevodlar", "Yog‘lar", "Oqsillar", "Alkanlar"], a: 2 },
+    { grade: "11", q: "DNK da Adenin (A) qaysi asosga komplementar?", opts: ["Guanin (G)", "Sitozin (C)", "Uratsil (U)", "Timin (T)"], a: 3 },
+    { grade: "11", q: "Vant-Goff qoidasida harorat 10°C oshganda tezlik necha marta o‘zgaradi?", opts: ["γ marta", "2×γ marta", "γ² marta", "10 marta"], a: 0 }
+  ];
+
+  const MATCH_PAIRS = [
+    { f: "H₂SO₄", n: "Sulfat kislota" },
+    { f: "NaOH", n: "Natriy gidroksid" },
+    { f: "CaCO₃", n: "Ohaktosh (kalsiy karbonat)" },
+    { f: "CH₄", n: "Metan" },
+    { f: "C₆H₆", n: "Benzol" }
+  ];
+
+  const RXN_GAMES = [
+    { q: "Kumush ko‘zgu reaksiyasi qaysi moddaga xos sifat reaksiya?", opts: ["Alkanlar", "Aldegidlar", "Benzol", "Tuzlar"], a: 1 },
+    { q: "Kraxmalga yod (I₂) tomizilganda qanday rang hosil bo‘ladi?", opts: ["Qizil", "Sariq", "To‘q ko‘k", "Rang o‘zgarmaydi"], a: 2 },
+    { q: "Bromli suvni qaysi sinf birikmalari rangsizlantiradi?", opts: ["Alkanlar", "Alkenlar", "Kislotalar", "Tuzlar"], a: 1 },
+    { q: "Oqsillarni aniqlaydigan biuret reaksiyasida qanday rang chiqadi?", opts: ["Binafsha", "Yashil", "Oq", "Qora"], a: 0 }
+  ];
+
+  const state = {
+    completed: JSON.parse(localStorage.getItem("kn_completed") || "[]"),
+    studentName: localStorage.getItem("kn_name") || (tg?.initDataUnsafe?.user?.first_name || "O‘quvchi"),
+    bestScore: Number(localStorage.getItem("kn_best_score") || "0"),
+    certTitle: localStorage.getItem("kn_cert_title") || "",
+    certCode: localStorage.getItem("kn_cert_code") || "",
+    activeGrade: "ALL",
+    theme: localStorage.getItem("kn_theme") || "light"
+  };
+
+  if (state.theme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+
+  document.getElementById("themeBtn").onclick = () => {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", state.theme);
+    localStorage.setItem("kn_theme", state.theme);
+    document.getElementById("themeBtn").textContent = state.theme === "dark" ? "☀️" : "🌙";
+  };
+
+  function updateProgress() {
+    const total = TOPICS.length;
+    const done = state.completed.length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById("progressText").textContent = `${done} / ${total} mavzu (${pct}%)`;
+    document.getElementById("progressFill").style.width = `${pct}%`;
+    document.getElementById("profileStats").innerHTML =
+      `Yakunlangan mavzular: <b>${done} / ${total}</b> • Eng yaxshi test natijasi: <b>${state.bestScore}%</b>`;
+    document.getElementById("bestScoreText").textContent = `Eng yaxshi natija: ${state.bestScore}%`;
+    renderCertificateState();
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.getElementById(`tab-${name}`).classList.add("active");
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+    if (name === "tests") renderQuizMenu();
+    if (name === "profile") renderCertificateState();
+  }
+
+  function renderGrades() {
+    const grades = ["ALL", "7", "8", "9", "10", "11"];
+    document.getElementById("gradePills").innerHTML = grades.map(g =>
+      `<button class="pill ${state.activeGrade === g ? 'active' : ''}" onclick="setGrade('${g}')">
+        ${g === 'ALL' ? 'Barchasi' : g + '-sinf'}
+      </button>`
+    ).join("");
+  }
+
+  function setGrade(g) { state.activeGrade = g; renderGrades(); renderTopics(); }
+
+  function renderTopics() {
+    const q = document.getElementById("searchInput").value.toLowerCase();
+    const list = TOPICS.filter(t =>
+      (state.activeGrade === "ALL" || t.grade === state.activeGrade) &&
+      (t.title.toLowerCase().includes(q) || t.summary.toLowerCase().includes(q) || t.formula.toLowerCase().includes(q))
+    );
+    document.getElementById("topicsList").innerHTML = list.map(t => {
+      const done = state.completed.includes(t.id);
+      return `<div class="card">
+        <div class="card-header">
+          <div>
+            <h3>${t.title}</h3>
+          </div>
+          <span class="badge ${done ? 'done' : ''}">${done ? '✅ O‘rganildi' : t.grade + '-sinf'}</span>
+        </div>
+        <p>${t.summary}</p>
+        <div class="formula-box">${t.formula}</div>
+        <button class="btn ${done ? 'secondary' : ''}" onclick="completeTopic('${t.id}', '${t.grade}')">
+          ${done ? '🧪 Shu sinf testini ishlash' : '✅ O‘rgandim — Testga o‘tish'}
+        </button>
+      </div>`;
+    }).join("") || `<div class="card"><p>Hech narsa topilmadi.</p></div>`;
+  }
+
+  function completeTopic(id, grade) {
+    if (!state.completed.includes(id)) {
+      state.completed.push(id);
+      localStorage.setItem("kn_completed", JSON.stringify(state.completed));
+      updateProgress();
     }
+    renderTopics();
+    switchTab("tests");
+    startQuiz(grade);
+  }
 
-    // Tabs
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const target = btn.dataset.tab;
-        ["theory", "cards", "quiz"].forEach(id => {
-          document.getElementById(id).classList.toggle("hidden", id !== target);
-        });
-      };
+  document.getElementById("searchInput").addEventListener("input", renderTopics);
+
+  /* QUIZ LOGIC */
+  let currentQuiz = [], qIndex = 0, qScore = 0, qTimer = null, qTime = 30, qLabel = "";
+
+  function renderQuizMenu() {
+    document.getElementById("quizStage").style.display = "none";
+    document.getElementById("quizMenu").style.display = "block";
+    const items = [
+      { key: "7", title: "7-sinf testi", desc: "Atom, valentlik, asosiy sinflar" },
+      { key: "8", title: "8-sinf testi", desc: "Mol, bog‘lanish, OQR" },
+      { key: "9", title: "9-sinf testi", desc: "Eritmalar, EDN, metall/nometallar" },
+      { key: "10", title: "10-sinf testi", desc: "Uglevodorodlar va benzol" },
+      { key: "11", title: "11-sinf testi", desc: "Organika, biopolimer, kinetika" },
+      { key: "ALL", title: "🏆 Yakuniy imtihon (7–11-sinf)", desc: "100% natijada QR kodli sertifikat!" }
+    ];
+    document.getElementById("quizMenu").innerHTML = items.map(it =>
+      `<div class="card">
+        <h3>${it.title}</h3>
+        <p>${it.desc} • Har bir savolga <b>30 soniya</b></p>
+        <button class="btn ${it.key === 'ALL' ? 'gold' : ''}" onclick="startQuiz('${it.key}')">▶️ Boshlash</button>
+      </div>`
+    ).join("");
+  }
+
+  function startQuiz(grade) {
+    currentQuiz = grade === "ALL" ? [...QUIZZES] : QUIZZES.filter(x => x.grade === grade);
+    qLabel = grade === "ALL" ? "Yakuniy imtihon (7–11-sinf)" : `${grade}-sinf bo‘lim testi`;
+    qIndex = 0; qScore = 0;
+    document.getElementById("quizMenu").style.display = "none";
+    document.getElementById("quizStage").style.display = "block";
+    showQuestion();
+  }
+
+  function showQuestion() {
+    clearInterval(qTimer);
+    if (qIndex >= currentQuiz.length) return finishQuiz();
+    const item = currentQuiz[qIndex];
+    qTime = 30;
+    document.getElementById("quizStage").innerHTML = `
+      <div class="card">
+        <div class="quiz-top">
+          <span>${qLabel} • ${qIndex + 1}/${currentQuiz.length}</span>
+          <span class="timer" id="timerBadge">⏱ ${qTime}s</span>
+        </div>
+        <h3 style="margin:8px 0 12px;">${item.q}</h3>
+        <div id="optsBox">${item.opts.map((o, i) =>
+          `<button class="option-btn" onclick="selectOption(${i}, this)">${o}</button>`
+        ).join("")}</div>
+      </div>`;
+    qTimer = setInterval(() => {
+      qTime--;
+      const el = document.getElementById("timerBadge");
+      if (el) { el.textContent = `⏱ ${qTime}s`; if (qTime <= 10) el.classList.add("low"); }
+      if (qTime <= 0) { clearInterval(qTimer); qIndex++; showQuestion(); }
+    }, 1000);
+  }
+
+  function selectOption(idx, btn) {
+    clearInterval(qTimer);
+    const item = currentQuiz[qIndex];
+    document.querySelectorAll("#optsBox .option-btn").forEach((b, i) => {
+      b.disabled = true;
+      if (i === item.a) b.classList.add("correct");
     });
+    if (idx === item.a) qScore++; else btn.classList.add("wrong");
+    setTimeout(() => { qIndex++; showQuestion(); }, 900);
+  }
 
-    updateStats();
-    renderTheory();
-    renderCard();
-    renderQuiz();
-  </script>
+  function finishQuiz() {
+    const pct = Math.round((qScore / currentQuiz.length) * 100);
+    if (pct > state.bestScore) {
+      state.bestScore = pct;
+      localStorage.setItem("kn_best_score", String(pct));
+    }
+    if (pct === 100) {
+      if (!state.certCode) {
+        state.certCode = "KN-2027-" + Math.floor(10000 + Math.random() * 90000);
+        localStorage.setItem("kn_cert_code", state.certCode);
+      }
+      state.certTitle = qLabel;
+      localStorage.setItem("kn_cert_title", qLabel);
+      updateProgress();
+      document.getElementById("quizStage").innerHTML = `
+        <div class="card" style="text-align:center;">
+          <div style="font-size:48px;">🎉</div>
+          <h3>Tabriklaymiz! 100% natija!</h3>
+          <p>${qScore}/${currentQuiz.length} to‘g‘ri javob. QR kodli rasmiy sertifikatingiz ochildi!</p>
+          <button class="btn gold" onclick="switchTab('profile')">🏅 Sertifikatni ko‘rish</button>
+          <button class="btn secondary" onclick="renderQuizMenu()">↩️ Testlarga qaytish</button>
+        </div>`;
+    } else {
+      updateProgress();
+      document.getElementById("motTitle").textContent = `Natija: ${pct}% (${qScore}/${currentQuiz.length})`;
+      document.getElementById("motText").textContent =
+        "Siz tushkunlikka tushmang, hali o‘rganish uchun vaqt bor! Yana takrorlasangiz eng zo‘ri bo‘lishingiz mumkin — katta shaharlarda ham kichik ko‘ngilsizliklar bo‘lib turadi. Siz eng zo‘ri bo‘lishga loyiqsiz!";
+      document.getElementById("motivationModal").classList.add("open");
+      renderQuizMenu();
+    }
+  }
+
+  function closeMotivation() { document.getElementById("motivationModal").classList.remove("open"); }
+
+  /* GAMES */
+  let selectedFormula = null, matchScore = 0, matchedCount = 0;
+  function initMatchGame() {
+    selectedFormula = null; matchScore = 0; matchedCount = 0;
+    document.getElementById("matchScore").textContent = `Ball: 0 | Topildi: 0 / ${MATCH_PAIRS.length}`;
+    const names = [...MATCH_PAIRS].sort(() => Math.random() - 0.5);
+    let html = "";
+    MATCH_PAIRS.forEach((p, i) => {
+      html += `<div class="match-item" data-type="f" data-val="${p.f}" onclick="handleMatch(this)">${p.f}</div>`;
+      html += `<div class="match-item" data-type="n" data-val="${names[i].f}" onclick="handleMatch(this)">${names[i].n}</div>`;
+    });
+    document.getElementById("matchGrid").innerHTML = html;
+  }
+
+  function handleMatch(el) {
+    if (el.dataset.type === "f") {
+      document.querySelectorAll(".match-item.selected").forEach(x => x.classList.remove("selected"));
+      el.classList.add("selected");
+      selectedFormula = el;
+    } else if (selectedFormula) {
+      if (selectedFormula.dataset.val === el.dataset.val) {
+        selectedFormula.classList.remove("selected");
+        selectedFormula.classList.add("matched");
+        el.classList.add("matched");
+        matchScore += 10; matchedCount++;
+      } else {
+        matchScore = Math.max(0, matchScore - 2);
+        selectedFormula.classList.remove("selected");
+      }
+      selectedFormula = null;
+      document.getElementById("matchScore").textContent = `Ball: ${matchScore} | Topildi: ${matchedCount} / ${MATCH_PAIRS.length}`;
+    }
+  }
+
+  let rxnIdx = 0, rxnStreak = 0;
+  function renderRxnGame() {
+    const g = RXN_GAMES[rxnIdx % RXN_GAMES.length];
+    document.getElementById("rxnQuestion").textContent = g.q;
+    document.getElementById("rxnStreak").textContent = `Seriya: ${rxnStreak} 🔥`;
+    document.getElementById("rxnOptions").innerHTML = g.opts.map((o, i) =>
+      `<button class="option-btn" onclick="answerRxn(${i}, this)">${o}</button>`
+    ).join("");
+  }
+  function answerRxn(i, btn) {
+    const g = RXN_GAMES[rxnIdx % RXN_GAMES.length];
+    document.querySelectorAll("#rxnOptions .option-btn").forEach((b, k) => {
+      b.disabled = true; if (k === g.a) b.classList.add("correct");
+    });
+    if (i === g.a) rxnStreak++; else { rxnStreak = 0; btn.classList.add("wrong"); }
+    setTimeout(() => { rxnIdx++; renderRxnGame(); }, 800);
+  }
+
+  /* PROFILE & CERTIFICATE */
+  function saveName() {
+    const v = document.getElementById("studentName").value.trim();
+    if (!v) return;
+    state.studentName = v;
+    localStorage.setItem("kn_name", v);
+    renderCertificateState();
+  }
+
+  function renderCertificateState() {
+    document.getElementById("studentName").value = state.studentName;
+    if (state.bestScore === 100 && state.certCode) {
+      document.getElementById("certLockedCard").style.display = "none";
+      document.getElementById("certUnlockedWrap").style.display = "block";
+      document.getElementById("certStudentName").textContent = state.studentName;
+      document.getElementById("certExamTitle").textContent = state.certTitle || "Yakuniy imtihon";
+      document.getElementById("certCode").textContent = state.certCode;
+      document.getElementById("certDate").textContent = new Date().toLocaleDateString("uz-UZ");
+      const qrBox = document.getElementById("qrcode");
+      qrBox.innerHTML = "";
+      new QRCode(qrBox, {
+        text: `Kimyo Nazariya | ${state.studentName} | ${state.certCode} | Muallif: Maxamatraximova Mubina`,
+        width: 72, height: 72
+      });
+    } else {
+      document.getElementById("certLockedCard").style.display = "block";
+      document.getElementById("certUnlockedWrap").style.display = "none";
+    }
+  }
+
+  function downloadCertificate() {
+    const node = document.getElementById("certificateNode");
+    html2canvas(node, { scale: 2 }).then(canvas => {
+      const link = document.createElement("a");
+      link.download = `Kimyo_Nazariya_${state.certCode}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+  }
+
+  /* REVIEW-FIRST MODAL */
+  let revQs = [], revIdx = 0;
+  function checkReviewOnOpen() {
+    if (state.completed.length === 0) return;
+    const studiedGrades = [...new Set(TOPICS.filter(t => state.completed.includes(t.id)).map(t => t.grade))];
+    revQs = QUIZZES.filter(q => studiedGrades.includes(q.grade)).slice(0, 3);
+    if (!revQs.length) return;
+    revIdx = 0;
+    document.getElementById("reviewModal").classList.add("open");
+    renderReviewQ();
+  }
+  function renderReviewQ() {
+    if (revIdx >= revQs.length) {
+      document.getElementById("reviewModal").classList.remove("open");
+      return;
+    }
+    const q = revQs[revIdx];
+    document.getElementById("reviewBody").innerHTML = `
+      <div style="font-size:12px;color:var(--primary);font-weight:700;margin-bottom:6px;">Takrorlash ${revIdx + 1}/${revQs.length}</div>
+      <div style="font-weight:700;margin-bottom:10px;">${q.q}</div>
+      ${q.opts.map((o, i) => `<button class="option-btn" onclick="answerReview(${i}, this)">${o}</button>`).join("")}`;
+  }
+  function answerReview(i, btn) {
+    const q = revQs[revIdx];
+    if (i === q.a) btn.classList.add("correct"); else btn.classList.add("wrong");
+    setTimeout(() => { revIdx++; renderReviewQ(); }, 600);
+  }
+
+  renderGrades();
+  renderTopics();
+  updateProgress();
+  initMatchGame();
+  renderRxnGame();
+  checkReviewOnOpen();
+</script>
 </body>
 </html>

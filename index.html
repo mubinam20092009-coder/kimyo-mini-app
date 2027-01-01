@@ -3,54 +3,78 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kimyo Nazariya — Mini Ilova</title>
+  <title>Anorganik Kimyo — Nazariya, Kartalar va Test</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #f4f7fb;
+      --bg: #f3f6fa;
       --card: #ffffff;
       --text: #0f172a;
-      --muted: #64748b;
-      --accent: #0ea5e9;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #0f766e;
       --accent-text: #ffffff;
       --border: #e2e8f0;
       --ok: #16a34a;
       --err: #dc2626;
+      --chip: rgba(2, 132, 199, 0.11);
     }
+
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 16px;
-      padding-bottom: 40px;
+      padding: 14px;
+      padding-bottom: 52px;
     }
 
     .header {
-      background: linear-gradient(135deg, #0284c7, #0f766e);
+      background: linear-gradient(135deg, #0369a1, #0f766e);
       color: #fff;
       border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 14px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
     }
 
     .header h1 {
-      margin: 0 0 6px;
+      margin: 0 0 4px;
       font-size: 20px;
     }
 
     .header p {
       margin: 0;
       font-size: 13px;
-      opacity: 0.92;
+      opacity: 0.94;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
     }
 
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      padding: 4px 0 8px;
     }
 
     .tab-btn {
@@ -59,8 +83,8 @@
       color: var(--text);
       padding: 10px 8px;
       border-radius: 12px;
-      font-weight: 600;
-      font-size: 14px;
+      font-weight: 700;
+      font-size: 13px;
       cursor: pointer;
     }
 
@@ -70,39 +94,112 @@
       border-color: var(--accent);
     }
 
+    .search-box {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent-2);
+      color: #fff;
+      border-color: var(--accent-2);
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
     }
 
     .card h3 {
       margin: 0 0 6px;
-      font-size: 16px;
+      font-size: 15px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--chip);
+      color: var(--accent);
+      white-space: nowrap;
     }
 
     .card p {
       margin: 0;
-      font-size: 14px;
-      line-height: 1.5;
+      font-size: 13.5px;
+      line-height: 1.55;
       color: var(--muted);
     }
 
     .formula {
       margin-top: 8px;
       display: inline-block;
-      background: rgba(14, 165, 233, 0.12);
+      background: var(--chip);
       color: var(--accent);
-      padding: 4px 10px;
+      padding: 5px 10px;
       border-radius: 8px;
       font-weight: 600;
-      font-size: 13px;
+      font-size: 12.5px;
+    }
+
+    .check-btn {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .check-btn.done {
+      background: rgba(22, 163, 74, 0.14);
+      border-color: var(--ok);
+      color: var(--ok);
     }
 
     .flashcard {
-      min-height: 140px;
+      min-height: 165px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -118,8 +215,9 @@
     }
 
     .flashcard .term {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 700;
+      line-height: 1.45;
     }
 
     .row {
@@ -133,7 +231,8 @@
       border: none;
       border-radius: 12px;
       padding: 11px;
-      font-weight: 600;
+      font-weight: 700;
+      font-size: 13.5px;
       cursor: pointer;
       background: var(--accent);
       color: var(--accent-text);
@@ -159,29 +258,69 @@
 
     .option.correct {
       border-color: var(--ok);
-      background: rgba(22, 163, 74, 0.12);
+      background: rgba(22, 163, 74, 0.14);
     }
 
     .option.wrong {
       border-color: var(--err);
-      background: rgba(220, 38, 38, 0.12);
+      background: rgba(220, 38, 38, 0.14);
     }
 
     .explain {
       margin-top: 10px;
       font-size: 13px;
+      line-height: 1.45;
       color: var(--text);
+      background: var(--chip);
+      padding: 10px;
+      border-radius: 10px;
     }
 
-    .hidden {
-      display: none;
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 999;
     }
+
+    .confetti-piece {
+      position: absolute;
+      top: -18px;
+      width: 10px;
+      height: 16px;
+      border-radius: 2px;
+      opacity: 0.95;
+      animation: confettiFall var(--dur, 2.8s) cubic-bezier(0.22, 0.61, 0.36, 1) var(--delay, 0s) forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+        opacity: 1;
+      }
+      85% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(var(--drift, 0px), 105vh, 0) rotate(var(--spin, 720deg));
+        opacity: 0;
+      }
+    }
+
+    .hidden { display: none; }
   </style>
 </head>
 <body>
+  <div class="confetti-layer hidden" id="confettiLayer" aria-hidden="true"></div>
   <div class="header">
-    <h1 id="title">Kimyo Nazariya</h1>
-    <p id="subtitle">Telegram Mini Ilova • Mavzular, kartalar va test</p>
+    <h1>Anorganik Kimyo — Nazariya</h1>
+    <p id="subtitle">Telegram Mini Ilova • To‘liq konspekt, kartalar va test</p>
+    <div class="stats-bar">
+      <div class="stat-pill" id="statTopics">Mavzular: 0</div>
+      <div class="stat-pill" id="statLearned">O‘qildi: 0</div>
+      <div class="stat-pill" id="statBest">Eng yaxshi test: 0</div>
+    </div>
   </div>
 
   <div class="tabs">
@@ -190,7 +329,11 @@
     <button class="tab-btn" data-tab="quiz">Test</button>
   </div>
 
-  <section id="theory"></section>
+  <section id="theory">
+    <input class="search-box" id="searchInput" type="text" placeholder="Mavzu, formula yoki kalit so‘z qidiring..." />
+    <div class="filter-row" id="categoryChips"></div>
+    <div id="theoryList"></div>
+  </section>
 
   <section id="cards" class="hidden">
     <div class="card flashcard" id="flashcard">
@@ -199,6 +342,7 @@
     </div>
     <div class="row">
       <button class="btn secondary" id="prevCard">Oldingi</button>
+      <button class="btn secondary" id="shuffleCard">Aralashtir</button>
       <button class="btn" id="nextCard">Keyingi</button>
     </div>
   </section>
@@ -224,99 +368,334 @@
       const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
       if (user && user.first_name) {
         document.getElementById("subtitle").textContent =
-          `Salom, ${user.first_name}! Kimyodan nazariyani mustahkamlang.`;
+          `Salom, ${user.first_name}! Anorganik kimyoni mustahkamlang.`;
       }
     }
 
+    const categories = [
+      "Barchasi",
+      "Atom va Davriylik",
+      "Bog‘lanish",
+      "Sinfga ajratish",
+      "Reaksiyalar",
+      "Eritmalar",
+      "Metall va Nometallar"
+    ];
+
     const theoryData = [
       {
-        title: "1. Atom tuzilishi",
-        text: "Atom markazida proton (p⁺) va neytron (n⁰) joylashgan yadro, uning atrofida esa elektron (e⁻) qobiqlari mavjud.",
-        formula: "A = Z + N (Massa soni = Proton + Neytron)"
+        id: "t1", cat: "Atom va Davriylik",
+        title: "Atom tuzilishi va zarrachalar",
+        text: "Yadro proton (p⁺, zaryadi +1) va neytron (n⁰, zaryadsiz)dan iborat; atrofida elektron (e⁻, zaryadi -1) qobiqlari joylashgan. Izotoplar — protoni bir xil, neytroni har xil atomlar.",
+        formula: "A = Z + N  (Massa = Proton + Neytron)"
       },
       {
-        title: "2. Kimyoviy bog‘lanish",
-        text: "Ion bog‘lanish elektronlarning to‘liq ko‘chishi, kovalent bog‘lanish esa umumiy elektron juftlari hosil bo‘lishi bilan yuzaga keladi.",
-        formula: "Na⁺Cl⁻ (ion) • H₂, O₂ (kovalent)"
+        id: "t2", cat: "Atom va Davriylik",
+        title: "Elektron konfiguratsiya va kvant sonlari",
+        text: "Bosh kvant soni (n) qobiqni, orbital (l) shaklni (s, p, d, f), magnit (m) fazoviy yo‘nalishni, spin (s) elektron yo‘nalishini bildiradi. Pauli tamoyili: bir orbitalda max 2 ta qarama-qarshi spinli elektron.",
+        formula: "Max elektronlar: 2n²  |  s:2, p:6, d:10, f:14"
       },
       {
-        title: "3. Oksidlanish darajasi",
-        text: "Birikmalarda vodorod odatda +1 (gidridlarda -1), kislorod esa -2 oksidlanish darajasiga ega bo‘ladi.",
-        formula: "H₂SO₄: H(+1), O(-2), S(+6)"
+        id: "t3", cat: "Atom va Davriylik",
+        title: "Davriy qonun va davriy xossalar",
+        text: "Davr bo‘yicha chapdan o‘ngga: radius kamayadi, elektrmanfiylik va metallmaslik ortadi. Guruh bo‘yicha yuqoridan pastga: radius ortadi, metallik xossasi kuchayadi.",
+        formula: "χ(F) ≈ 4.0 (eng yuqori elektrmanfiylik)"
       },
       {
-        title: "4. Elektrolitik dissotsiatsiya",
-        text: "Suvda eriganda yoki suyuqlanganda ionlarga ajraluvchi moddalar elektrolitlar deyiladi.",
-        formula: "HCl → H⁺ + Cl⁻"
+        id: "t4", cat: "Bog‘lanish",
+        title: "Kimyoviy bog‘lanish turlari",
+        text: "Ion bog‘lanish — elektronlarning ko‘chishi (Δχ katta). Kovalent bog‘lanish — umumiy elektron jufti (qutbsiz: O₂, N₂; qutbli: HCl, H₂O). Metall bog‘lanish — metall kationlari va erkin elektronlar.",
+        formula: "σ (birinchi bog‘) • π (qo‘shimcha bog‘)"
+      },
+      {
+        id: "t5", cat: "Bog‘lanish",
+        title: "Oksidlanish darajasi (OD)",
+        text: "Shartli zaryad. Ishqoriy metallar +1, ishqoriy-er metallari +2, ftor doim -1, kislorod odatda -2 (peroksidda -1, OF₂ da +2), vodorod odatda +1 (gidridda -1).",
+        formula: "Neytral molekulada OD yig‘indisi = 0"
+      },
+      {
+        id: "t6", cat: "Sinfga ajratish",
+        title: "Oksidlar va ularning turlari",
+        text: "Ikki elementdan iborat, biri kislorod (-2) bo‘lgan birikmalar. Tuz hosil qiluvchi: asosli (metal OD ≥ +3 emas, ko‘pincha +1..+2), kislotali (nometal/yuqori OD), amfoter (ZnO, Al₂O₃, BeO, Cr₂O₃). Tuz hosil qilmaydigan: CO, NO, N₂O.",
+        formula: "Asosli + kislota → tuz + H₂O"
+      },
+      {
+        id: "t7", cat: "Sinfga ajratish",
+        title: "Asoslar va amfoter gidroksidlar",
+        text: "Metall atomi va OH⁻ guruhidan iborat. Ishqorlar (suvda eriydi: LiOH, NaOH, KOH, Ba(OH)₂, Ca(OH)₂) indikatorlarni o‘zgartiradi. Amfoter gidroksidlar ham kislota, ham ishqor bilan reaksiyaga kirishadi.",
+        formula: "Al(OH)₃ + 3HCl → AlCl₃ + 3H₂O"
+      },
+      {
+        id: "t8", cat: "Sinfga ajratish",
+        title: "Kislotalar",
+        text: "Vodorod kationi (H⁺) va kislota qoldig‘idan iborat. Kislorodsiz (HCl, H₂S) va kislorodli (HNO₃, H₂SO₄, H₃PO₄); kuchli (HCl, H₂SO₄, HNO₃) va kuchsiz (H₂CO₃, H₂S, H₃PO₄).",
+        formula: "Kislota + asos → tuz + H₂O (neytrallanish)"
+      },
+      {
+        id: "t9", cat: "Sinfga ajratish",
+        title: "Tuzlar",
+        text: "O‘rta (NaCl, CaCO₃), nordon (NaHCO₃, NaHSO₄), asosli (CuOHCl, (CuOH)₂CO₃), qo‘sh (KAl(SO₄)₂) va kompleks tuzlar.",
+        formula: "Fe + CuSO₄ → FeSO₄ + Cu"
+      },
+      {
+        id: "t10", cat: "Reaksiyalar",
+        title: "Oksidlanish-qaytarilish reaksiyalari (OQR)",
+        text: "Oksidlanish — elektron berish (OD ortadi). Qaytarilish — elektron olish (OD kamayadi). Oksidlovchi qaytariladi, qaytaruvchi oksidlanadi.",
+        formula: "Zn⁰ - 2e⁻ → Zn⁺² (oksidlanish)"
+      },
+      {
+        id: "t11", cat: "Reaksiyalar",
+        title: "Reaksiya tezligi va kimyoviy muvozanat",
+        text: "Tezlikka konsentratsiya, harorat, sirt yuzasi va katalizator ta’sir etadi. Le Shatelye prinsipi: muvozanat tashqi ta’sirni kamaytiruvchi yo‘nalishga siljiydi.",
+        formula: "Vant-Goff: v₂ = v₁ · γ^((T₂-T₁)/10)"
+      },
+      {
+        id: "t12", cat: "Eritmalar",
+        title: "Elektrolitik dissotsiatsiya va gidroliz",
+        text: "Kuchli elektrolitlar to‘liq, kuchsizlari qisman ionlarga ajraladi. Kuchsiz kislota/asos tuzlarining suv bilan ta’sirlashuvi gidroliz deyiladi (pH < 7, = 7, > 7).",
+        formula: "ω = m(modda) / m(eritma) · 100%"
+      },
+      {
+        id: "t13", cat: "Metall va Nometallar",
+        title: "Metallarning kuchlanish qatori va korroziya",
+        text: "H₂ gacha bo‘lgan metallar kislotalardan H₂ ni siqib chiqaradi. Elektrokimyoviy korroziya — nam muhitda galvanik juft hosil bo‘lib yemirilish; protektor va qoplamalar bilan himoyalanadi.",
+        formula: "K, Na, Ca, Mg, Al ... H₂ ... Cu, Ag, Au"
+      },
+      {
+        id: "t14", cat: "Metall va Nometallar",
+        title: "Galogenlar, xalkogenlar va azot guruhi",
+        text: "F₂ eng kuchli oksidlovchi (suvni ham oksidlaydi). H₂SO₄ (kons.) qizdirilganda mis va kumush bilan reaksiyaga kirishadi (SO₂ ajraladi). NH₃ — kuchsiz asos; HNO₃ (kons.) Al, Fe, Cr ni passivlaydi.",
+        formula: "Cu + 2H₂SO₄(kons.) → CuSO₄ + SO₂↑ + 2H₂O"
       }
     ];
 
     const flashData = [
-      { q: "Valentlik nima?", a: "Atomning boshqa atomlar bilan hosil qila oladigan kimyoviy bog‘lar soni." },
-      { q: "Izotoplar deb nimaga aytiladi?", a: "Bir xil proton soniga, lekin har xil neytron soniga ega atom turlari." },
-      { q: "Ekzotermik reaksiya", a: "Issiqlik ajralib chiqishi bilan boradigan kimyoviy reaksiya (ΔH < 0)." },
-      { q: "Katalizator vazifasi", a: "Aktivlanish energiyasini kamaytirib, reaksiyani tezlashtiradi, lekin muvozanatni siljitmaydi." }
+      { q: "Izotoplar vs Izobarlar", a: "Izotoplar: Z bir xil, A har xil. Izobarlar: A bir xil, Z har xil." },
+      { q: "Amfoter oksidlarga 3 ta misol", a: "ZnO, Al₂O₃, BeO (shuningdek Cr₂O₃, PbO)." },
+      { q: "Tuz hosil qilmaydigan oksidlar", a: "CO, NO, N₂O, SiO." },
+      { q: "Kuchli kislotalar (asosiy)", a: "HCl, HBr, HI, HNO₃, H₂SO₄, HClO₄." },
+      { q: "Qaysi metallar kons. HNO₃ da passivlanadi?", a: "Al, Fe, Cr (oddiy haroratda)." },
+      { q: "Oksidlovchi nima?", a: "Elektron biriktirib oluvchi zarracha; o‘zi qaytariladi." },
+      { q: "Neytrallanish reaksiyasi", a: "Kislota + asos → tuz + suv (H⁺ + OH⁻ → H₂O)." },
+      { q: "Gidroksidlarning kuchsizlanish yo‘nalishi", a: "Davr bo‘yicha chapdan o‘ngga asosiy xossa kamayadi, kislotali ortadi." }
     ];
 
     const quizData = [
       {
-        q: "Qaysi zarracha elektr zaryadiga ega emas?",
-        opts: ["Proton", "Elektron", "Neytron", "Kation"],
+        q: "Qaysi oksid amfoter hisoblanadi?",
+        opts: ["Na₂O", "SO₃", "ZnO", "CO"],
         ans: 2,
-        exp: "Neytron (n⁰) zaryadsiz zarracha hisoblanadi."
+        exp: "ZnO kislotalar bilan ham, ishqorlar bilan ham reaksiyaga kirishadi."
       },
       {
-        q: "H₂SO₄ molekulasida oltingugurt (S) ning oksidlanish darajasi nechaga teng?",
-        opts: ["+2", "+4", "+6", "-2"],
-        ans: 2,
-        exp: "2(+1) + x + 4(-2) = 0 → x = +6."
-      },
-      {
-        q: "Kovalent qutbsiz bog‘lanish qaysi moddada uchraydi?",
-        opts: ["NaCl", "O₂", "HCl", "KBr"],
+        q: "Quyidagilardan qaysi biri tuz hosil qilmaydigan oksid?",
+        opts: ["N₂O₅", "NO", "P₂O₅", "CaO"],
         ans: 1,
-        exp: "Bir xil atomlar orasida elektrmanfiylik farqi 0 bo‘ladi (O₂)."
+        exp: "NO, N₂O va CO tuz hosil qilmaydigan oksidlardir."
+      },
+      {
+        q: "H₂O₂ (vodorod peroksid)da kislorodning oksidlanish darajasi qancha?",
+        opts: ["-2", "-1", "+1", "+2"],
+        ans: 1,
+        exp: "Peroksidlarda kislorod -1 oksidlanish darajasiga ega."
+      },
+      {
+        q: "Davr bo‘yicha chapdan o‘ngga harakatlanganda atom radiusi qanday o‘zgaradi?",
+        opts: ["Ortiqcha o‘zgaradi", "Ortadi", "Kamayadi", "0 ga teng bo‘ladi"],
+        ans: 2,
+        exp: "Yadro zaryadi ortishi elektronlarni kuchliroq tortadi, radius kamayadi."
+      },
+      {
+        q: "Qaysi metall suyultirilgan HCl dan vodorodni siqib chiqara olmaydi?",
+        opts: ["Zn", "Mg", "Fe", "Cu"],
+        ans: 3,
+        exp: "Cu kuchlanish qatorida H₂ dan keyin turadi."
+      },
+      {
+        q: "Oksidlanish jarayonida nima sodir bo‘ladi?",
+        opts: ["Elektron olinadi", "Elektron beriladi", "OD kamayadi", "Faqat proton almashadi"],
+        ans: 1,
+        exp: "Oksidlanish — elektron berish (oksidlanish darajasi ortadi)."
+      },
+      {
+        q: "NaHCO₃ qanday tuz turiga kiradi?",
+        opts: ["O‘rta tuz", "Nordon tuz", "Asosli tuz", "Qo‘sh tuz"],
+        ans: 1,
+        exp: "Tarkibida almashtirilmagan vodorod atomi borligi uchun nordon tuz (gidrokarbonat)."
+      },
+      {
+        q: "Oddiy haroratda konsentrlangan HNO₃ da qaysi metallar passivlanadi?",
+        opts: ["Cu, Ag, Au", "Al, Fe, Cr", "Na, K, Ca", "Zn, Mg, Ba"],
+        ans: 1,
+        exp: "Al, Fe va Cr sirtida himoya oksid pardasi hosil bo‘lib passivlanadi."
       }
     ];
 
-    const theoryEl = document.getElementById("theory");
-    theoryEl.innerHTML = theoryData.map(item => `
-      <div class="card">
-        <h3>${item.title}</h3>
-        <p>${item.text}</p>
-        <div class="formula">${item.formula}</div>
-      </div>
-    `).join("");
+    const STORAGE_KEY = "kimyo_anorganik_state_v1";
+    const defaultState = { learned: [], bestScore: 0 };
+    let state = defaultState;
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved) state = { ...defaultState, ...saved };
+    } catch (_) {}
 
-    let fcIndex = 0;
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      updateStats();
+    }
+
+    function updateStats() {
+      document.getElementById("statTopics").textContent = `Mavzular: ${theoryData.length}`;
+      document.getElementById("statLearned").textContent = `O‘qildi: ${state.learned.length}/${theoryData.length}`;
+      document.getElementById("statBest").textContent = `Eng yaxshi test: ${state.bestScore}/${quizData.length}`;
+    }
+
+    // Chips
+    let activeCat = "Barchasi";
+    let searchQuery = "";
+    const chipsEl = document.getElementById("categoryChips");
+    chipsEl.innerHTML = categories.map(c =>
+      `<button class="chip ${c === activeCat ? "active" : ""}" data-cat="${c}">${c}</button>`
+    ).join("");
+
+    chipsEl.querySelectorAll(".chip").forEach(btn => {
+      btn.onclick = () => {
+        activeCat = btn.dataset.cat;
+        chipsEl.querySelectorAll(".chip").forEach(b => b.classList.toggle("active", b.dataset.cat === activeCat));
+        renderTheory();
+      };
+    });
+
+    document.getElementById("searchInput").oninput = (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderTheory();
+    };
+
+    function renderTheory() {
+      const list = theoryData.filter(item => {
+        const catOk = activeCat === "Barchasi" || item.cat === activeCat;
+        const text = `${item.title} ${item.text} ${item.formula} ${item.cat}`.toLowerCase();
+        return catOk && (!searchQuery || text.includes(searchQuery));
+      });
+
+      const container = document.getElementById("theoryList");
+      if (!list.length) {
+        container.innerHTML = `<div class="card"><p>Mos mavzu topilmadi.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(item => {
+        const done = state.learned.includes(item.id);
+        return `
+          <div class="card">
+            <div class="card-top">
+              <h3>${item.title}</h3>
+              <span class="badge">${item.cat}</span>
+            </div>
+            <p>${item.text}</p>
+            <div class="formula">${item.formula}</div>
+            <div>
+              <button class="check-btn ${done ? "done" : ""}" data-id="${item.id}">
+                ${done ? "✓ O‘qilgan" : "O‘qilgan deb belgilash"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".check-btn").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.id;
+          if (state.learned.includes(id)) {
+            state.learned = state.learned.filter(x => x !== id);
+          } else {
+            state.learned.push(id);
+          }
+          saveState();
+          renderTheory();
+        };
+      });
+    }
+
+    // Flashcards
+    let deck = flashData.map((_, i) => i);
+    let fcPos = 0;
     let showAnswer = false;
     const fcLabel = document.getElementById("fcLabel");
     const fcText = document.getElementById("fcText");
 
     function renderCard() {
-      const item = flashData[fcIndex];
+      const item = flashData[deck[fcPos]];
       fcLabel.textContent = showAnswer
-        ? `Javob (${fcIndex + 1}/${flashData.length})`
-        : `Savol (${fcIndex + 1}/${flashData.length}) — bosib javobni ko‘ring`;
+        ? `Javob (${fcPos + 1}/${deck.length})`
+        : `Savol (${fcPos + 1}/${deck.length}) — bosib javobni ko‘ring`;
       fcText.textContent = showAnswer ? item.a : item.q;
     }
 
-    document.getElementById("flashcard").onclick = () => {
-      showAnswer = !showAnswer;
-      renderCard();
-    };
+    document.getElementById("flashcard").onclick = () => { showAnswer = !showAnswer; renderCard(); };
     document.getElementById("prevCard").onclick = () => {
-      fcIndex = (fcIndex - 1 + flashData.length) % flashData.length;
+      fcPos = (fcPos - 1 + deck.length) % deck.length;
       showAnswer = false;
       renderCard();
     };
     document.getElementById("nextCard").onclick = () => {
-      fcIndex = (fcIndex + 1) % flashData.length;
+      fcPos = (fcPos + 1) % deck.length;
       showAnswer = false;
       renderCard();
     };
-    renderCard();
+    document.getElementById("shuffleCard").onclick = () => {
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      fcPos = 0;
+      showAnswer = false;
+      renderCard();
+    };
 
+    function launchConfetti() {
+      const layer = document.getElementById("confettiLayer");
+      if (!layer) return;
+      layer.innerHTML = "";
+      layer.classList.remove("hidden");
+
+      const colors = ["#0284c7", "#0f766e", "#f59e0b", "#ec4899", "#22c55e", "#eab308", "#8b5cf6"];
+      const count = 90;
+      let maxMs = 0;
+
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti-piece";
+        const left = Math.random() * 100;
+        const dur = 2.1 + Math.random() * 1.6;
+        const delay = Math.random() * 0.45;
+        const drift = (Math.random() - 0.5) * 180;
+        const spin = (Math.random() > 0.5 ? 1 : -1) * (540 + Math.random() * 540);
+        const w = 7 + Math.random() * 7;
+        const h = 10 + Math.random() * 10;
+
+        piece.style.left = `${left}%`;
+        piece.style.width = `${w}px`;
+        piece.style.height = `${h}px`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.setProperty("--dur", `${dur.toFixed(2)}s`);
+        piece.style.setProperty("--delay", `${delay.toFixed(2)}s`);
+        piece.style.setProperty("--drift", `${drift.toFixed(0)}px`);
+        piece.style.setProperty("--spin", `${spin.toFixed(0)}deg`);
+        if (i % 3 === 0) piece.style.borderRadius = "999px";
+
+        layer.appendChild(piece);
+        maxMs = Math.max(maxMs, (dur + delay) * 1000);
+      }
+
+      window.clearTimeout(launchConfetti._timer);
+      launchConfetti._timer = window.setTimeout(() => {
+        layer.innerHTML = "";
+        layer.classList.add("hidden");
+      }, maxMs + 120);
+    }
+
+    // Quiz
     let qIndex = 0;
     let score = 0;
     let answered = false;
@@ -324,20 +703,27 @@
 
     function renderQuiz() {
       if (qIndex >= quizData.length) {
+        if (score > state.bestScore) state.bestScore = score;
+        saveState();
+        const percent = Math.round((score / quizData.length) * 100);
+        const perfect = score === quizData.length;
+        if (perfect) {
+          launchConfetti();
+          if (tg && tg.HapticFeedback) {
+            try { tg.HapticFeedback.notificationOccurred("success"); } catch (_) {}
+          }
+        }
         quizBox.innerHTML = `
           <div class="card">
-            <h3>Test yakunlandi!</h3>
-            <p>Natijangiz: <b>${score} / ${quizData.length}</b></p>
+            <h3>${perfect ? "🎉 Tabriklaymiz! 100% to‘g‘ri!" : "Test yakunlandi!"}</h3>
+            <p>${perfect ? "Barcha savollarga to‘g‘ri javob berdingiz! " : ""}Natijangiz: <b>${score} / ${quizData.length}</b> (${percent}%)</p>
             <div class="row">
               <button class="btn" id="restartQuiz">Qayta ishlash</button>
             </div>
           </div>
         `;
         document.getElementById("restartQuiz").onclick = () => {
-          qIndex = 0;
-          score = 0;
-          answered = false;
-          renderQuiz();
+          qIndex = 0; score = 0; answered = false; renderQuiz();
         };
         return;
       }
@@ -370,15 +756,12 @@
           exp.textContent = (chosen === item.ans ? "To‘g‘ri! " : "Noto‘g‘ri. ") + item.exp;
           exp.classList.remove("hidden");
           document.getElementById("nextRow").classList.remove("hidden");
-          document.getElementById("nextQ").onclick = () => {
-            qIndex++;
-            renderQuiz();
-          };
+          document.getElementById("nextQ").onclick = () => { qIndex++; renderQuiz(); };
         };
       });
     }
-    renderQuiz();
 
+    // Tabs
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -389,6 +772,11 @@
         });
       };
     });
+
+    updateStats();
+    renderTheory();
+    renderCard();
+    renderQuiz();
   </script>
 </body>
 </html>

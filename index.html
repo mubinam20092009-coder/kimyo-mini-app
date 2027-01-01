@@ -1,2372 +1,420 @@
-<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kimyo olami</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHEMISTRY PRO | Milliy sertifikat</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-*{box-sizing:border-box;margin:0}body{font-family:system-ui,sans-serif;background:linear-gradient(160deg,#f3f0ff,#e6fbf7);color:#27224a;padding:16px;min-height:100vh}
-main{max-width:560px;margin:auto}h1{font-family:Georgia,serif;color:#4b2fa8;margin:6px 0}h2{font-size:18px;margin:16px 0 8px}
-button{font:inherit;width:100%;border:1px solid #d9d2f5;background:#fff;color:#27224a;border-radius:14px;padding:13px;margin:5px 0;text-align:left;cursor:pointer}
-.p{background:linear-gradient(90deg,#6d4ae0,#17a79a);color:#fff;border:0;text-align:center;font-weight:600}
-.card{background:#fff;border-radius:18px;padding:16px;margin:10px 0;box-shadow:0 6px 20px #6d4ae018;line-height:1.5}
-.ok{background:#dcf7e6;border-color:#2e9e5b}.no{background:#fde4e4;border-color:#d05353}
-.row{display:flex;justify-content:space-between;font-weight:600}.g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.g button{margin:0;font-size:14px}input{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid #bbb;margin:8px 0}img{width:100%;border-radius:10px}
-</style></head><body><main id="m"></main><script>
-//---------------------------------------------------------------------
-//
-// QR Code Generator for JavaScript
-//
-// Copyright (c) 2009 Kazuhiko Arase
-//
-// URL: http://www.d-project.com/
-//
-// Licensed under the MIT license:
-//  http://www.opensource.org/licenses/mit-license.php
-//
-// The word 'QR Code' is registered trademark of
-// DENSO WAVE INCORPORATED
-//  http://www.denso-wave.com/qrcode/faqpatent-e.html
-//
-//---------------------------------------------------------------------
-
-var qrcode = function() {
-
-  //---------------------------------------------------------------------
-  // qrcode
-  //---------------------------------------------------------------------
-
-  /**
-   * qrcode
-   * @param typeNumber 1 to 40
-   * @param errorCorrectionLevel 'L','M','Q','H'
-   */
-  var qrcode = function(typeNumber, errorCorrectionLevel) {
-
-    var PAD0 = 0xEC;
-    var PAD1 = 0x11;
-
-    var _typeNumber = typeNumber;
-    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
-    var _modules = null;
-    var _moduleCount = 0;
-    var _dataCache = null;
-    var _dataList = [];
-
-    var _this = {};
-
-    var makeImpl = function(test, maskPattern) {
-
-      _moduleCount = _typeNumber * 4 + 17;
-      _modules = function(moduleCount) {
-        var modules = new Array(moduleCount);
-        for (var row = 0; row < moduleCount; row += 1) {
-          modules[row] = new Array(moduleCount);
-          for (var col = 0; col < moduleCount; col += 1) {
-            modules[row][col] = null;
-          }
-        }
-        return modules;
-      }(_moduleCount);
-
-      setupPositionProbePattern(0, 0);
-      setupPositionProbePattern(_moduleCount - 7, 0);
-      setupPositionProbePattern(0, _moduleCount - 7);
-      setupPositionAdjustPattern();
-      setupTimingPattern();
-      setupTypeInfo(test, maskPattern);
-
-      if (_typeNumber >= 7) {
-        setupTypeNumber(test);
-      }
-
-      if (_dataCache == null) {
-        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
-      }
-
-      mapData(_dataCache, maskPattern);
-    };
-
-    var setupPositionProbePattern = function(row, col) {
-
-      for (var r = -1; r <= 7; r += 1) {
-
-        if (row + r <= -1 || _moduleCount <= row + r) continue;
-
-        for (var c = -1; c <= 7; c += 1) {
-
-          if (col + c <= -1 || _moduleCount <= col + c) continue;
-
-          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
-              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
-              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
-            _modules[row + r][col + c] = true;
-          } else {
-            _modules[row + r][col + c] = false;
-          }
-        }
-      }
-    };
-
-    var getBestMaskPattern = function() {
-
-      var minLostPoint = 0;
-      var pattern = 0;
-
-      for (var i = 0; i < 8; i += 1) {
-
-        makeImpl(true, i);
-
-        var lostPoint = QRUtil.getLostPoint(_this);
-
-        if (i == 0 || minLostPoint > lostPoint) {
-          minLostPoint = lostPoint;
-          pattern = i;
-        }
-      }
-
-      return pattern;
-    };
-
-    var setupTimingPattern = function() {
-
-      for (var r = 8; r < _moduleCount - 8; r += 1) {
-        if (_modules[r][6] != null) {
-          continue;
-        }
-        _modules[r][6] = (r % 2 == 0);
-      }
-
-      for (var c = 8; c < _moduleCount - 8; c += 1) {
-        if (_modules[6][c] != null) {
-          continue;
-        }
-        _modules[6][c] = (c % 2 == 0);
-      }
-    };
-
-    var setupPositionAdjustPattern = function() {
-
-      var pos = QRUtil.getPatternPosition(_typeNumber);
-
-      for (var i = 0; i < pos.length; i += 1) {
-
-        for (var j = 0; j < pos.length; j += 1) {
-
-          var row = pos[i];
-          var col = pos[j];
-
-          if (_modules[row][col] != null) {
-            continue;
-          }
-
-          for (var r = -2; r <= 2; r += 1) {
-
-            for (var c = -2; c <= 2; c += 1) {
-
-              if (r == -2 || r == 2 || c == -2 || c == 2
-                  || (r == 0 && c == 0) ) {
-                _modules[row + r][col + c] = true;
-              } else {
-                _modules[row + r][col + c] = false;
-              }
-            }
-          }
-        }
-      }
-    };
-
-    var setupTypeNumber = function(test) {
-
-      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
-
-      for (var i = 0; i < 18; i += 1) {
-        var mod = (!test && ( (bits >> i) & 1) == 1);
-        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
-      }
-
-      for (var i = 0; i < 18; i += 1) {
-        var mod = (!test && ( (bits >> i) & 1) == 1);
-        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
-      }
-    };
-
-    var setupTypeInfo = function(test, maskPattern) {
-
-      var data = (_errorCorrectionLevel << 3) | maskPattern;
-      var bits = QRUtil.getBCHTypeInfo(data);
-
-      // vertical
-      for (var i = 0; i < 15; i += 1) {
-
-        var mod = (!test && ( (bits >> i) & 1) == 1);
-
-        if (i < 6) {
-          _modules[i][8] = mod;
-        } else if (i < 8) {
-          _modules[i + 1][8] = mod;
-        } else {
-          _modules[_moduleCount - 15 + i][8] = mod;
-        }
-      }
-
-      // horizontal
-      for (var i = 0; i < 15; i += 1) {
-
-        var mod = (!test && ( (bits >> i) & 1) == 1);
-
-        if (i < 8) {
-          _modules[8][_moduleCount - i - 1] = mod;
-        } else if (i < 9) {
-          _modules[8][15 - i - 1 + 1] = mod;
-        } else {
-          _modules[8][15 - i - 1] = mod;
-        }
-      }
-
-      // fixed module
-      _modules[_moduleCount - 8][8] = (!test);
-    };
-
-    var mapData = function(data, maskPattern) {
-
-      var inc = -1;
-      var row = _moduleCount - 1;
-      var bitIndex = 7;
-      var byteIndex = 0;
-      var maskFunc = QRUtil.getMaskFunction(maskPattern);
-
-      for (var col = _moduleCount - 1; col > 0; col -= 2) {
-
-        if (col == 6) col -= 1;
-
-        while (true) {
-
-          for (var c = 0; c < 2; c += 1) {
-
-            if (_modules[row][col - c] == null) {
-
-              var dark = false;
-
-              if (byteIndex < data.length) {
-                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
-              }
-
-              var mask = maskFunc(row, col - c);
-
-              if (mask) {
-                dark = !dark;
-              }
-
-              _modules[row][col - c] = dark;
-              bitIndex -= 1;
-
-              if (bitIndex == -1) {
-                byteIndex += 1;
-                bitIndex = 7;
-              }
-            }
-          }
-
-          row += inc;
-
-          if (row < 0 || _moduleCount <= row) {
-            row -= inc;
-            inc = -inc;
-            break;
-          }
-        }
-      }
-    };
-
-    var createBytes = function(buffer, rsBlocks) {
-
-      var offset = 0;
-
-      var maxDcCount = 0;
-      var maxEcCount = 0;
-
-      var dcdata = new Array(rsBlocks.length);
-      var ecdata = new Array(rsBlocks.length);
-
-      for (var r = 0; r < rsBlocks.length; r += 1) {
-
-        var dcCount = rsBlocks[r].dataCount;
-        var ecCount = rsBlocks[r].totalCount - dcCount;
-
-        maxDcCount = Math.max(maxDcCount, dcCount);
-        maxEcCount = Math.max(maxEcCount, ecCount);
-
-        dcdata[r] = new Array(dcCount);
-
-        for (var i = 0; i < dcdata[r].length; i += 1) {
-          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
-        }
-        offset += dcCount;
-
-        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
-        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
-
-        var modPoly = rawPoly.mod(rsPoly);
-        ecdata[r] = new Array(rsPoly.getLength() - 1);
-        for (var i = 0; i < ecdata[r].length; i += 1) {
-          var modIndex = i + modPoly.getLength() - ecdata[r].length;
-          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
-        }
-      }
-
-      var totalCodeCount = 0;
-      for (var i = 0; i < rsBlocks.length; i += 1) {
-        totalCodeCount += rsBlocks[i].totalCount;
-      }
-
-      var data = new Array(totalCodeCount);
-      var index = 0;
-
-      for (var i = 0; i < maxDcCount; i += 1) {
-        for (var r = 0; r < rsBlocks.length; r += 1) {
-          if (i < dcdata[r].length) {
-            data[index] = dcdata[r][i];
-            index += 1;
-          }
-        }
-      }
-
-      for (var i = 0; i < maxEcCount; i += 1) {
-        for (var r = 0; r < rsBlocks.length; r += 1) {
-          if (i < ecdata[r].length) {
-            data[index] = ecdata[r][i];
-            index += 1;
-          }
-        }
-      }
-
-      return data;
-    };
-
-    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
-
-      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
-
-      var buffer = qrBitBuffer();
-
-      for (var i = 0; i < dataList.length; i += 1) {
-        var data = dataList[i];
-        buffer.put(data.getMode(), 4);
-        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
-        data.write(buffer);
-      }
-
-      // calc num max data.
-      var totalDataCount = 0;
-      for (var i = 0; i < rsBlocks.length; i += 1) {
-        totalDataCount += rsBlocks[i].dataCount;
-      }
-
-      if (buffer.getLengthInBits() > totalDataCount * 8) {
-        throw 'code length overflow. ('
-          + buffer.getLengthInBits()
-          + '>'
-          + totalDataCount * 8
-          + ')';
-      }
-
-      // end code
-      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
-        buffer.put(0, 4);
-      }
-
-      // padding
-      while (buffer.getLengthInBits() % 8 != 0) {
-        buffer.putBit(false);
-      }
-
-      // padding
-      while (true) {
-
-        if (buffer.getLengthInBits() >= totalDataCount * 8) {
-          break;
-        }
-        buffer.put(PAD0, 8);
-
-        if (buffer.getLengthInBits() >= totalDataCount * 8) {
-          break;
-        }
-        buffer.put(PAD1, 8);
-      }
-
-      return createBytes(buffer, rsBlocks);
-    };
-
-    _this.addData = function(data, mode) {
-
-      mode = mode || 'Byte';
-
-      var newData = null;
-
-      switch(mode) {
-      case 'Numeric' :
-        newData = qrNumber(data);
-        break;
-      case 'Alphanumeric' :
-        newData = qrAlphaNum(data);
-        break;
-      case 'Byte' :
-        newData = qr8BitByte(data);
-        break;
-      case 'Kanji' :
-        newData = qrKanji(data);
-        break;
-      default :
-        throw 'mode:' + mode;
-      }
-
-      _dataList.push(newData);
-      _dataCache = null;
-    };
-
-    _this.isDark = function(row, col) {
-      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
-        throw row + ',' + col;
-      }
-      return _modules[row][col];
-    };
-
-    _this.getModuleCount = function() {
-      return _moduleCount;
-    };
-
-    _this.make = function() {
-      if (_typeNumber < 1) {
-        var typeNumber = 1;
-
-        for (; typeNumber < 40; typeNumber++) {
-          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
-          var buffer = qrBitBuffer();
-
-          for (var i = 0; i < _dataList.length; i++) {
-            var data = _dataList[i];
-            buffer.put(data.getMode(), 4);
-            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
-            data.write(buffer);
-          }
-
-          var totalDataCount = 0;
-          for (var i = 0; i < rsBlocks.length; i++) {
-            totalDataCount += rsBlocks[i].dataCount;
-          }
-
-          if (buffer.getLengthInBits() <= totalDataCount * 8) {
-            break;
-          }
-        }
-
-        _typeNumber = typeNumber;
-      }
-
-      makeImpl(false, getBestMaskPattern() );
-    };
-
-    _this.createTableTag = function(cellSize, margin) {
-
-      cellSize = cellSize || 2;
-      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
-
-      var qrHtml = '';
-
-      qrHtml += '<table style="';
-      qrHtml += ' border-width: 0px; border-style: none;';
-      qrHtml += ' border-collapse: collapse;';
-      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
-      qrHtml += '">';
-      qrHtml += '<tbody>';
-
-      for (var r = 0; r < _this.getModuleCount(); r += 1) {
-
-        qrHtml += '<tr>';
-
-        for (var c = 0; c < _this.getModuleCount(); c += 1) {
-          qrHtml += '<td style="';
-          qrHtml += ' border-width: 0px; border-style: none;';
-          qrHtml += ' border-collapse: collapse;';
-          qrHtml += ' padding: 0px; margin: 0px;';
-          qrHtml += ' width: ' + cellSize + 'px;';
-          qrHtml += ' height: ' + cellSize + 'px;';
-          qrHtml += ' background-color: ';
-          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
-          qrHtml += ';';
-          qrHtml += '"/>';
-        }
-
-        qrHtml += '</tr>';
-      }
-
-      qrHtml += '</tbody>';
-      qrHtml += '</table>';
-
-      return qrHtml;
-    };
-
-    _this.createSvgTag = function(cellSize, margin, alt, title) {
-
-      var opts = {};
-      if (typeof arguments[0] == 'object') {
-        // Called by options.
-        opts = arguments[0];
-        // overwrite cellSize and margin.
-        cellSize = opts.cellSize;
-        margin = opts.margin;
-        alt = opts.alt;
-        title = opts.title;
-      }
-
-      cellSize = cellSize || 2;
-      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
-
-      // Compose alt property surrogate
-      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
-      alt.text = alt.text || null;
-      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
-
-      // Compose title property surrogate
-      title = (typeof title === 'string') ? {text: title} : title || {};
-      title.text = title.text || null;
-      title.id = (title.text) ? title.id || 'qrcode-title' : null;
-
-      var size = _this.getModuleCount() * cellSize + margin * 2;
-      var c, mc, r, mr, qrSvg='', rect;
-
-      rect = 'l' + cellSize + ',0 0,' + cellSize +
-        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
-
-      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
-      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
-      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
-      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
-      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
-          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
-      qrSvg += '>';
-      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
-          escapeXml(title.text) + '</title>' : '';
-      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
-          escapeXml(alt.text) + '</description>' : '';
-      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
-      qrSvg += '<path d="';
-
-      for (r = 0; r < _this.getModuleCount(); r += 1) {
-        mr = r * cellSize + margin;
-        for (c = 0; c < _this.getModuleCount(); c += 1) {
-          if (_this.isDark(r, c) ) {
-            mc = c*cellSize+margin;
-            qrSvg += 'M' + mc + ',' + mr + rect;
-          }
-        }
-      }
-
-      qrSvg += '" stroke="transparent" fill="black"/>';
-      qrSvg += '</svg>';
-
-      return qrSvg;
-    };
-
-    _this.createDataURL = function(cellSize, margin) {
-
-      cellSize = cellSize || 2;
-      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
-
-      var size = _this.getModuleCount() * cellSize + margin * 2;
-      var min = margin;
-      var max = size - margin;
-
-      return createDataURL(size, size, function(x, y) {
-        if (min <= x && x < max && min <= y && y < max) {
-          var c = Math.floor( (x - min) / cellSize);
-          var r = Math.floor( (y - min) / cellSize);
-          return _this.isDark(r, c)? 0 : 1;
-        } else {
-          return 1;
-        }
-      } );
-    };
-
-    _this.createImgTag = function(cellSize, margin, alt) {
-
-      cellSize = cellSize || 2;
-      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
-
-      var size = _this.getModuleCount() * cellSize + margin * 2;
-
-      var img = '';
-      img += '<img';
-      img += '\u0020src="';
-      img += _this.createDataURL(cellSize, margin);
-      img += '"';
-      img += '\u0020width="';
-      img += size;
-      img += '"';
-      img += '\u0020height="';
-      img += size;
-      img += '"';
-      if (alt) {
-        img += '\u0020alt="';
-        img += escapeXml(alt);
-        img += '"';
-      }
-      img += '/>';
-
-      return img;
-    };
-
-    var escapeXml = function(s) {
-      var escaped = '';
-      for (var i = 0; i < s.length; i += 1) {
-        var c = s.charAt(i);
-        switch(c) {
-        case '<': escaped += '&lt;'; break;
-        case '>': escaped += '&gt;'; break;
-        case '&': escaped += '&amp;'; break;
-        case '"': escaped += '&quot;'; break;
-        default : escaped += c; break;
-        }
-      }
-      return escaped;
-    };
-
-    var _createHalfASCII = function(margin) {
-      var cellSize = 1;
-      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
-
-      var size = _this.getModuleCount() * cellSize + margin * 2;
-      var min = margin;
-      var max = size - margin;
-
-      var y, x, r1, r2, p;
-
-      var blocks = {
-        '██': '█',
-        '█ ': '▀',
-        ' █': '▄',
-        '  ': ' '
-      };
-
-      var blocksLastLineNoMargin = {
-        '██': '▀',
-        '█ ': '▀',
-        ' █': ' ',
-        '  ': ' '
-      };
-
-      var ascii = '';
-      for (y = 0; y < size; y += 2) {
-        r1 = Math.floor((y - min) / cellSize);
-        r2 = Math.floor((y + 1 - min) / cellSize);
-        for (x = 0; x < size; x += 1) {
-          p = '█';
-
-          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
-            p = ' ';
-          }
-
-          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
-            p += ' ';
-          }
-          else {
-            p += '█';
-          }
-
-          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
-          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
-        }
-
-        ascii += '\n';
-      }
-
-      if (size % 2 && margin > 0) {
-        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
-      }
-
-      return ascii.substring(0, ascii.length-1);
-    };
-
-    _this.createASCII = function(cellSize, margin) {
-      cellSize = cellSize || 1;
-
-      if (cellSize < 2) {
-        return _createHalfASCII(margin);
-      }
-
-      cellSize -= 1;
-      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
-
-      var size = _this.getModuleCount() * cellSize + margin * 2;
-      var min = margin;
-      var max = size - margin;
-
-      var y, x, r, p;
-
-      var white = Array(cellSize+1).join('██');
-      var black = Array(cellSize+1).join('  ');
-
-      var ascii = '';
-      var line = '';
-      for (y = 0; y < size; y += 1) {
-        r = Math.floor( (y - min) / cellSize);
-        line = '';
-        for (x = 0; x < size; x += 1) {
-          p = 1;
-
-          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
-            p = 0;
-          }
-
-          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
-          line += p ? white : black;
-        }
-
-        for (r = 0; r < cellSize; r += 1) {
-          ascii += line + '\n';
-        }
-      }
-
-      return ascii.substring(0, ascii.length-1);
-    };
-
-    _this.renderTo2dContext = function(context, cellSize) {
-      cellSize = cellSize || 2;
-      var length = _this.getModuleCount();
-      for (var row = 0; row < length; row++) {
-        for (var col = 0; col < length; col++) {
-          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
-          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
-        }
-      }
-    }
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // qrcode.stringToBytes
-  //---------------------------------------------------------------------
-
-  qrcode.stringToBytesFuncs = {
-    'default' : function(s) {
-      var bytes = [];
-      for (var i = 0; i < s.length; i += 1) {
-        var c = s.charCodeAt(i);
-        bytes.push(c & 0xff);
-      }
-      return bytes;
-    }
-  };
-
-  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
-
-  //---------------------------------------------------------------------
-  // qrcode.createStringToBytes
-  //---------------------------------------------------------------------
-
-  /**
-   * @param unicodeData base64 string of byte array.
-   * [16bit Unicode],[16bit Bytes], ...
-   * @param numChars
-   */
-  qrcode.createStringToBytes = function(unicodeData, numChars) {
-
-    // create conversion map.
-
-    var unicodeMap = function() {
-
-      var bin = base64DecodeInputStream(unicodeData);
-      var read = function() {
-        var b = bin.read();
-        if (b == -1) throw 'eof';
-        return b;
-      };
-
-      var count = 0;
-      var unicodeMap = {};
-      while (true) {
-        var b0 = bin.read();
-        if (b0 == -1) break;
-        var b1 = read();
-        var b2 = read();
-        var b3 = read();
-        var k = String.fromCharCode( (b0 << 8) | b1);
-        var v = (b2 << 8) | b3;
-        unicodeMap[k] = v;
-        count += 1;
-      }
-      if (count != numChars) {
-        throw count + ' != ' + numChars;
-      }
-
-      return unicodeMap;
-    }();
-
-    var unknownChar = '?'.charCodeAt(0);
-
-    return function(s) {
-      var bytes = [];
-      for (var i = 0; i < s.length; i += 1) {
-        var c = s.charCodeAt(i);
-        if (c < 128) {
-          bytes.push(c);
-        } else {
-          var b = unicodeMap[s.charAt(i)];
-          if (typeof b == 'number') {
-            if ( (b & 0xff) == b) {
-              // 1byte
-              bytes.push(b);
-            } else {
-              // 2bytes
-              bytes.push(b >>> 8);
-              bytes.push(b & 0xff);
-            }
-          } else {
-            bytes.push(unknownChar);
-          }
-        }
-      }
-      return bytes;
-    };
-  };
-
-  //---------------------------------------------------------------------
-  // QRMode
-  //---------------------------------------------------------------------
-
-  var QRMode = {
-    MODE_NUMBER :    1 << 0,
-    MODE_ALPHA_NUM : 1 << 1,
-    MODE_8BIT_BYTE : 1 << 2,
-    MODE_KANJI :     1 << 3
-  };
-
-  //---------------------------------------------------------------------
-  // QRErrorCorrectionLevel
-  //---------------------------------------------------------------------
-
-  var QRErrorCorrectionLevel = {
-    L : 1,
-    M : 0,
-    Q : 3,
-    H : 2
-  };
-
-  //---------------------------------------------------------------------
-  // QRMaskPattern
-  //---------------------------------------------------------------------
-
-  var QRMaskPattern = {
-    PATTERN000 : 0,
-    PATTERN001 : 1,
-    PATTERN010 : 2,
-    PATTERN011 : 3,
-    PATTERN100 : 4,
-    PATTERN101 : 5,
-    PATTERN110 : 6,
-    PATTERN111 : 7
-  };
-
-  //---------------------------------------------------------------------
-  // QRUtil
-  //---------------------------------------------------------------------
-
-  var QRUtil = function() {
-
-    var PATTERN_POSITION_TABLE = [
-      [],
-      [6, 18],
-      [6, 22],
-      [6, 26],
-      [6, 30],
-      [6, 34],
-      [6, 22, 38],
-      [6, 24, 42],
-      [6, 26, 46],
-      [6, 28, 50],
-      [6, 30, 54],
-      [6, 32, 58],
-      [6, 34, 62],
-      [6, 26, 46, 66],
-      [6, 26, 48, 70],
-      [6, 26, 50, 74],
-      [6, 30, 54, 78],
-      [6, 30, 56, 82],
-      [6, 30, 58, 86],
-      [6, 34, 62, 90],
-      [6, 28, 50, 72, 94],
-      [6, 26, 50, 74, 98],
-      [6, 30, 54, 78, 102],
-      [6, 28, 54, 80, 106],
-      [6, 32, 58, 84, 110],
-      [6, 30, 58, 86, 114],
-      [6, 34, 62, 90, 118],
-      [6, 26, 50, 74, 98, 122],
-      [6, 30, 54, 78, 102, 126],
-      [6, 26, 52, 78, 104, 130],
-      [6, 30, 56, 82, 108, 134],
-      [6, 34, 60, 86, 112, 138],
-      [6, 30, 58, 86, 114, 142],
-      [6, 34, 62, 90, 118, 146],
-      [6, 30, 54, 78, 102, 126, 150],
-      [6, 24, 50, 76, 102, 128, 154],
-      [6, 28, 54, 80, 106, 132, 158],
-      [6, 32, 58, 84, 110, 136, 162],
-      [6, 26, 54, 82, 110, 138, 166],
-      [6, 30, 58, 86, 114, 142, 170]
-    ];
-    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
-    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
-    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
-
-    var _this = {};
-
-    var getBCHDigit = function(data) {
-      var digit = 0;
-      while (data != 0) {
-        digit += 1;
-        data >>>= 1;
-      }
-      return digit;
-    };
-
-    _this.getBCHTypeInfo = function(data) {
-      var d = data << 10;
-      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
-        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
-      }
-      return ( (data << 10) | d) ^ G15_MASK;
-    };
-
-    _this.getBCHTypeNumber = function(data) {
-      var d = data << 12;
-      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
-        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
-      }
-      return (data << 12) | d;
-    };
-
-    _this.getPatternPosition = function(typeNumber) {
-      return PATTERN_POSITION_TABLE[typeNumber - 1];
-    };
-
-    _this.getMaskFunction = function(maskPattern) {
-
-      switch (maskPattern) {
-
-      case QRMaskPattern.PATTERN000 :
-        return function(i, j) { return (i + j) % 2 == 0; };
-      case QRMaskPattern.PATTERN001 :
-        return function(i, j) { return i % 2 == 0; };
-      case QRMaskPattern.PATTERN010 :
-        return function(i, j) { return j % 3 == 0; };
-      case QRMaskPattern.PATTERN011 :
-        return function(i, j) { return (i + j) % 3 == 0; };
-      case QRMaskPattern.PATTERN100 :
-        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
-      case QRMaskPattern.PATTERN101 :
-        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
-      case QRMaskPattern.PATTERN110 :
-        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
-      case QRMaskPattern.PATTERN111 :
-        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
-
-      default :
-        throw 'bad maskPattern:' + maskPattern;
-      }
-    };
-
-    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
-      var a = qrPolynomial([1], 0);
-      for (var i = 0; i < errorCorrectLength; i += 1) {
-        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
-      }
-      return a;
-    };
-
-    _this.getLengthInBits = function(mode, type) {
-
-      if (1 <= type && type < 10) {
-
-        // 1 - 9
-
-        switch(mode) {
-        case QRMode.MODE_NUMBER    : return 10;
-        case QRMode.MODE_ALPHA_NUM : return 9;
-        case QRMode.MODE_8BIT_BYTE : return 8;
-        case QRMode.MODE_KANJI     : return 8;
-        default :
-          throw 'mode:' + mode;
-        }
-
-      } else if (type < 27) {
-
-        // 10 - 26
-
-        switch(mode) {
-        case QRMode.MODE_NUMBER    : return 12;
-        case QRMode.MODE_ALPHA_NUM : return 11;
-        case QRMode.MODE_8BIT_BYTE : return 16;
-        case QRMode.MODE_KANJI     : return 10;
-        default :
-          throw 'mode:' + mode;
-        }
-
-      } else if (type < 41) {
-
-        // 27 - 40
-
-        switch(mode) {
-        case QRMode.MODE_NUMBER    : return 14;
-        case QRMode.MODE_ALPHA_NUM : return 13;
-        case QRMode.MODE_8BIT_BYTE : return 16;
-        case QRMode.MODE_KANJI     : return 12;
-        default :
-          throw 'mode:' + mode;
-        }
-
-      } else {
-        throw 'type:' + type;
-      }
-    };
-
-    _this.getLostPoint = function(qrcode) {
-
-      var moduleCount = qrcode.getModuleCount();
-
-      var lostPoint = 0;
-
-      // LEVEL1
-
-      for (var row = 0; row < moduleCount; row += 1) {
-        for (var col = 0; col < moduleCount; col += 1) {
-
-          var sameCount = 0;
-          var dark = qrcode.isDark(row, col);
-
-          for (var r = -1; r <= 1; r += 1) {
-
-            if (row + r < 0 || moduleCount <= row + r) {
-              continue;
-            }
-
-            for (var c = -1; c <= 1; c += 1) {
-
-              if (col + c < 0 || moduleCount <= col + c) {
-                continue;
-              }
-
-              if (r == 0 && c == 0) {
-                continue;
-              }
-
-              if (dark == qrcode.isDark(row + r, col + c) ) {
-                sameCount += 1;
-              }
-            }
-          }
-
-          if (sameCount > 5) {
-            lostPoint += (3 + sameCount - 5);
-          }
-        }
-      };
-
-      // LEVEL2
-
-      for (var row = 0; row < moduleCount - 1; row += 1) {
-        for (var col = 0; col < moduleCount - 1; col += 1) {
-          var count = 0;
-          if (qrcode.isDark(row, col) ) count += 1;
-          if (qrcode.isDark(row + 1, col) ) count += 1;
-          if (qrcode.isDark(row, col + 1) ) count += 1;
-          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
-          if (count == 0 || count == 4) {
-            lostPoint += 3;
-          }
-        }
-      }
-
-      // LEVEL3
-
-      for (var row = 0; row < moduleCount; row += 1) {
-        for (var col = 0; col < moduleCount - 6; col += 1) {
-          if (qrcode.isDark(row, col)
-              && !qrcode.isDark(row, col + 1)
-              &&  qrcode.isDark(row, col + 2)
-              &&  qrcode.isDark(row, col + 3)
-              &&  qrcode.isDark(row, col + 4)
-              && !qrcode.isDark(row, col + 5)
-              &&  qrcode.isDark(row, col + 6) ) {
-            lostPoint += 40;
-          }
-        }
-      }
-
-      for (var col = 0; col < moduleCount; col += 1) {
-        for (var row = 0; row < moduleCount - 6; row += 1) {
-          if (qrcode.isDark(row, col)
-              && !qrcode.isDark(row + 1, col)
-              &&  qrcode.isDark(row + 2, col)
-              &&  qrcode.isDark(row + 3, col)
-              &&  qrcode.isDark(row + 4, col)
-              && !qrcode.isDark(row + 5, col)
-              &&  qrcode.isDark(row + 6, col) ) {
-            lostPoint += 40;
-          }
-        }
-      }
-
-      // LEVEL4
-
-      var darkCount = 0;
-
-      for (var col = 0; col < moduleCount; col += 1) {
-        for (var row = 0; row < moduleCount; row += 1) {
-          if (qrcode.isDark(row, col) ) {
-            darkCount += 1;
-          }
-        }
-      }
-
-      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
-      lostPoint += ratio * 10;
-
-      return lostPoint;
-    };
-
-    return _this;
-  }();
-
-  //---------------------------------------------------------------------
-  // QRMath
-  //---------------------------------------------------------------------
-
-  var QRMath = function() {
-
-    var EXP_TABLE = new Array(256);
-    var LOG_TABLE = new Array(256);
-
-    // initialize tables
-    for (var i = 0; i < 8; i += 1) {
-      EXP_TABLE[i] = 1 << i;
-    }
-    for (var i = 8; i < 256; i += 1) {
-      EXP_TABLE[i] = EXP_TABLE[i - 4]
-        ^ EXP_TABLE[i - 5]
-        ^ EXP_TABLE[i - 6]
-        ^ EXP_TABLE[i - 8];
-    }
-    for (var i = 0; i < 255; i += 1) {
-      LOG_TABLE[EXP_TABLE[i] ] = i;
-    }
-
-    var _this = {};
-
-    _this.glog = function(n) {
-
-      if (n < 1) {
-        throw 'glog(' + n + ')';
-      }
-
-      return LOG_TABLE[n];
-    };
-
-    _this.gexp = function(n) {
-
-      while (n < 0) {
-        n += 255;
-      }
-
-      while (n >= 256) {
-        n -= 255;
-      }
-
-      return EXP_TABLE[n];
-    };
-
-    return _this;
-  }();
-
-  //---------------------------------------------------------------------
-  // qrPolynomial
-  //---------------------------------------------------------------------
-
-  function qrPolynomial(num, shift) {
-
-    if (typeof num.length == 'undefined') {
-      throw num.length + '/' + shift;
-    }
-
-    var _num = function() {
-      var offset = 0;
-      while (offset < num.length && num[offset] == 0) {
-        offset += 1;
-      }
-      var _num = new Array(num.length - offset + shift);
-      for (var i = 0; i < num.length - offset; i += 1) {
-        _num[i] = num[i + offset];
-      }
-      return _num;
-    }();
-
-    var _this = {};
-
-    _this.getAt = function(index) {
-      return _num[index];
-    };
-
-    _this.getLength = function() {
-      return _num.length;
-    };
-
-    _this.multiply = function(e) {
-
-      var num = new Array(_this.getLength() + e.getLength() - 1);
-
-      for (var i = 0; i < _this.getLength(); i += 1) {
-        for (var j = 0; j < e.getLength(); j += 1) {
-          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
-        }
-      }
-
-      return qrPolynomial(num, 0);
-    };
-
-    _this.mod = function(e) {
-
-      if (_this.getLength() - e.getLength() < 0) {
-        return _this;
-      }
-
-      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
-
-      var num = new Array(_this.getLength() );
-      for (var i = 0; i < _this.getLength(); i += 1) {
-        num[i] = _this.getAt(i);
-      }
-
-      for (var i = 0; i < e.getLength(); i += 1) {
-        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
-      }
-
-      // recursive call
-      return qrPolynomial(num, 0).mod(e);
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // QRRSBlock
-  //---------------------------------------------------------------------
-
-  var QRRSBlock = function() {
-
-    var RS_BLOCK_TABLE = [
-
-      // L
-      // M
-      // Q
-      // H
-
-      // 1
-      [1, 26, 19],
-      [1, 26, 16],
-      [1, 26, 13],
-      [1, 26, 9],
-
-      // 2
-      [1, 44, 34],
-      [1, 44, 28],
-      [1, 44, 22],
-      [1, 44, 16],
-
-      // 3
-      [1, 70, 55],
-      [1, 70, 44],
-      [2, 35, 17],
-      [2, 35, 13],
-
-      // 4
-      [1, 100, 80],
-      [2, 50, 32],
-      [2, 50, 24],
-      [4, 25, 9],
-
-      // 5
-      [1, 134, 108],
-      [2, 67, 43],
-      [2, 33, 15, 2, 34, 16],
-      [2, 33, 11, 2, 34, 12],
-
-      // 6
-      [2, 86, 68],
-      [4, 43, 27],
-      [4, 43, 19],
-      [4, 43, 15],
-
-      // 7
-      [2, 98, 78],
-      [4, 49, 31],
-      [2, 32, 14, 4, 33, 15],
-      [4, 39, 13, 1, 40, 14],
-
-      // 8
-      [2, 121, 97],
-      [2, 60, 38, 2, 61, 39],
-      [4, 40, 18, 2, 41, 19],
-      [4, 40, 14, 2, 41, 15],
-
-      // 9
-      [2, 146, 116],
-      [3, 58, 36, 2, 59, 37],
-      [4, 36, 16, 4, 37, 17],
-      [4, 36, 12, 4, 37, 13],
-
-      // 10
-      [2, 86, 68, 2, 87, 69],
-      [4, 69, 43, 1, 70, 44],
-      [6, 43, 19, 2, 44, 20],
-      [6, 43, 15, 2, 44, 16],
-
-      // 11
-      [4, 101, 81],
-      [1, 80, 50, 4, 81, 51],
-      [4, 50, 22, 4, 51, 23],
-      [3, 36, 12, 8, 37, 13],
-
-      // 12
-      [2, 116, 92, 2, 117, 93],
-      [6, 58, 36, 2, 59, 37],
-      [4, 46, 20, 6, 47, 21],
-      [7, 42, 14, 4, 43, 15],
-
-      // 13
-      [4, 133, 107],
-      [8, 59, 37, 1, 60, 38],
-      [8, 44, 20, 4, 45, 21],
-      [12, 33, 11, 4, 34, 12],
-
-      // 14
-      [3, 145, 115, 1, 146, 116],
-      [4, 64, 40, 5, 65, 41],
-      [11, 36, 16, 5, 37, 17],
-      [11, 36, 12, 5, 37, 13],
-
-      // 15
-      [5, 109, 87, 1, 110, 88],
-      [5, 65, 41, 5, 66, 42],
-      [5, 54, 24, 7, 55, 25],
-      [11, 36, 12, 7, 37, 13],
-
-      // 16
-      [5, 122, 98, 1, 123, 99],
-      [7, 73, 45, 3, 74, 46],
-      [15, 43, 19, 2, 44, 20],
-      [3, 45, 15, 13, 46, 16],
-
-      // 17
-      [1, 135, 107, 5, 136, 108],
-      [10, 74, 46, 1, 75, 47],
-      [1, 50, 22, 15, 51, 23],
-      [2, 42, 14, 17, 43, 15],
-
-      // 18
-      [5, 150, 120, 1, 151, 121],
-      [9, 69, 43, 4, 70, 44],
-      [17, 50, 22, 1, 51, 23],
-      [2, 42, 14, 19, 43, 15],
-
-      // 19
-      [3, 141, 113, 4, 142, 114],
-      [3, 70, 44, 11, 71, 45],
-      [17, 47, 21, 4, 48, 22],
-      [9, 39, 13, 16, 40, 14],
-
-      // 20
-      [3, 135, 107, 5, 136, 108],
-      [3, 67, 41, 13, 68, 42],
-      [15, 54, 24, 5, 55, 25],
-      [15, 43, 15, 10, 44, 16],
-
-      // 21
-      [4, 144, 116, 4, 145, 117],
-      [17, 68, 42],
-      [17, 50, 22, 6, 51, 23],
-      [19, 46, 16, 6, 47, 17],
-
-      // 22
-      [2, 139, 111, 7, 140, 112],
-      [17, 74, 46],
-      [7, 54, 24, 16, 55, 25],
-      [34, 37, 13],
-
-      // 23
-      [4, 151, 121, 5, 152, 122],
-      [4, 75, 47, 14, 76, 48],
-      [11, 54, 24, 14, 55, 25],
-      [16, 45, 15, 14, 46, 16],
-
-      // 24
-      [6, 147, 117, 4, 148, 118],
-      [6, 73, 45, 14, 74, 46],
-      [11, 54, 24, 16, 55, 25],
-      [30, 46, 16, 2, 47, 17],
-
-      // 25
-      [8, 132, 106, 4, 133, 107],
-      [8, 75, 47, 13, 76, 48],
-      [7, 54, 24, 22, 55, 25],
-      [22, 45, 15, 13, 46, 16],
-
-      // 26
-      [10, 142, 114, 2, 143, 115],
-      [19, 74, 46, 4, 75, 47],
-      [28, 50, 22, 6, 51, 23],
-      [33, 46, 16, 4, 47, 17],
-
-      // 27
-      [8, 152, 122, 4, 153, 123],
-      [22, 73, 45, 3, 74, 46],
-      [8, 53, 23, 26, 54, 24],
-      [12, 45, 15, 28, 46, 16],
-
-      // 28
-      [3, 147, 117, 10, 148, 118],
-      [3, 73, 45, 23, 74, 46],
-      [4, 54, 24, 31, 55, 25],
-      [11, 45, 15, 31, 46, 16],
-
-      // 29
-      [7, 146, 116, 7, 147, 117],
-      [21, 73, 45, 7, 74, 46],
-      [1, 53, 23, 37, 54, 24],
-      [19, 45, 15, 26, 46, 16],
-
-      // 30
-      [5, 145, 115, 10, 146, 116],
-      [19, 75, 47, 10, 76, 48],
-      [15, 54, 24, 25, 55, 25],
-      [23, 45, 15, 25, 46, 16],
-
-      // 31
-      [13, 145, 115, 3, 146, 116],
-      [2, 74, 46, 29, 75, 47],
-      [42, 54, 24, 1, 55, 25],
-      [23, 45, 15, 28, 46, 16],
-
-      // 32
-      [17, 145, 115],
-      [10, 74, 46, 23, 75, 47],
-      [10, 54, 24, 35, 55, 25],
-      [19, 45, 15, 35, 46, 16],
-
-      // 33
-      [17, 145, 115, 1, 146, 116],
-      [14, 74, 46, 21, 75, 47],
-      [29, 54, 24, 19, 55, 25],
-      [11, 45, 15, 46, 46, 16],
-
-      // 34
-      [13, 145, 115, 6, 146, 116],
-      [14, 74, 46, 23, 75, 47],
-      [44, 54, 24, 7, 55, 25],
-      [59, 46, 16, 1, 47, 17],
-
-      // 35
-      [12, 151, 121, 7, 152, 122],
-      [12, 75, 47, 26, 76, 48],
-      [39, 54, 24, 14, 55, 25],
-      [22, 45, 15, 41, 46, 16],
-
-      // 36
-      [6, 151, 121, 14, 152, 122],
-      [6, 75, 47, 34, 76, 48],
-      [46, 54, 24, 10, 55, 25],
-      [2, 45, 15, 64, 46, 16],
-
-      // 37
-      [17, 152, 122, 4, 153, 123],
-      [29, 74, 46, 14, 75, 47],
-      [49, 54, 24, 10, 55, 25],
-      [24, 45, 15, 46, 46, 16],
-
-      // 38
-      [4, 152, 122, 18, 153, 123],
-      [13, 74, 46, 32, 75, 47],
-      [48, 54, 24, 14, 55, 25],
-      [42, 45, 15, 32, 46, 16],
-
-      // 39
-      [20, 147, 117, 4, 148, 118],
-      [40, 75, 47, 7, 76, 48],
-      [43, 54, 24, 22, 55, 25],
-      [10, 45, 15, 67, 46, 16],
-
-      // 40
-      [19, 148, 118, 6, 149, 119],
-      [18, 75, 47, 31, 76, 48],
-      [34, 54, 24, 34, 55, 25],
-      [20, 45, 15, 61, 46, 16]
-    ];
-
-    var qrRSBlock = function(totalCount, dataCount) {
-      var _this = {};
-      _this.totalCount = totalCount;
-      _this.dataCount = dataCount;
-      return _this;
-    };
-
-    var _this = {};
-
-    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
-
-      switch(errorCorrectionLevel) {
-      case QRErrorCorrectionLevel.L :
-        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
-      case QRErrorCorrectionLevel.M :
-        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
-      case QRErrorCorrectionLevel.Q :
-        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
-      case QRErrorCorrectionLevel.H :
-        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
-      default :
-        return undefined;
-      }
-    };
-
-    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
-
-      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
-
-      if (typeof rsBlock == 'undefined') {
-        throw 'bad rs block @ typeNumber:' + typeNumber +
-            '/errorCorrectionLevel:' + errorCorrectionLevel;
-      }
-
-      var length = rsBlock.length / 3;
-
-      var list = [];
-
-      for (var i = 0; i < length; i += 1) {
-
-        var count = rsBlock[i * 3 + 0];
-        var totalCount = rsBlock[i * 3 + 1];
-        var dataCount = rsBlock[i * 3 + 2];
-
-        for (var j = 0; j < count; j += 1) {
-          list.push(qrRSBlock(totalCount, dataCount) );
-        }
-      }
-
-      return list;
-    };
-
-    return _this;
-  }();
-
-  //---------------------------------------------------------------------
-  // qrBitBuffer
-  //---------------------------------------------------------------------
-
-  var qrBitBuffer = function() {
-
-    var _buffer = [];
-    var _length = 0;
-
-    var _this = {};
-
-    _this.getBuffer = function() {
-      return _buffer;
-    };
-
-    _this.getAt = function(index) {
-      var bufIndex = Math.floor(index / 8);
-      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
-    };
-
-    _this.put = function(num, length) {
-      for (var i = 0; i < length; i += 1) {
-        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
-      }
-    };
-
-    _this.getLengthInBits = function() {
-      return _length;
-    };
-
-    _this.putBit = function(bit) {
-
-      var bufIndex = Math.floor(_length / 8);
-      if (_buffer.length <= bufIndex) {
-        _buffer.push(0);
-      }
-
-      if (bit) {
-        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
-      }
-
-      _length += 1;
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // qrNumber
-  //---------------------------------------------------------------------
-
-  var qrNumber = function(data) {
-
-    var _mode = QRMode.MODE_NUMBER;
-    var _data = data;
-
-    var _this = {};
-
-    _this.getMode = function() {
-      return _mode;
-    };
-
-    _this.getLength = function(buffer) {
-      return _data.length;
-    };
-
-    _this.write = function(buffer) {
-
-      var data = _data;
-
-      var i = 0;
-
-      while (i + 2 < data.length) {
-        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
-        i += 3;
-      }
-
-      if (i < data.length) {
-        if (data.length - i == 1) {
-          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
-        } else if (data.length - i == 2) {
-          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
-        }
-      }
-    };
-
-    var strToNum = function(s) {
-      var num = 0;
-      for (var i = 0; i < s.length; i += 1) {
-        num = num * 10 + chatToNum(s.charAt(i) );
-      }
-      return num;
-    };
-
-    var chatToNum = function(c) {
-      if ('0' <= c && c <= '9') {
-        return c.charCodeAt(0) - '0'.charCodeAt(0);
-      }
-      throw 'illegal char :' + c;
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // qrAlphaNum
-  //---------------------------------------------------------------------
-
-  var qrAlphaNum = function(data) {
-
-    var _mode = QRMode.MODE_ALPHA_NUM;
-    var _data = data;
-
-    var _this = {};
-
-    _this.getMode = function() {
-      return _mode;
-    };
-
-    _this.getLength = function(buffer) {
-      return _data.length;
-    };
-
-    _this.write = function(buffer) {
-
-      var s = _data;
-
-      var i = 0;
-
-      while (i + 1 < s.length) {
-        buffer.put(
-          getCode(s.charAt(i) ) * 45 +
-          getCode(s.charAt(i + 1) ), 11);
-        i += 2;
-      }
-
-      if (i < s.length) {
-        buffer.put(getCode(s.charAt(i) ), 6);
-      }
-    };
-
-    var getCode = function(c) {
-
-      if ('0' <= c && c <= '9') {
-        return c.charCodeAt(0) - '0'.charCodeAt(0);
-      } else if ('A' <= c && c <= 'Z') {
-        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
-      } else {
-        switch (c) {
-        case ' ' : return 36;
-        case '$' : return 37;
-        case '%' : return 38;
-        case '*' : return 39;
-        case '+' : return 40;
-        case '-' : return 41;
-        case '.' : return 42;
-        case '/' : return 43;
-        case ':' : return 44;
-        default :
-          throw 'illegal char :' + c;
-        }
-      }
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // qr8BitByte
-  //---------------------------------------------------------------------
-
-  var qr8BitByte = function(data) {
-
-    var _mode = QRMode.MODE_8BIT_BYTE;
-    var _data = data;
-    var _bytes = qrcode.stringToBytes(data);
-
-    var _this = {};
-
-    _this.getMode = function() {
-      return _mode;
-    };
-
-    _this.getLength = function(buffer) {
-      return _bytes.length;
-    };
-
-    _this.write = function(buffer) {
-      for (var i = 0; i < _bytes.length; i += 1) {
-        buffer.put(_bytes[i], 8);
-      }
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // qrKanji
-  //---------------------------------------------------------------------
-
-  var qrKanji = function(data) {
-
-    var _mode = QRMode.MODE_KANJI;
-    var _data = data;
-
-    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
-    if (!stringToBytes) {
-      throw 'sjis not supported.';
-    }
-    !function(c, code) {
-      // self test for sjis support.
-      var test = stringToBytes(c);
-      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
-        throw 'sjis not supported.';
-      }
-    }('\u53cb', 0x9746);
-
-    var _bytes = stringToBytes(data);
-
-    var _this = {};
-
-    _this.getMode = function() {
-      return _mode;
-    };
-
-    _this.getLength = function(buffer) {
-      return ~~(_bytes.length / 2);
-    };
-
-    _this.write = function(buffer) {
-
-      var data = _bytes;
-
-      var i = 0;
-
-      while (i + 1 < data.length) {
-
-        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
-
-        if (0x8140 <= c && c <= 0x9FFC) {
-          c -= 0x8140;
-        } else if (0xE040 <= c && c <= 0xEBBF) {
-          c -= 0xC140;
-        } else {
-          throw 'illegal char at ' + (i + 1) + '/' + c;
-        }
-
-        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
-
-        buffer.put(c, 13);
-
-        i += 2;
-      }
-
-      if (i < data.length) {
-        throw 'illegal char at ' + (i + 1);
-      }
-    };
-
-    return _this;
-  };
-
-  //=====================================================================
-  // GIF Support etc.
-  //
-
-  //---------------------------------------------------------------------
-  // byteArrayOutputStream
-  //---------------------------------------------------------------------
-
-  var byteArrayOutputStream = function() {
-
-    var _bytes = [];
-
-    var _this = {};
-
-    _this.writeByte = function(b) {
-      _bytes.push(b & 0xff);
-    };
-
-    _this.writeShort = function(i) {
-      _this.writeByte(i);
-      _this.writeByte(i >>> 8);
-    };
-
-    _this.writeBytes = function(b, off, len) {
-      off = off || 0;
-      len = len || b.length;
-      for (var i = 0; i < len; i += 1) {
-        _this.writeByte(b[i + off]);
-      }
-    };
-
-    _this.writeString = function(s) {
-      for (var i = 0; i < s.length; i += 1) {
-        _this.writeByte(s.charCodeAt(i) );
-      }
-    };
-
-    _this.toByteArray = function() {
-      return _bytes;
-    };
-
-    _this.toString = function() {
-      var s = '';
-      s += '[';
-      for (var i = 0; i < _bytes.length; i += 1) {
-        if (i > 0) {
-          s += ',';
-        }
-        s += _bytes[i];
-      }
-      s += ']';
-      return s;
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // base64EncodeOutputStream
-  //---------------------------------------------------------------------
-
-  var base64EncodeOutputStream = function() {
-
-    var _buffer = 0;
-    var _buflen = 0;
-    var _length = 0;
-    var _base64 = '';
-
-    var _this = {};
-
-    var writeEncoded = function(b) {
-      _base64 += String.fromCharCode(encode(b & 0x3f) );
-    };
-
-    var encode = function(n) {
-      if (n < 0) {
-        // error.
-      } else if (n < 26) {
-        return 0x41 + n;
-      } else if (n < 52) {
-        return 0x61 + (n - 26);
-      } else if (n < 62) {
-        return 0x30 + (n - 52);
-      } else if (n == 62) {
-        return 0x2b;
-      } else if (n == 63) {
-        return 0x2f;
-      }
-      throw 'n:' + n;
-    };
-
-    _this.writeByte = function(n) {
-
-      _buffer = (_buffer << 8) | (n & 0xff);
-      _buflen += 8;
-      _length += 1;
-
-      while (_buflen >= 6) {
-        writeEncoded(_buffer >>> (_buflen - 6) );
-        _buflen -= 6;
-      }
-    };
-
-    _this.flush = function() {
-
-      if (_buflen > 0) {
-        writeEncoded(_buffer << (6 - _buflen) );
-        _buffer = 0;
-        _buflen = 0;
-      }
-
-      if (_length % 3 != 0) {
-        // padding
-        var padlen = 3 - _length % 3;
-        for (var i = 0; i < padlen; i += 1) {
-          _base64 += '=';
-        }
-      }
-    };
-
-    _this.toString = function() {
-      return _base64;
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // base64DecodeInputStream
-  //---------------------------------------------------------------------
-
-  var base64DecodeInputStream = function(str) {
-
-    var _str = str;
-    var _pos = 0;
-    var _buffer = 0;
-    var _buflen = 0;
-
-    var _this = {};
-
-    _this.read = function() {
-
-      while (_buflen < 8) {
-
-        if (_pos >= _str.length) {
-          if (_buflen == 0) {
-            return -1;
-          }
-          throw 'unexpected end of file./' + _buflen;
-        }
-
-        var c = _str.charAt(_pos);
-        _pos += 1;
-
-        if (c == '=') {
-          _buflen = 0;
-          return -1;
-        } else if (c.match(/^\s$/) ) {
-          // ignore if whitespace.
-          continue;
-        }
-
-        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
-        _buflen += 6;
-      }
-
-      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
-      _buflen -= 8;
-      return n;
-    };
-
-    var decode = function(c) {
-      if (0x41 <= c && c <= 0x5a) {
-        return c - 0x41;
-      } else if (0x61 <= c && c <= 0x7a) {
-        return c - 0x61 + 26;
-      } else if (0x30 <= c && c <= 0x39) {
-        return c - 0x30 + 52;
-      } else if (c == 0x2b) {
-        return 62;
-      } else if (c == 0x2f) {
-        return 63;
-      } else {
-        throw 'c:' + c;
-      }
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // gifImage (B/W)
-  //---------------------------------------------------------------------
-
-  var gifImage = function(width, height) {
-
-    var _width = width;
-    var _height = height;
-    var _data = new Array(width * height);
-
-    var _this = {};
-
-    _this.setPixel = function(x, y, pixel) {
-      _data[y * _width + x] = pixel;
-    };
-
-    _this.write = function(out) {
-
-      //---------------------------------
-      // GIF Signature
-
-      out.writeString('GIF87a');
-
-      //---------------------------------
-      // Screen Descriptor
-
-      out.writeShort(_width);
-      out.writeShort(_height);
-
-      out.writeByte(0x80); // 2bit
-      out.writeByte(0);
-      out.writeByte(0);
-
-      //---------------------------------
-      // Global Color Map
-
-      // black
-      out.writeByte(0x00);
-      out.writeByte(0x00);
-      out.writeByte(0x00);
-
-      // white
-      out.writeByte(0xff);
-      out.writeByte(0xff);
-      out.writeByte(0xff);
-
-      //---------------------------------
-      // Image Descriptor
-
-      out.writeString(',');
-      out.writeShort(0);
-      out.writeShort(0);
-      out.writeShort(_width);
-      out.writeShort(_height);
-      out.writeByte(0);
-
-      //---------------------------------
-      // Local Color Map
-
-      //---------------------------------
-      // Raster Data
-
-      var lzwMinCodeSize = 2;
-      var raster = getLZWRaster(lzwMinCodeSize);
-
-      out.writeByte(lzwMinCodeSize);
-
-      var offset = 0;
-
-      while (raster.length - offset > 255) {
-        out.writeByte(255);
-        out.writeBytes(raster, offset, 255);
-        offset += 255;
-      }
-
-      out.writeByte(raster.length - offset);
-      out.writeBytes(raster, offset, raster.length - offset);
-      out.writeByte(0x00);
-
-      //---------------------------------
-      // GIF Terminator
-      out.writeString(';');
-    };
-
-    var bitOutputStream = function(out) {
-
-      var _out = out;
-      var _bitLength = 0;
-      var _bitBuffer = 0;
-
-      var _this = {};
-
-      _this.write = function(data, length) {
-
-        if ( (data >>> length) != 0) {
-          throw 'length over';
-        }
-
-        while (_bitLength + length >= 8) {
-          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
-          length -= (8 - _bitLength);
-          data >>>= (8 - _bitLength);
-          _bitBuffer = 0;
-          _bitLength = 0;
-        }
-
-        _bitBuffer = (data << _bitLength) | _bitBuffer;
-        _bitLength = _bitLength + length;
-      };
-
-      _this.flush = function() {
-        if (_bitLength > 0) {
-          _out.writeByte(_bitBuffer);
-        }
-      };
-
-      return _this;
-    };
-
-    var getLZWRaster = function(lzwMinCodeSize) {
-
-      var clearCode = 1 << lzwMinCodeSize;
-      var endCode = (1 << lzwMinCodeSize) + 1;
-      var bitLength = lzwMinCodeSize + 1;
-
-      // Setup LZWTable
-      var table = lzwTable();
-
-      for (var i = 0; i < clearCode; i += 1) {
-        table.add(String.fromCharCode(i) );
-      }
-      table.add(String.fromCharCode(clearCode) );
-      table.add(String.fromCharCode(endCode) );
-
-      var byteOut = byteArrayOutputStream();
-      var bitOut = bitOutputStream(byteOut);
-
-      // clear code
-      bitOut.write(clearCode, bitLength);
-
-      var dataIndex = 0;
-
-      var s = String.fromCharCode(_data[dataIndex]);
-      dataIndex += 1;
-
-      while (dataIndex < _data.length) {
-
-        var c = String.fromCharCode(_data[dataIndex]);
-        dataIndex += 1;
-
-        if (table.contains(s + c) ) {
-
-          s = s + c;
-
-        } else {
-
-          bitOut.write(table.indexOf(s), bitLength);
-
-          if (table.size() < 0xfff) {
-
-            if (table.size() == (1 << bitLength) ) {
-              bitLength += 1;
-            }
-
-            table.add(s + c);
-          }
-
-          s = c;
-        }
-      }
-
-      bitOut.write(table.indexOf(s), bitLength);
-
-      // end code
-      bitOut.write(endCode, bitLength);
-
-      bitOut.flush();
-
-      return byteOut.toByteArray();
-    };
-
-    var lzwTable = function() {
-
-      var _map = {};
-      var _size = 0;
-
-      var _this = {};
-
-      _this.add = function(key) {
-        if (_this.contains(key) ) {
-          throw 'dup key:' + key;
-        }
-        _map[key] = _size;
-        _size += 1;
-      };
-
-      _this.size = function() {
-        return _size;
-      };
-
-      _this.indexOf = function(key) {
-        return _map[key];
-      };
-
-      _this.contains = function(key) {
-        return typeof _map[key] != 'undefined';
-      };
-
-      return _this;
-    };
-
-    return _this;
-  };
-
-  var createDataURL = function(width, height, getPixel) {
-    var gif = gifImage(width, height);
-    for (var y = 0; y < height; y += 1) {
-      for (var x = 0; x < width; x += 1) {
-        gif.setPixel(x, y, getPixel(x, y) );
-      }
-    }
-
-    var b = byteArrayOutputStream();
-    gif.write(b);
-
-    var base64 = base64EncodeOutputStream();
-    var bytes = b.toByteArray();
-    for (var i = 0; i < bytes.length; i += 1) {
-      base64.writeByte(bytes[i]);
-    }
-    base64.flush();
-
-    return 'data:image/gif;base64,' + base64;
-  };
-
-  //---------------------------------------------------------------------
-  // returns qrcode function.
-
-  return qrcode;
-}();
-
-// multibyte support
-!function() {
-
-  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
-    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
-    function toUTF8Array(str) {
-      var utf8 = [];
-      for (var i=0; i < str.length; i++) {
-        var charcode = str.charCodeAt(i);
-        if (charcode < 0x80) utf8.push(charcode);
-        else if (charcode < 0x800) {
-          utf8.push(0xc0 | (charcode >> 6),
-              0x80 | (charcode & 0x3f));
-        }
-        else if (charcode < 0xd800 || charcode >= 0xe000) {
-          utf8.push(0xe0 | (charcode >> 12),
-              0x80 | ((charcode>>6) & 0x3f),
-              0x80 | (charcode & 0x3f));
-        }
-        // surrogate pair
-        else {
-          i++;
-          // UTF-16 encodes 0x10000-0x10FFFF by
-          // subtracting 0x10000 and splitting the
-          // 20 bits of 0x0-0xFFFFF into two halves
-          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
-            | (str.charCodeAt(i) & 0x3ff));
-          utf8.push(0xf0 | (charcode >>18),
-              0x80 | ((charcode>>12) & 0x3f),
-              0x80 | ((charcode>>6) & 0x3f),
-              0x80 | (charcode & 0x3f));
-        }
-      }
-      return utf8;
-    }
-    return toUTF8Array(s);
-  };
-
-}();
-
-(function (factory) {
-  if (typeof define === 'function' && define.amd) {
-      define([], factory);
-  } else if (typeof exports === 'object') {
-      module.exports = factory();
-  }
-}(function () {
-    return qrcode;
-}));
-
-</script><script>
-const D={"7": [{"n": "Modda va hodisalar", "t": "Jismlar moddalardan tuziladi. Fizik hodisada modda o‘zgarmaydi, kimyoviy hodisada yangi modda hosil bo‘ladi. Aralashmalar filtrlash, bug‘latish, distillash bilan ajratiladi.", "p": [["Filtrlash", "Erimagan qattiq moddani ajratish"], ["Distillash", "Bug‘latib qayta kondensatlash"], ["Sublimatsiya", "Qattiqdan birdan gazga o‘tish"], ["Korroziya", "Metallning yemirilishi"]], "q": [["Qaysi biri kimyoviy hodisa?", "Temirning zanglashi", "Muzning erishi", "Suvning bug‘lanishi", "Shakarning maydalanishi"], ["Qaysi biri sof modda?", "Distillangan suv", "Dengiz suvi", "Havo", "Sut"], ["Qum va suv aralashmasi qanday ajratiladi?", "Filtrlash", "Distillash", "Magnit bilan", "Sublimatsiya"], ["Qaysi biri jism?", "Mix", "Temir", "Mis", "Shisha"], ["Temir kukunini oltingugurtdan nima bilan ajratish mumkin?", "Magnit", "Termometr", "Areometr", "Barometr"], ["Kimyoviy reaksiya belgisi qaysi?", "Cho‘kma tushishi", "Shakl o‘zgarishi", "Maydalanish", "Muzlash"], ["Yod qizdirilganda qanday hodisa kuzatiladi?", "Sublimatsiya", "Filtrlash", "Tindirish", "Kristallanish"], ["Tuzni tuzli suvdan qanday olish mumkin?", "Bug‘latish", "Filtrlash", "Magnit bilan", "Tindirish"]]}, {"n": "Atom, molekula, valentlik", "t": "Element — yadro zaryadi bir xil atomlar turi. Molekulyar massa atom massalar yig‘indisidan iborat. Kislorod odatda II, vodorod I valentli.", "p": [["Atom", "Kimyoviy jihatdan bo‘linmas zarra"], ["Molekula", "Atomlardan tuzilgan zarra"], ["Valentlik", "Bog‘ hosil qilish qobiliyati"], ["Indeks", "Formuladagi atomlar soni"]], "q": [["Suvning nisbiy molekulyar massasi nechaga teng?", "18", "16", "20", "34"], ["Kislorodning belgisi qaysi?", "O", "K", "Os", "Og"], ["Al₂O₃ da alyuminiyning valentligi?", "III", "II", "I", "IV"], ["Qaysi biri oddiy modda?", "O₃", "H₂O", "CO₂", "NaCl"], ["CO₂ molekulasida nechta atom bor?", "3", "2", "4", "1"], ["Natriyning belgisi?", "Na", "N", "Ne", "Ni"], ["SO₃ da oltingugurt valentligi?", "VI", "IV", "II", "III"], ["Vodorodning valentligi nechaga teng?", "I", "II", "III", "IV"]]}], "8": [{"n": "Davriy sistema va atom tuzilishi", "t": "D. I. Mendeleyev davriy qonunni 1869-yilda kashf etgan. Protonlar soni tartib raqamiga teng. Davr raqami elektron qavatlar soniga teng.", "p": [["Proton", "Musbat zarra"], ["Elektron", "Manfiy zarra"], ["Neytron", "Zaryadsiz zarra"], ["Izotop", "Protoni bir xil, massasi har xil atomlar"]], "q": [["Natriyning tartib raqami?", "11", "23", "12", "10"], ["Davriy qonunni kim kashf etgan?", "Mendeleyev", "Lomonosov", "Dalton", "Avogadro"], ["¹⁴C atomida nechta neytron bor?", "8", "6", "14", "7"], ["Qaysi biri inert gaz?", "Argon", "Azot", "Xlor", "Vodorod"], ["Eng elektromanfiy element?", "Ftor", "Kislorod", "Xlor", "Azot"], ["Xlorning tashqi qavatida nechta elektron bor?", "7", "5", "8", "17"], ["2-davrda nechta element bor?", "8", "2", "18", "32"], ["Qaysi biri ishqoriy metall?", "Kaliy", "Kalsiy", "Alyuminiy", "Mis"]]}, {"n": "Kimyoviy bog‘lanish", "t": "Kovalent bog‘ umumiy elektron juft orqali, ion bog‘ ionlarning tortishishi orqali, metall bog‘ erkin elektronlar orqali hosil bo‘ladi.", "p": [["Ion bog‘", "NaCl"], ["Qutbsiz kovalent", "H₂"], ["Qutbli kovalent", "HCl"], ["Metall bog‘", "Fe"]], "q": [["NaCl da qanday bog‘ bor?", "Ion", "Metall", "Qutbsiz kovalent", "Vodorod"], ["N₂ molekulasida nechta umumiy elektron juft bor?", "3", "1", "2", "4"], ["Qaysi moddada qutbsiz kovalent bog‘ bor?", "Cl₂", "HCl", "H₂O", "KF"], ["Suv molekulalari orasida qanday bog‘ bor?", "Vodorod bog‘", "Ion bog‘", "Metall bog‘", "Qo‘sh bog‘"], ["Musbat ion nima deyiladi?", "Kation", "Anion", "Neytron", "Izotop"], ["Olmosning kristall panjarasi qanday?", "Atom", "Ion", "Molekulyar", "Metall"], ["HCl da bog‘ turi?", "Qutbli kovalent", "Ion", "Metall", "Qutbsiz kovalent"], ["Mis simda qanday bog‘ bor?", "Metall", "Ion", "Kovalent", "Vodorod"]]}, {"n": "Mol va hisoblashlar", "t": "1 mol moddada 6,02·10²³ zarra bor. n = m / M. Normal sharoitda 1 mol gaz 22,4 l hajm egallaydi.", "p": [["Mol", "Modda miqdori birligi"], ["Molyar massa", "g/mol"], ["22,4 l", "1 mol gaz hajmi (n.sh.)"], ["6,02·10²³", "Avogadro soni"]], "q": [["36 g suv necha mol?", "2", "1", "18", "36"], ["N.sh. da 2 mol gaz hajmi (l)?", "44,8", "22,4", "11,2", "67,2"], ["CO₂ ning molyar massasi (g/mol)?", "44", "28", "32", "12"], ["0,5 mol NaOH massasi (g)?", "20", "40", "80", "10"], ["8 g O₂ necha mol?", "0,25", "0,5", "1", "2"], ["1 mol H₂ da nechta molekula bor?", "6,02·10²³", "3,01·10²³", "12,04·10²³", "22,4"], ["CaCO₃ ning molyar massasi?", "100", "68", "84", "116"], ["N.sh. da 11,2 l N₂ massasi (g)?", "14", "28", "7", "56"]]}], "9": [{"n": "Elektrolitik dissotsiatsiya", "t": "Elektrolitlar suvda ionlarga ajraladi. Kislotalar H⁺, asoslar OH⁻ ionlari beradi. pH<7 kislotali, pH>7 ishqoriy muhit.", "p": [["Kislota", "H⁺ beradi"], ["Asos", "OH⁻ beradi"], ["pH ", " 7=Neytral muhit"], ["Noelektrolit", "Shakar eritmasi"]], "q": [["Qaysi biri kuchli elektrolit?", "NaCl", "Shakar", "Spirt", "Glitserin"], ["Lakmus kislotada qanday rangga kiradi?", "Qizil", "Ko‘k", "Rangsiz", "Yashil"], ["H₂SO₄ to‘liq dissotsiatsiyalanganda nechta ion beradi?", "3", "2", "4", "7"], ["Ishqoriy muhitda fenolftalein rangi?", "Pushti", "Sariq", "Rangsiz", "Ko‘k"], ["pH = 2 qanday muhit?", "Kislotali", "Neytral", "Ishqoriy", "Tuzli"], ["Ba²⁺ va SO₄²⁻ qo‘shilsa nima bo‘ladi?", "Oq cho‘kma", "Gaz ajraladi", "Ko‘k cho‘kma", "O‘zgarish bo‘lmaydi"], ["Neytrallanish mahsuloti?", "Tuz va suv", "Oksid va gaz", "Faqat tuz", "Asos va kislota"], ["Qaysi biri kuchsiz kislota?", "CH₃COOH", "HCl", "HNO₃", "H₂SO₄"]]}, {"n": "Metallmaslar", "t": "Galogenlar VII guruh elementlari. Azot havoning taxminan 78%, kislorod 21% qismini tashkil etadi.", "p": [["Ozon", "O₃"], ["Ammiak", "NH₃"], ["Is gazi", "CO"], ["Ohaktosh", "CaCO₃"]], "q": [["Havoda eng ko‘p gaz?", "Azot", "Kislorod", "Argon", "CO₂"], ["Ammiakning formulasi?", "NH₃", "NO₂", "N₂O", "HNO₃"], ["Ohakli suvni loyqalantiruvchi gaz?", "CO₂", "H₂", "O₂", "N₂"], ["Qaysi biri galogen?", "Brom", "Bor", "Bariy", "Berilliy"], ["Olmos va grafit bir-biriga nima?", "Allotropik shakl", "Izotop", "Izomer", "Gomolog"], ["Oddiy sharoitda suyuq metallmas?", "Brom", "Yod", "Ftor", "Fosfor"], ["Rux kislotadan qaysi gazni siqib chiqaradi?", "H₂", "O₂", "Cl₂", "CO₂"], ["Qum asosan qaysi moddadan iborat?", "SiO₂", "CaO", "Al₂O₃", "NaCl"]]}, {"n": "Metallar", "t": "Metallar qaytaruvchi. Faollik qatorida vodoroddan chapdagilar kislotadan (HNO₃ va kons. H₂SO₄ dan tashqari) vodorodni siqib chiqaradi.", "p": [["Po‘lat", "Temir va uglerod qotishmasi"], ["Bronza", "Mis va qalay"], ["Latun", "Mis va rux"], ["Termit", "Al va Fe₂O₃ aralashmasi"]], "q": [["Suv bilan shiddatli reaksiyaga kirishuvchi metall?", "Na", "Cu", "Ag", "Au"], ["HCl bilan reaksiyaga kirishmaydi?", "Cu", "Zn", "Mg", "Fe"], ["Oddiy sharoitda suyuq metall?", "Simob", "Kumush", "Rux", "Qalay"], ["Fe + CuSO₄ reaksiyasida nima ajraladi?", "Mis", "Vodorod", "Kislorod", "Oltingugurt"], ["Eng yengil metall?", "Litiy", "Alyuminiy", "Magniy", "Natriy"], ["Alyuminiy qanday xossaga ega?", "Amfoter", "Faqat kislotali", "Inert", "Faqat asosli"], ["Bronza asosini qaysi metall tashkil etadi?", "Mis", "Temir", "Rux", "Nikel"], ["Metallar reaksiyada qanday vazifa bajaradi?", "Qaytaruvchi", "Oksidlovchi", "Katalizator", "Erituvchi"]]}], "10": [{"n": "Organik kimyoga kirish va alkanlar", "t": "Butlerov kimyoviy tuzilish nazariyasini yaratgan. Alkanlar: CₙH₂ₙ₊₂, faqat oddiy bog‘li.", "p": [["Metan", "CH₄"], ["Etan", "C₂H₆"], ["Propan", "C₃H₈"], ["Izomer", "Tarkibi bir xil, tuzilishi har xil"]], "q": [["Alkanlarning umumiy formulasi?", "CₙH₂ₙ₊₂", "CₙH₂ₙ", "CₙH₂ₙ₋₂", "CₙH₂ₙ₋₆"], ["Tabiiy gazning asosiy qismi?", "Metan", "Etan", "Propan", "Etilen"], ["Alkanlarga xos reaksiya?", "O‘rin olish", "Birikish", "Polimerlanish", "Neytrallanish"], ["Butanning nechta izomeri bor?", "2", "1", "3", "4"], ["Organik birikmalarda uglerod valentligi?", "IV", "II", "III", "VI"], ["Tuzilish nazariyasini kim yaratgan?", "Butlerov", "Mendeleyev", "Vyoler", "Kekule"], ["Metandagi uglerod gibridlanishi?", "sp³", "sp²", "sp", "sp³d"], ["C₅H₁₂ ning nomi?", "Pentan", "Butan", "Geksan", "Propan"]]}, {"n": "To‘yinmagan uglevodorodlar va arenlar", "t": "Alkenlarda qo‘sh bog‘ (CₙH₂ₙ), alkinlarda uch bog‘ (CₙH₂ₙ₋₂) bor. Benzol — C₆H₆.", "p": [["Etilen", "C₂H₄"], ["Atsetilen", "C₂H₂"], ["Benzol", "C₆H₆"], ["Polietilen", "Etilen polimeri"]], "q": [["Atsetilenning formulasi?", "C₂H₂", "C₂H₄", "C₂H₆", "C₆H₆"], ["Alkenlarni aniqlashda ishlatiladi?", "Bromli suv", "Ohakli suv", "Lakmus", "Tuzli suv"], ["Etilenda uglerod gibridlanishi?", "sp²", "sp³", "sp", "dsp²"], ["Alkinlarning umumiy formulasi?", "CₙH₂ₙ₋₂", "CₙH₂ₙ", "CₙH₂ₙ₊₂", "CₙH₂ₙ₋₆"], ["Kucherov reaksiyasida atsetilendan nima olinadi?", "Sirka aldegid", "Etanol", "Sirka kislota", "Etan"], ["Atsetilen trimerlanganda nima hosil bo‘ladi?", "Benzol", "Toluol", "Butan", "Etilen"], ["Tabiiy kauchuk monomeri?", "Izopren", "Etilen", "Propilen", "Stirol"], ["Toluol bu?", "Metilbenzol", "Etilbenzol", "Fenol", "Anilin"]]}], "11": [{"n": "Kislorodli va azotli organik birikmalar", "t": "Spirtlarda –OH, aldegidlarda –CHO, karbon kislotalarda –COOH, aminlarda –NH₂ guruh bor.", "p": [["–OH", "Spirt"], ["–CHO", "Aldegid"], ["–COOH", "Karbon kislota"], ["–NH₂", "Amin"]], "q": [["Etil spirti formulasi?", "C₂H₅OH", "CH₃OH", "CH₃COOH", "C₃H₇OH"], ["Sirka kislota formulasi?", "CH₃COOH", "HCOOH", "C₂H₅OH", "CH₃CHO"], ["Kumush ko‘zgu reaksiyasi nimaga xos?", "Aldegidlar", "Alkanlar", "Efirlar", "Aminlar"], ["Kislota va spirtdan nima hosil bo‘ladi?", "Murakkab efir", "Oddiy efir", "Aldegid", "Amin"], ["Glyukoza formulasi?", "C₆H₁₂O₆", "C₁₂H₂₂O₁₁", "C₆H₆", "C₅H₁₀O₅"], ["Oqsillar nimadan tuzilgan?", "Aminokislotalar", "Glyukoza", "Yog‘ kislotalar", "Nukleotidlar"], ["Kraxmalni yod qanday rangga bo‘yaydi?", "Ko‘k", "Qizil", "Sariq", "Yashil"], ["Anilin qaysi sinfga kiradi?", "Aminlar", "Spirtlar", "Fenollar", "Kislotalar"]]}, {"n": "Reaksiya tezligi va muvozanat", "t": "Tezlikka konsentratsiya, harorat, sirt yuzasi va katalizator ta’sir qiladi. Le Shatelye prinsipi: muvozanat tashqi ta’sirni kamaytiruvchi tomonga siljiydi.", "p": [["Katalizator", "Reaksiyani tezlashtiradi"], ["Ingibitor", "Reaksiyani sekinlashtiradi"], ["Ekzotermik", "Issiqlik ajraladi"], ["Endotermik", "Issiqlik yutiladi"]], "q": [["Harorat koeffitsiyenti 2 bo‘lsa, 30°C ko‘tarilganda tezlik necha marta ortadi?", "8", "6", "2", "4"], ["N₂+3H₂⇄2NH₃ da bosim oshirilsa muvozanat qayoqqa siljiydi?", "O‘ngga", "Chapga", "Siljimaydi", "To‘xtaydi"], ["Katalizator muvozanatga qanday ta’sir qiladi?", "Siljitmaydi", "O‘ngga siljitadi", "Chapga siljitadi", "To‘xtatadi"], ["Ekzotermik reaksiyada harorat oshsa muvozanat?", "Chapga siljiydi", "O‘ngga siljiydi", "O‘zgarmaydi", "Yo‘qoladi"], ["Maydalangan modda nega tez reaksiyaga kirishadi?", "Sirt yuzasi katta", "Massasi kichik", "Harorati past", "Zichligi katta"], ["Oksidlanish bu?", "Elektron berish", "Elektron olish", "Proton olish", "Neytron berish"], ["KMnO₄ da Mn oksidlanish darajasi?", "+7", "+4", "+2", "+6"], ["Dinamik muvozanatda nima teng bo‘ladi?", "To‘g‘ri va teskari tezliklar", "Massalar", "Har doim konsentratsiyalar", "Molyar massalar"]]}]};
-</script><script>
-const $=document.getElementById('m'),tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand()}
-let S={done:{}};try{S=JSON.parse(localStorage.kimyo)||S}catch(e){}
-const save=()=>{try{localStorage.kimyo=JSON.stringify(S)}catch(e){}};
-const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-let timer,reviewed=false;
-function show(h){clearInterval(timer);$.innerHTML=h;scrollTo(0,0)}
-function btn(text,fn,cls){const b=document.createElement('button');b.textContent=text;b.className=cls||'';b.onclick=fn;$.appendChild(b);return b}
-const find=id=>{const[g,i]=id.split('-');return D[g][i]};
-function home(){
- const old=Object.keys(S.done);
- if(old.length&&!reviewed){show('<h1>Xush kelibsiz! 🌟</h1><div class="card">Yangi mavzudan oldin o‘tganlarni takrorlab olamiz. Yangi mavzular ochilishi uchun kamida 60% to‘plang.</div>');
-  btn('🔁 Takrorlash testini boshlash',()=>quiz(mix(old.flatMap(id=>find(id).q)).slice(0,6),'Takrorlash',p=>{if(p>=60)reviewed=true}),'p');return}
- show('<h1>⚗️ Kimyo olami</h1><div class="card">Sinfni tanlang. O‘zlashtirilgan mavzular: <b>'+old.length+'</b></div>');
- Object.keys(D).forEach(g=>btn('📘 '+g+'-sinf',()=>grade(g)));
+:root{
+ --bg:#0b1020;--panel:#151d32;--panel2:#1c2943;
+ --accent:#a78bfa;--cyan:#67e8f9;--text:#f1f5f9;
+ --muted:#9caac2;--green:#34d399;--red:#fb7185;
 }
-function grade(g){show('<h1>'+g+'-sinf</h1>');D[g].forEach((t,i)=>btn((S.done[g+'-'+i]?'✅ ':'🧪 ')+t.n,()=>topic(g,i)));btn('← Orqaga',home)}
-function topic(g,i){const t=D[g][i];show('<h1>'+t.n+'</h1><div class="card">'+t.t+'</div>');
- btn('⏱ Testni boshlash',()=>quiz(mix(t.q),t.n,p=>{if(p>=60){S.done[g+'-'+i]=1;save()}},p=>{if(p===100)btn('🏆 Sertifikat olish',()=>cert(g,t.n),'p')}),'p');
- btn('🎮 Juftini top o‘yini',()=>game(g,i));btn('← Orqaga',()=>grade(g))}
-function quiz(qs,title,record,after){let k=0,score=0,left=qs.length*30;
- function end(){const p=Math.floor(score*100/qs.length);record(p);
-  const msg=p===100?'Ajoyib! Siz a’lo natija ko‘rsatdingiz! 🎉':p>=60?'Barakalla! Yana ozgina harakat qilsangiz, 100% sizniki! 💪':'Tushkunlikka tushmang, o‘rganishga hali vaqt bor. Yana takrorlasangiz, eng zo‘rlardan bo‘lasiz. Katta shaharlarda ham kichik ko‘ngilsizliklar bo‘lib turadi. Siz eng zo‘ri bo‘lishga loyiqsiz! 🌷';
-  show('<h1>'+p+'%</h1><div class="card">'+score+' / '+qs.length+' to‘g‘ri<br><br>'+msg+'</div>');if(after)after(p);btn('🏠 Bosh sahifa',home)}
- function ask(){const q=qs[k];$.innerHTML='<div class="row"><span>'+(k+1)+' / '+qs.length+'</span><span id="tm"></span></div><div class="card"><b>'+q[0]+'</b></div>';tick();
-  let lock=false;const bs=mix(q.slice(1)).map(o=>btn(o,e=>{if(lock)return;lock=true;const good=o===q[1];if(good)score++;e.target.className=good?'ok':'no';bs.find(b=>b.textContent===q[1]).className='ok';
-   setTimeout(()=>{if(!lock||left<=0)return;++k<qs.length?ask():(clearInterval(timer),end())},900)}))}
- const tick=()=>{const e=document.getElementById('tm');if(e)e.textContent='⏱ '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')};
- show('');const end0=end;let over=false;end=()=>{if(over)return;over=true;end0()};ask();
- timer=setInterval(()=>{if(--left<=0){clearInterval(timer);end()}else tick()},1000)}
-function game(g,i){const t=D[g][i];show('<h1>🎮 Juftini top</h1><div class="card">Atama va unga mos ta’rifni tanlang. <b id="c"></b></div><div class="g" id="gr"></div>');
- let first=null,found=0,moves=0;
- mix(t.p.flatMap((p,n)=>[[p[0],n],[p[1],n]])).forEach(([text,n])=>{const b=document.createElement('button');b.textContent=text;
-  b.onclick=()=>{if(b.disabled||first&&first.b===b)return;if(!first){first={b,n};b.style.background='#e8e1ff';return}
-   moves++;if(first.n===n){[b,first.b].forEach(x=>{x.className='ok';x.style.background='';x.disabled=true});found++}else first.b.style.background='';
-   first=null;document.getElementById('c').textContent=found===t.p.length?'Yutdingiz! '+moves+' urinish 🎉':''};
-  document.getElementById('gr').appendChild(b)});
- btn('← Orqaga',()=>topic(g,i))}
-function cert(g,name){show('<h1>🏆 Sertifikat</h1><input id="n" maxlength="40" placeholder="O‘quvchining ism-familiyasi"><div id="out"></div>');
- const first=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;if(first)document.getElementById('n').value=[first.first_name,first.last_name].filter(Boolean).join(' ');
- btn('Sertifikatni yaratish',()=>{const who=document.getElementById('n').value.trim();if(!who)return;draw(who,g,name)},'p');btn('🏠 Bosh sahifa',home)}
-function draw(who,g,name){const c=document.createElement('canvas');c.width=1400;c.height=990;const x=c.getContext('2d');
- x.fillStyle='#fffdf7';x.fillRect(0,0,1400,990);x.strokeStyle='#b8902f';x.lineWidth=12;x.strokeRect(30,30,1340,930);x.lineWidth=2;x.strokeRect(55,55,1290,880);
- const T=(s,y,size,col,style,cx=700,max=1180)=>{x.fillStyle=col;x.textAlign='center';x.font=(style||'')+' '+size+'px Georgia,serif';x.fillText(s,cx,y,max)};
- T('KIMYO OLAMI',145,34,'#17877d','bold');T('SERTIFIKAT',250,92,'#4b2fa8','bold');T('Ushbu sertifikat',340,32,'#555','italic');
- T(who,440,68,'#27224a','bold italic');x.fillStyle='#b8902f';x.fillRect(350,465,700,3);
- T(g+'-sinf, «'+name+'» mavzusi testini',540,32,'#444');T('100% to‘g‘ri yechgani uchun berildi.',590,32,'#444');
- const d=new Date(),date=[d.getDate(),d.getMonth()+1,d.getFullYear()].map(n=>String(n).padStart(2,'0')).join('.');
- const qr=qrcode(0,'M');qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];qr.addData('Kimyo olami sertifikati\n'+who+'\n'+g+'-sinf: '+name+'\nNatija: 100%\nSana: '+date+'\nMuallif: Maxamatraximova Mubina');qr.make();
- const n=qr.getModuleCount(),s=Math.floor(210/n);x.fillStyle='#111';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(qr.isDark(r,k))x.fillRect(110+k*s,660+r*s,s,s);
- T('Sana: '+date,760,28,'#444','',600);T('Muallif:',820,26,'#666','italic',600);T('Maxamatraximova Mubina',860,30,'#27224a','bold',600,500);
- x.save();x.translate(1150,770);x.rotate(-.18);x.strokeStyle=x.fillStyle='#3a4fc4';x.lineWidth=6;
- for(const r of[140,130,88]){x.beginPath();x.arc(0,0,r,0,7);x.stroke();x.lineWidth=2}
- x.font='bold 21px Georgia';x.textAlign='center';
- const ring=(s,top)=>{const R=top?101:118,step=15/R*(top?1:1),a=[...s];a.forEach((ch,j)=>{const off=(j-(a.length-1)/2)*(16/109);x.save();x.rotate(top?off:-off);x.fillText(ch,0,top?-102:117);x.restore()})};
- ring('MAXAMATRAXIMOVA',true);ring('MUBINA');x.font='bold 24px Georgia';x.fillText('KIMYO',0,-4);x.fillText('OLAMI',0,28);x.restore();
- const u=c.toDataURL('image/png');document.getElementById('out').innerHTML='<img alt="Sertifikat" src="'+u+'"><p class="card">Saqlash uchun rasmni bosib turing yoki tugmani bosing.</p><a download="sertifikat.png" href="'+u+'">⬇️ Yuklab olish</a>'}
-home();
-</script></body></html>
+*{box-sizing:border-box}
+body{
+ margin:0;background:radial-gradient(circle at top,#202c50,#0b1020 55%);
+ color:var(--text);font-family:Arial,sans-serif;min-height:100vh;
+}
+header{
+ padding:22px 18px;background:#111a2e;border-bottom:1px solid #33415e;
+ position:sticky;top:0;z-index:5;
+}
+.brand{font-size:23px;font-weight:900;letter-spacing:1px}
+.brand span{color:var(--cyan)}
+.subtitle{font-size:12px;color:var(--muted);margin-top:5px}
+main{max-width:850px;margin:auto;padding:18px 14px 100px}
+.card{
+ background:linear-gradient(145deg,var(--panel),#121a2d);
+ border:1px solid #2b3b5b;border-radius:18px;padding:17px;margin-bottom:14px;
+ box-shadow:0 12px 28px #0003;
+}
+h2{font-size:20px;margin:0 0 14px}
+h3{font-size:16px;margin:0 0 9px}
+p{line-height:1.65;color:#d5deed}
+small,.muted{color:var(--muted)}
+button,select,input{
+ font:inherit;border-radius:11px;padding:12px;border:1px solid #3b4c6d;
+}
+button{
+ background:linear-gradient(120deg,#8b5cf6,#6366f1);
+ color:white;font-weight:700;cursor:pointer;border:0;
+}
+button.secondary{background:#263653;border:1px solid #415477}
+button:disabled{opacity:.45}
+select,input{background:#101a2d;color:white;width:100%;margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{
+ background:#1c2943;border:1px solid #344666;padding:15px;
+ border-radius:14px;cursor:pointer;
+}
+.tile b{display:block;margin-bottom:7px}
+.tile small{font-size:12px}
+.progress{height:8px;background:#283650;border-radius:10px;overflow:hidden}
+.progress div{height:100%;background:linear-gradient(90deg,#67e8f9,#a78bfa)}
+.option{
+ display:block;width:100%;text-align:left;margin:9px 0;
+ background:#202e49;border:1px solid #405474;color:white;
+}
+.option.selected{border:2px solid var(--cyan);background:#263b55}
+.option.correct{border:2px solid var(--green)}
+.option.wrong{border:2px solid var(--red)}
+.nav{
+ position:fixed;bottom:0;left:0;right:0;background:#111a2e;
+ border-top:1px solid #33415e;display:flex;justify-content:space-around;
+ padding:10px 3px;z-index:8;
+}
+.nav button{background:transparent;color:#cbd5e1;font-size:11px;padding:9px 5px}
+.nav button.active{color:var(--cyan)}
+.hidden{display:none!important}
+.formula{
+ background:#0c172a;border-left:3px solid var(--cyan);
+ padding:12px;border-radius:8px;margin:12px 0;
+ font-family:Georgia,serif;font-size:17px;overflow-wrap:anywhere;
+}
+.question{font-size:16px;line-height:1.6;font-weight:700}
+.result{padding:12px;border-radius:10px;margin-top:10px}
+.good{background:#064e3b;color:#a7f3d0}
+.bad{background:#4c1527;color:#fecdd3}
+#certificate{
+ background:#fff;color:#18233c;padding:25px;border:9px double #b48a35;
+ text-align:center;border-radius:5px;
+}
+#certificate h1{color:#9a7022;font-size:25px}
+#certificate p{color:#27334b}
+.seal{border:3px double #9a7022;border-radius:50%;width:85px;height:85px;
+ display:flex;align-items:center;justify-content:center;margin:15px auto;
+ color:#9a7022;font-weight:bold;font-size:12px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.brand{font-size:20px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">CHEMISTRY <span>PRO</span></div>
+ <div class="subtitle">Milliy sertifikatga tayyorgarlik platformasi</div>
+</header>
+<main>
+ <section id="home">
+  <div class="card">
+   <h2>Assalomu alaykum, kimyogar! 🧪</h2>
+   <p>Bilimingizni tizimli rivojlantiring. Nazariya, murakkab masalalar va imtihon sinovlari bir joyda.</p>
+   <div class="grid">
+    <div><small>Yechilgan savollar</small><h2 id="totalSolved">0</h2></div>
+    <div><small>O‘rtacha natija</small><h2 id="average">0%</h2></div>
+   </div>
+  </div>
+  <div class="card">
+   <h2>O‘quv yo‘nalishlari</h2>
+   <div class="grid">
+    <div class="tile" onclick="showPage('grades')"><b>📚 Mavzular</b><small>7–11-sinf va chuqurlashtirilgan kurs</small></div>
+    <div class="tile" onclick="startExam()"><b>⏱ Sinov imtihoni</b><small>Vaqt bilan ishlash</small></div>
+    <div class="tile" onclick="showPage('mistakes')"><b>🔁 Takrorlash</b><small>Xatolar ustida ishlash</small></div>
+    <div class="tile" onclick="showPage('stats')"><b>📊 Natijalar</b><small>O‘zlashtirish statistikasi</small></div>
+   </div>
+  </div>
+ </section>
+
+ <section id="grades" class="hidden">
+  <div class="card">
+   <h2>Sinflar va kurslar</h2>
+   <div class="grid" id="gradeList"></div>
+  </div>
+ </section>
+
+ <section id="topics" class="hidden">
+  <div class="card">
+   <button class="secondary" onclick="showPage('grades')">← Orqaga</button>
+   <h2 id="topicTitle" style="margin-top:15px"></h2>
+   <div id="topicList"></div>
+  </div>
+ </section>
+
+ <section id="lesson" class="hidden">
+  <div class="card">
+   <button class="secondary" onclick="showPage('topics')">← Mavzularga qaytish</button>
+   <h2 id="lessonTitle" style="margin-top:15px"></h2>
+   <div id="lessonBody"></div>
+   <button onclick="startTopicTest()" style="width:100%;margin-top:12px">Mavzu testini boshlash →</button>
+  </div>
+ </section>
+
+ <section id="quiz" class="hidden">
+  <div class="card">
+   <div style="display:flex;justify-content:space-between">
+    <small id="quizMode">Mavzu testi</small><b id="timer"></b>
+   </div>
+   <div class="progress" style="margin:12px 0"><div id="quizProgress" style="width:0%"></div></div>
+   <small id="questionNumber"></small>
+   <div class="question" id="questionText" style="margin-top:12px"></div>
+   <div id="options"></div>
+   <div id="explanation" class="hidden result"></div>
+   <button id="nextBtn" onclick="nextQuestion()" style="width:100%;margin-top:12px" disabled>Keyingi savol</button>
+  </div>
+ </section>
+
+ <section id="mistakes" class="hidden">
+  <div class="card">
+   <h2>Takrorlash markazi</h2>
+   <p>Avvalgi testlarda xato qilingan savollar shu yerda saqlanadi.</p>
+   <div id="mistakeList"></div>
+  </div>
+ </section>
+
+ <section id="stats" class="hidden">
+  <div class="card">
+   <h2>O‘zlashtirish statistikasi</h2>
+   <div id="statsBody"></div>
+  </div>
+ </section>
+
+ <section id="cert" class="hidden">
+  <div class="card">
+   <h2>Sertifikatlar</h2>
+   <div id="certBody"></div>
+  </div>
+ </section>
+</main>
+
+<nav class="nav">
+ <button class="active" onclick="showPage('home',this)">🏠<br>Bosh sahifa</button>
+ <button onclick="showPage('grades',this)">📚<br>Mavzular</button>
+ <button onclick="startExam()">⏱<br>Imtihon</button>
+ <button onclick="showPage('mistakes',this)">🔁<br>Takrorlash</button>
+ <button onclick="showPage('cert',this)">🏅<br>Sertifikat</button>
+</nav>
+
+<script>
+const tg=window.Telegram?.WebApp;
+tg?.ready();tg?.expand();
+
+const DATA={
+"7-sinf":[
+ {name:"Kimyo faniga kirish",theory:"Kimyo moddalar, ularning tarkibi, tuzilishi, xossalari va o‘zgarishlarini o‘rganuvchi fandir. Modda fizik va kimyoviy xossalarga ega. Kimyoviy hodisada yangi moddalar hosil bo‘ladi.",formula:"Fizik hodisa: moddaning tarkibi o‘zgarmaydi. Kimyoviy hodisa: yangi modda hosil bo‘ladi.",questions:[
+  q("Qaysi jarayon kimyoviy hodisa hisoblanadi?",["Muzning erishi","Suvning bug‘lanishi","Temirning zanglashi","Shishaning sinishi"],2,"Zanglashda temir birikmalari hosil bo‘ladi."),
+  q("Kimyo fani nimani o‘rganadi?",["Faqat tirik organizmlarni","Moddalarning tarkibi, tuzilishi va o‘zgarishini","Faqat sayyoralarni","Faqat elektr hodisalarini"],1,"Kimyo moddalarning xossalari va o‘zgarishlarini o‘rganadi.")
+ ]},
+ {name:"Atom va molekula",theory:"Atom — kimyoviy elementning xossalarini saqlovchi eng kichik zarracha. Molekula moddaning kimyoviy xossalarini saqlaydigan zarracha. Atom proton, neytron va elektronlardan tashkil topadi.",formula:"Z = protonlar soni; A = protonlar + neytronlar; n = A − Z",questions:[
+  q("Natriy-23 atomida protonlar soni 11 bo‘lsa, neytronlar sonini aniqlang.",["11","12","23","34"],1,"Neytronlar soni: 23 − 11 = 12."),
+  q("Atomning tartib raqami nimani bildiradi?",["Neytronlar sonini","Protonlar sonini","Massa sonini","Elektron qavatlar sonini"],1,"Tartib raqami yadrodagi protonlar soniga teng.")
+ ]},
+ {name:"Kimyoviy formulalar",theory:"Kimyoviy formula moddaning sifat va miqdoriy tarkibini bildiradi. Indeks element atomlari sonini ko‘rsatadi. Koeffitsiyent esa formula oldidagi son bo‘lib, zarrachalar yoki modda miqdorini bildiradi.",formula:"H₂O: 2 ta H atomi va 1 ta O atomi. 3H₂O: 3 ta suv molekulasi.",questions:[
+  q("2Al₂(SO₄)₃ tarkibidagi kislorod atomlari sonini toping.",["6","12","18","24"],3,"Bitta formulada 3 × 4 = 12 ta O. Koeffitsiyent 2: jami 24."),
+  q("Ca(NO₃)₂ tarkibidagi azot atomlari soni nechta?",["1","2","3","6"],1,"Qavs tashqarisidagi indeks 2, demak 2 ta azot atomi.")
+ ]}
+],
+"8-sinf":[
+ {name:"Davriy qonun va jadval",theory:"Kimyoviy elementlar atom yadrosi zaryadining ortib borishi tartibida joylashtiriladi. Davr — gorizontal qator, guruh — vertikal ustun. Bir guruhdagi elementlar ko‘pincha o‘xshash valent elektron tuzilishga ega.",formula:"Davr raqami odatda elektron qavatlar sonini bildiradi.",questions:[
+  q("3-davr elementlari atomlarida nechta elektron qavati mavjud?",["1","2","3","4"],2,"3-davr elementlarida 3 ta elektron qavati bor."),
+  q("Tartib raqami 17 bo‘lgan elementni aniqlang.",["S","Cl","Ar","P"],1,"17-tartib raqamli element — xlor.")
+ ]},
+ {name:"Kimyoviy bog‘lanish",theory:"Kovalent bog‘lanish atomlar orasida umumiy elektron juftlari hosil bo‘lishi bilan yuzaga keladi. Ion bog‘lanish qarama-qarshi zaryadlangan ionlarning elektrostatik tortishishidir. Metall bog‘lanishda metall kationlari va umumlashgan elektronlar ishtirok etadi.",formula:"NaCl — ion; H₂ — qutbsiz kovalent; HCl — qutbli kovalent.",questions:[
+  q("Qaysi modda qutbsiz kovalent bog‘lanishga ega?",["HCl","NaCl","Cl₂","MgO"],2,"Bir xil atomlar elektron juftini teng tortadi."),
+  q("MgO birikmasidagi bog‘lanish turini aniqlang.",["Ion","Qutbsiz kovalent","Metall","Vodorod"],0,"Magniy elektron berib Mg²⁺, kislorod elektron qabul qilib O²⁻ hosil qiladi.")
+ ]},
+ {name:"Mol va molyar massa",theory:"Modda miqdori mol bilan o‘lchanadi. Bir mol modda tarkibida Avogadro doimiysiga teng zarrachalar mavjud. Molyar massa — bir mol moddaning massasi.",formula:"n = m/M; m = n·M; N = n·Nₐ; Nₐ ≈ 6,02·10²³ mol⁻¹",questions:[
+  q("36 g suv necha mol bo‘ladi? M(H₂O)=18 g/mol.",["1","2","3","0,5"],1,"n = m/M = 36/18 = 2 mol."),
+  q("0,5 mol CO₂ massasini toping. M=44 g/mol.",["11 g","22 g","44 g","88 g"],1,"m = n·M = 0,5·44 = 22 g.")
+ ]}
+],
+"9-sinf":[
+ {name:"Eritmalar va konsentratsiya",theory:"Eritma erituvchi va erigan moddadan tashkil topgan bir jinsli sistema. Massa ulushi erigan modda massasining eritma massasiga nisbatidir.",formula:"ω = m(erigan modda) / m(eritma) · 100%",questions:[
+  q("20 g tuz 180 g suvda eritildi. Eritmaning massa ulushini toping.",["5%","10%","20%","25%"],1,"Eritma massasi 200 g. ω = 20/200 × 100% = 10%."),
+  q("200 g 15% li eritmada erigan modda massasi qancha?",["15 g","20 g","30 g","40 g"],2,"m = 200 × 0,15 = 30 g.")
+ ]},
+ {name:"Oksidlanish-qaytarilish",theory:"Oksidlanish — elektron berish, qaytarilish — elektron qabul qilish. Oksidlovchi elektron qabul qiladi va qaytariladi. Qaytaruvchi elektron beradi va oksidlanadi.",formula:"Zn⁰ − 2e⁻ → Zn²⁺ (oksidlanish); Cu²⁺ + 2e⁻ → Cu⁰ (qaytarilish)",questions:[
+  q("Zn + CuSO₄ → ZnSO₄ + Cu reaksiyasida qaytaruvchi qaysi?",["Zn","Cu²⁺","SO₄²⁻","Cu"],0,"Zn elektron beradi, shu sabab qaytaruvchi hisoblanadi."),
+  q("MnO₄⁻ ionida Mn ning oksidlanish darajasi nechaga teng?",["+2","+4","+6","+7"],3,"x + 4(−2) = −1; x = +7.")
+ ]},
+ {name:"Kimyoviy muvozanat",theory:"Qaytar reaksiyada to‘g‘ri va teskari reaksiyalar tezliklari tenglashganda kimyoviy muvozanat yuzaga keladi. Tashqi sharoit o‘zgarsa, muvozanat siljishi mumkin.",formula:"N₂ + 3H₂ ⇌ 2NH₃ + Q",questions:[
+  q("Ekzotermik reaksiyada harorat oshirilsa muvozanat qaysi tomonga siljiydi?",["Mahsulotlar tomon","Boshlang‘ich moddalar tomon","Siljimaydi","Faqat katalizatorga bog‘liq"],1,"Harorat oshishi endotermik yo‘nalishni quvvatlaydi."),
+  q("N₂ + 3H₂ ⇌ 2NH₃ reaksiyasida bosim oshirilsa muvozanat qaysi tomonga siljiydi?",["Chapga","O‘ngga","Siljimaydi","Reaksiya to‘xtaydi"],1,"O‘ng tomonda gaz molekulalari soni kamroq: 2 mol, chapda 4 mol.")
+ ]}
+],
+"10-sinf":[
+ {name:"Uglevodorodlar",theory:"Uglevodorodlar faqat uglerod va vodoroddan tashkil topgan organik birikmalardir. Alkanlar to‘yingan, alken va alkinlar esa to‘yinmagan uglevodorodlardir.",formula:"Alkan: CₙH₂ₙ₊₂; alken: CₙH₂ₙ; alkin: CₙH₂ₙ₋₂",questions:[
+  q("Alkan molekulasida 5 ta uglerod bo‘lsa, formulasi qanday?",["C₅H₈","C₅H₁₀","C₅H₁₂","C₅H₁₄"],2,"CₙH₂ₙ₊₂ formulaga ko‘ra C₅H₁₂."),
+  q("C₃H₆ qaysi gomologik qatorga mos kelishi mumkin?",["Alkan","Alken","Alkin","Aren"],1,"Alkenlarning umumiy formulasi CₙH₂ₙ.")
+ ]},
+ {name:"Organik reaksiyalar",theory:"Organik kimyoda birikish, almashinish, ajralish va oksidlanish reaksiyalari muhim. Alkenlar qo‘shbog‘i hisobiga birikish reaksiyalariga kirishadi.",formula:"CH₂=CH₂ + Br₂ → CH₂Br–CH₂Br",questions:[
+  q("Eten bromli suvni rangsizlantirishining sababi nima?",["Ionlanishi","Bromning qo‘shbog‘ga birikishi","Suv bilan neytrallanishi","Metall ajralishi"],1,"Eten qo‘shbog‘i bo‘yicha bromni biriktiradi."),
+  q("Etanolning molekulyar formulasi qaysi?",["CH₃OH","C₂H₅OH","C₃H₇OH","C₂H₄"],1,"Etanol formulasi C₂H₅OH.")
+ ]}
+],
+"11-sinf":[
+ {name:"Elektroliz",theory:"Elektroliz — elektrolit eritmasi yoki suyuqlanmasidan elektr toki o‘tkazilganda elektrodlarda sodir bo‘ladigan oksidlanish-qaytarilish jarayoni. Katodda qaytarilish, anodda oksidlanish sodir bo‘ladi.",formula:"Katod: qaytarilish; anod: oksidlanish. m = M·I·t / (z·F)",questions:[
+  q("Elektrolizda katodda qanday jarayon sodir bo‘ladi?",["Oksidlanish","Qaytarilish","Neytrallanish","Gidroliz"],1,"Katod elektron qabul qilish jarayoni sodir bo‘ladigan elektroddir."),
+  q("Cu²⁺ + 2e⁻ → Cu jarayoni qaysi elektrodda sodir bo‘ladi?",["Anod","Katod","Ikkalasida","Elektrodsiz"],1,"Mis ioni elektron qabul qilmoqda, demak katodda qaytariladi.")
+ ]},
+ {name:"Gidroliz",theory:"Tuzlarning gidrolizi — tuz ionlarining suv bilan o‘zaro ta’sirlashishi. Kuchli kislota va kuchli asos tuzlari odatda gidrolizlanmaydi; kuchsiz kislota yoki kuchsiz asos qoldig‘i bo‘lgan tuzlar gidrolizlanishi mumkin.",formula:"CH₃COONa + H₂O ⇌ CH₃COOH + NaOH (soddalashtirilgan ifoda)",questions:[
+  q("Na₂CO₃ eritmasining muhiti qanday?",["Kislotali","Ishqoriy","Neytral","Har doim o‘zgaruvchan"],1,"CO₃²⁻ kuchsiz kislota qoldig‘i bo‘lib, gidroliz natijasida OH⁻ hosil bo‘ladi."),
+  q("Qaysi tuz kuchli kislota va kuchli asosdan hosil bo‘lgan?",["NaCl","NH₄Cl","CH₃COONa","Na₂CO₃"],0,"HCl va NaOH dan NaCl hosil bo‘ladi.")
+ ]}
+],
+"Milliy sertifikat — chuqurlashtirilgan":[
+ {name:"Aralashmalar va stexiometriya",theory:"Reaksiya tenglamasi asosida modda miqdori, massa va gaz hajmini aniqlash stexiometrik hisoblash deyiladi. Tenglama koeffitsiyentlari modda miqdorlarining mol nisbatini beradi.",formula:"2H₂ + O₂ → 2H₂O; n(H₂):n(O₂):n(H₂O) = 2:1:2",questions:[
+  q("11,2 L H₂ (n.sh.) to‘liq yonganda necha mol suv hosil bo‘ladi?",["0,25 mol","0,5 mol","1 mol","2 mol"],1,"11,2/22,4 = 0,5 mol H₂. Nisbat 2:2, demak 0,5 mol H₂O."),
+  q("12 g Mg ortiqcha HCl bilan reaksiyaga kirishdi. Necha mol H₂ ajraladi? Mg=24.",["0,25","0,5","1","2"],1,"Mg + 2HCl → MgCl₂ + H₂. n(Mg)=12/24=0,5 mol.")
+ ]},
+ {name:"Gazlar aralashmasi",theory:"Gazlar aralashmasida har bir gaz parsial bosimga ega. Ideal gazlar aralashmasining umumiy bosimi parsial bosimlar yig‘indisiga teng. Gazlarning hajmiy ulushi bir xil sharoitda mol ulushiga teng.",formula:"P(umumiy) = P₁ + P₂ + ...; φ = V(gaz) / V(aralashma) · 100%",questions:[
+  q("2 mol N₂ va 3 mol O₂ aralashmasida N₂ ning mol ulushini toping.",["20%","30%","40%","60%"],2,"χ(N₂)=2/(2+3)=0,4=40%."),
+  q("Bir xil sharoitda 2 L H₂ va 8 L O₂ aralashmasida H₂ hajmiy ulushi qancha?",["10%","20%","25%","80%"],1,"φ(H₂)=2/(2+8)×100%=20%.")
+ ]},
+ {name:"Muvozanat va muvozanat konstantasi",theory:"Muvozanat konstantasi mahsulotlar va boshlang‘ich moddalar muvozanat konsentratsiyalarining stexiometrik darajalarga ko‘tarilgan ko‘paytmalari nisbatidir. Sof qattiq va suyuq moddalarning faolligi ifodaga kiritilmaydi.",formula:"aA + bB ⇌ cC + dD; Kc = [C]ᶜ[D]ᵈ / ([A]ᵃ[B]ᵇ)",questions:[
+  q("A + B ⇌ C reaksiyasi uchun Kc ifodasini toping.",["[A][B]/[C]","[C]/([A][B])","[C][A][B]","[A]+[B]/[C]"],1,"Mahsulot konsentratsiyasi suratda, boshlang‘ich moddalar maxrajda."),
+  q("Muvozanat konstantasi qiymati katta bo‘lsa, odatda qaysi holat ustun?",["Boshlang‘ich moddalar","Mahsulotlar","Faqat katalizator","Reaksiya tezligi nol"],1,"Katta K mahsulotlar tomon kuchli siljigan muvozanatni anglatadi.")
+ ]}
+]
+};
+
+function q(text,options,answer,explain){return {text,options,answer,explain}}
+let state=JSON.parse(localStorage.getItem("chempro")||'{"solved":0,"scores":[],"mistakes":[],"completed":{},"certificates":[]}');
+let currentGrade="",currentLesson=null,questions=[],index=0,answers=[],mode="topic",seconds=0,clock=null;
+
+function save(){localStorage.setItem("chempro",JSON.stringify(state));updateHome()}
+function showPage(id,btn){
+ document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ if(id==="mistakes")renderMistakes();
+ if(id==="stats")renderStats();
+ if(id==="cert")renderCertificates();
+}
+function updateHome(){
+ document.getElementById("totalSolved").textContent=state.solved;
+ let avg=state.scores.length?Math.round(state.scores.reduce((a,b)=>a+b,0)/state.scores.length):0;
+ document.getElementById("average").textContent=avg+"%";
+}
+function renderGrades(){
+ let el=document.getElementById("gradeList");el.innerHTML="";
+ Object.keys(DATA).forEach(g=>{
+  let d=document.createElement("div");d.className="tile";
+  d.innerHTML="<b>"+g+"</b><small>"+DATA[g].length+" ta asosiy modul</small>";
+  d.onclick=()=>openGrade(g);el.appendChild(d);
+ });
+}
+function openGrade(g){
+ currentGrade=g;document.getElementById("topicTitle").textContent=g;
+ let el=document.getElementById("topicList");el.innerHTML="";
+ DATA[g].forEach((t,i)=>{
+  let key=g+"-"+i,done=state.completed[key]||0;
+  let d=document.createElement("div");d.className="tile";d.style.margin="10px 0";
+  d.innerHTML="<b>"+(i+1)+". "+t.name+"</b><small>O‘zlashtirish: "+done+"%</small><div class='progress' style='margin-top:9px'><div style='width:"+done+"%'></div></div>";
+  d.onclick=()=>openLesson(i);el.appendChild(d);
+ });
+ showPage("topics");
+}
+function openLesson(i){
+ currentLesson=DATA[currentGrade][i];currentLesson.key=currentGrade+"-"+i;
+ document.getElementById("lessonTitle").textContent=currentLesson.name;
+ document.getElementById("lessonBody").innerHTML="<p>"+currentLesson.theory+"</p><div class='formula'>"+currentLesson.formula+"</div><p><b>O‘rganish tavsiyasi:</b> formulani tushunib oling, keyin masalalarda qo‘llang. Reaksiya tenglamalarida atomlar soni va zaryad saqlanishini tekshiring.</p>";
+ showPage("lesson");
+}
+function startTopicTest(){
+ questions=currentLesson.questions;startQuiz("topic",0);
+}
+function startExam(){
+ questions=Object.values(DATA).flatMap(group=>group.flatMap(t=>t.questions));
+ questions=shuffle([...questions]).slice(0,12);
+ startQuiz("exam",20*60);
+}
+function shuffle(a){return a.sort(()=>Math.random()-.5)}
+function startQuiz(m,time){
+ mode=m;index=0;answers=[];seconds=time;
+ document.getElementById("quizMode").textContent=m==="exam"?"Milliy sertifikat sinovi":"Mavzu testi";
+ showPage("quiz");renderQuestion();
+ clearInterval(clock);
+ if(time>0){
+  clock=setInterval(()=>{
+   seconds--;document.getElementById("timer").textContent=Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+   if(seconds<=0){clearInterval(clock);finishQuiz()}
+  },1000);
+ }else document.getElementById("timer").textContent="Mashq rejimi";
+}
+function renderQuestion(){
+ let item=questions[index];
+ document.getElementById("questionNumber").textContent="Savol "+(index+1)+" / "+questions.length;
+ document.getElementById("quizProgress").style.width=(index/questions.length*100)+"%";
+ document.getElementById("questionText").textContent=item.text;
+ let el=document.getElementById("options");el.innerHTML="";
+ document.getElementById("explanation").classList.add("hidden");
+ document.getElementById("nextBtn").disabled=true;
+ item.options.forEach((o,i)=>{
+  let b=document.createElement("button");b.className="option";b.textContent=String.fromCharCode(65+i)+") "+o;
+  b.onclick=()=>choose(i,b);el.appendChild(b);
+ });
+}
+function choose(i,b){
+ if(answers[index]!==undefined)return;
+ answers[index]=i;let item=questions[index];
+ document.querySelectorAll(".option").forEach((x,j)=>{
+  x.disabled=true;if(j===item.answer)x.classList.add("correct");
+  if(j===i&&i!==item.answer)x.classList.add("wrong");
+ });
+ let correct=i===item.answer;
+ document.getElementById("explanation").className="result "+(correct?"good":"bad");
+ document.getElementById("explanation").textContent=(correct?"To‘g‘ri! ":"Xato. ")+item.explain;
+ if(!correct)state.mistakes.push({text:item.text,options:item.options,answer:item.answer,explain:item.explain});
+ document.getElementById("nextBtn").disabled=false;
+ document.getElementById("nextBtn").textContent=index===questions.length-1?"Natijani ko‘rish":"Keyingi savol";
+}
+function nextQuestion(){
+ if(index<questions.length-1){index++;renderQuestion()}else finishQuiz();
+}
+function finishQuiz(){
+ clearInterval(clock);
+ let correct=answers.filter((a,i)=>a===questions[i].answer).length;
+ let score=Math.round(correct/questions.length*100);
+ state.solved+=questions.length;state.scores.push(score);
+ if(mode==="topic"&&currentLesson)state.completed[currentLesson.key]=Math.max(state.completed[currentLesson.key]||0,score);
+ save();
+ document.getElementById("questionText").innerHTML="<h2>Sinov yakunlandi</h2><h1>"+score+"%</h1><p>"+correct+" ta to‘g‘ri javob / "+questions.length+" ta savol</p>";
+ document.getElementById("options").innerHTML="";
+ document.getElementById("explanation").classList.remove("hidden");
+ document.getElementById("explanation").className="result "+(score>=80?"good":"bad");
+ document.getElementById("explanation").textContent=score===100?"Ajoyib! Barcha savollarga to‘g‘ri javob berdingiz. Sertifikat olish imkoniyati ochildi.":score>=70?"Yaxshi natija! Xatolarni takrorlab, yanada yuqori natijaga intiling.":"Tushkunlikka tushmang. Xatolarni tahlil qiling va mavzuni qayta o‘rganing.";
+ let btn=document.getElementById("nextBtn");btn.disabled=false;btn.textContent="Bosh sahifaga qaytish";btn.onclick=()=>{btn.onclick=nextQuestion;showPage("home")};
+ if(score===100){
+  let c=document.createElement("button");c.textContent="100% sertifikatini yaratish";c.style.width="100%";c.style.marginTop="12px";c.onclick=()=>createCertificate(score);
+  document.getElementById("options").appendChild(c);
+ }
+}
+function renderMistakes(){
+ let el=document.getElementById("mistakeList");el.innerHTML="";
+ if(!state.mistakes.length){el.innerHTML="<p>Hozircha xatolar yo‘q. Testlarni ishlaganingizdan keyin bu yerda xatolar ko‘rinadi.</p>";return}
+ state.mistakes.slice(-30).reverse().forEach((m,i)=>{
+  let d=document.createElement("div");d.className="tile";d.style.margin="9px 0";
+  d.innerHTML="<b>"+m.text+"</b><p>To‘g‘ri javob: "+m.options[m.answer]+"</p><small>"+m.explain+"</small>";
+  el.appendChild(d);
+ });
+}
+function renderStats(){
+ let avg=state.scores.length?Math.round(state.scores.reduce((a,b)=>a+b,0)/state.scores.length):0;
+ document.getElementById("statsBody").innerHTML="<h3>Umumiy natija: "+avg+"%</h3><p>Yechilgan savollar: "+state.solved+"</p><p>Testlar soni: "+state.scores.length+"</p><p>100% natijalar: "+state.scores.filter(x=>x===100).length+"</p>";
+}
+function createCertificate(score){
+ let name=prompt("Sertifikatga yoziladigan ism-familiyani kiriting:","O‘quvchi");
+ if(!name)return;
+ let id="CH-"+Date.now().toString(36).toUpperCase();
+ state.certificates.push({name,score,id,date:new Date().toLocaleDateString("uz-UZ")});save();
+ renderCertificates();showPage("cert");
+}
+function renderCertificates(){
+ let el=document.getElementById("certBody");el.innerHTML="";
+ if(!state.certificates.length){el.innerHTML="<p>Hozircha sertifikatlar yo‘q. Testni 100% natija bilan yakunlang.</p>";return}
+ state.certificates.forEach((c,i)=>{
+  let b=document.createElement("button");b.textContent=c.name+" — "+c.score+"% | Sertifikatni ko‘rish";b.style.width="100%";b.style.margin="8px 0";b.onclick=()=>showCertificate(c);el.appendChild(b);
+ });
+}
+function showCertificate(c){
+ let win=window.open("","_blank");
+ win.document.write(`<html><head><title>Sertifikat</title></head><body style="font-family:Arial;padding:30px"><div id="certificate"><h1>MUVAFFAQIYAT SERTIFIKATI</h1><p>Ushbu sertifikat</p><h2>${c.name}</h2><p>Kimyo fanidan test sinovini</p><h2>${c.score}%</h2><p>natija bilan yakunlagani uchun taqdim etiladi.</p><div class="seal">CHEMISTRY<br>PRO</div><p><b>Muallif:</b> Maxamatraximova Mubina</p><p><i>M. Mubina</i></p><p>${c.date} | ID: ${c.id}</p><div id="qr"></div><p>QR kod sertifikat identifikatorini ko‘rsatadi.</p></div><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>new QRCode(document.getElementById('qr'),{text:${JSON.stringify("CHEMISTRY PRO | "+c.id+" | "+c.name+" | "+c.score+"%")},width:100,height:100});<\/script><button onclick="window.print()">Chop etish / PDF</button></body></html>`);
+ win.document.close();
+}
+renderGrades();updateHome();
+</script>
+</body>
+</html>
+

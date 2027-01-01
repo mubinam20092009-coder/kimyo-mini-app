@@ -1087,7 +1087,226 @@ updateStats();
 if(window.Telegram && window.Telegram.WebApp){
  Telegram.WebApp.ready();
  Telegram.WebApp.expand();
+
+<!-- QR KODLI SERTIFIKAT MODULI -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+.certificate-box {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0,0,0,.85);
+  overflow-y: auto;
+  padding: 20px;
 }
+
+.certificate-content {
+  background: white;
+  color: #222;
+  max-width: 750px;
+  margin: 25px auto;
+  padding: 35px;
+  border: 8px double #7045b5;
+  border-radius: 12px;
+  text-align: center;
+  font-family: Georgia, serif;
+}
+
+.certificate-content h1 {
+  color: #7045b5;
+  font-size: 34px;
+  margin-bottom: 8px;
+}
+
+.certificate-content h2 {
+  font-size: 25px;
+  margin: 20px 0;
+}
+
+.certificate-name {
+  font-size: 30px;
+  font-weight: bold;
+  color: #432477;
+  border-bottom: 2px solid #7045b5;
+  display: inline-block;
+  padding: 10px 25px;
+}
+
+.certificate-info {
+  font-size: 17px;
+  line-height: 1.8;
+  margin: 20px 0;
+}
+
+#certificateQR {
+  display: flex;
+  justify-content: center;
+  margin: 20px auto;
+}
+
+.certificate-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 20px auto;
+  flex-wrap: wrap;
+}
+
+.certificate-buttons button {
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  background: #7045b5;
+  color: white;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.certificate-buttons button:hover {
+  background: #4e2b86;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #certificateBox,
+  #certificateBox * {
+    visibility: visible;
+  }
+
+  #certificateBox {
+    display: block !important;
+    position: absolute;
+    inset: 0;
+    background: white;
+    padding: 0;
+  }
+
+  .certificate-content {
+    margin: 0;
+    max-width: none;
+    border: 8px double #7045b5;
+  }
+
+  .certificate-buttons {
+    display: none;
+  }
+}
+</style>
+
+<div id="certificateBox" class="certificate-box">
+  <div class="certificate-content">
+
+    <h1>CHEMISTRY MASTER</h1>
+    <p>ILMIY BILIMLAR VA TA'LIM MARKAZI</p>
+
+    <h2>SERTIFIKAT</h2>
+
+    <p>Ushbu sertifikat quyidagi o‘quvchiga beriladi:</p>
+
+    <div id="certificateStudent" class="certificate-name">
+      O‘quvchi ismi
+    </div>
+
+    <div class="certificate-info">
+      <p><b>Fan:</b> Kimyo</p>
+      <p><b>Test:</b> <span id="certificateTest"></span></p>
+      <p><b>Natija:</b> <span id="certificateScore"></span></p>
+      <p><b>Sana:</b> <span id="certificateDate"></span></p>
+      <p><b>Sertifikat ID:</b> <span id="certificateID"></span></p>
+    </div>
+
+    <p>
+      Kimyo fanidan test sinovini muvaffaqiyatli yakunlagani
+      va belgilangan natijaga erishgani uchun taqdim etiladi.
+    </p>
+
+    <div id="certificateQR"></div>
+    <small>QR kod orqali sertifikat ma'lumotlarini ko‘rish mumkin.</small>
+
+    <div class="certificate-buttons">
+      <button onclick="window.print()">🖨 Chop etish / PDF</button>
+      <button onclick="closeCertificate()">Yopish</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function generateChemCertificate(studentName, score, total, testName) {
+  const percentage = Math.round((score / total) * 100);
+
+  if (percentage < 80) {
+    alert("Sertifikat olish uchun kamida 80% natija kerak. Yana urinib ko‘ring!");
+    return;
+  }
+
+  if (!studentName || !studentName.trim()) {
+    studentName = prompt("Ism va familiyangizni kiriting:");
+  }
+
+  if (!studentName || !studentName.trim()) {
+    alert("Sertifikat yaratish uchun ismingizni kiriting.");
+    return;
+  }
+
+  const certificateID = "CHEM-" +
+    Date.now().toString(36).toUpperCase();
+
+  const date = new Date().toLocaleDateString("uz-UZ");
+
+  document.getElementById("certificateStudent").textContent =
+    studentName.trim();
+
+  document.getElementById("certificateTest").textContent =
+    testName || "Kimyo fanidan test";
+
+  document.getElementById("certificateScore").textContent =
+    score + " / " + total + " (" + percentage + "%)";
+
+  document.getElementById("certificateDate").textContent = date;
+
+  document.getElementById("certificateID").textContent =
+    certificateID;
+
+  const qrData = {
+    certificateID: certificateID,
+    student: studentName.trim(),
+    subject: "Kimyo",
+    test: testName || "Kimyo fanidan test",
+    score: score + "/" + total,
+    percentage: percentage + "%",
+    date: date
+  };
+
+  document.getElementById("certificateQR").innerHTML = "";
+
+  new QRCode(document.getElementById("certificateQR"), {
+    text: JSON.stringify(qrData),
+    width: 130,
+    height: 130,
+    correctLevel: QRCode.CorrectLevel.H
+  });
+
+  document.getElementById("certificateBox").style.display = "block";
+}
+
+function closeCertificate() {
+  document.getElementById("certificateBox").style.display = "none";
+}
+</script>
+generateChemCertificate(
+  "Ali Valiyev",
+  correctAnswers,
+  totalQuestions,
+  "Kimyo — Milliy sertifikat testi"
+);
+ }
 </script>
 </body>
 </html>

@@ -3,778 +3,1091 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CHEMISTRY PRO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kimyo Akademiyasi</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{--bg:#0b1020;--panel:#151f35;--panel2:#202e49;--purple:#a78bfa;--cyan:#67e8f9;--green:#34d399;--red:#fb7185;--text:#f1f5f9;--muted:#a5b4cc}
+:root{
+ --bg:#f5f3ff;--card:#fff;--text:#201b38;--muted:#77718d;
+ --primary:#7047eb;--light:#eee9ff;--green:#15966b;--border:#e8e3f3;
+}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at top,#263657,#0b1020 65%);color:var(--text);font-family:Arial,sans-serif}
-header{background:#111a2e;padding:22px 17px;border-bottom:1px solid #34445f;position:sticky;top:0;z-index:5}
-.brand{font-size:23px;font-weight:900;letter-spacing:1px}.brand span{color:var(--cyan)}
-.subtitle{font-size:12px;color:var(--muted);margin-top:5px}
-main{max-width:900px;margin:auto;padding:16px 13px 100px}
-.card{background:linear-gradient(145deg,var(--panel),#121a2d);border:1px solid #30415e;border-radius:17px;padding:17px;margin-bottom:14px}
-h2{font-size:20px;margin:0 0 13px}h3{font-size:16px}
-p{line-height:1.7;color:#d8e1ef}
-small,.muted{color:var(--muted)}
-button,input{font:inherit;border-radius:11px;padding:12px}
-button{background:linear-gradient(120deg,#8b5cf6,#6366f1);color:white;font-weight:bold;border:0;cursor:pointer}
-button:disabled{opacity:.35;cursor:not-allowed}
-.secondary{background:#263653;border:1px solid #415477}
-.tile{background:var(--panel2);border:1px solid #3b4e6e;border-radius:13px;padding:15px;margin:10px 0;cursor:pointer}
-.tile b{display:block;margin-bottom:8px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.progress{height:8px;background:#293750;border-radius:9px;overflow:hidden;margin-top:9px}
-.progress div{height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple))}
-.formula{background:#0c172a;border-left:3px solid var(--cyan);padding:13px;border-radius:8px;margin:13px 0;line-height:1.7}
-.lessonText{line-height:1.85;white-space:pre-line;color:#e1e8f3}
-.option{display:block;width:100%;text-align:left;margin:9px 0;background:#202e49;border:1px solid #405474;color:white}
-.option.correct{border:2px solid var(--green)}
-.option.wrong{border:2px solid var(--red)}
-.result{padding:12px;border-radius:10px;margin-top:12px;line-height:1.6}
-.good{background:#064e3b;color:#a7f3d0}.bad{background:#4c1527;color:#fecdd3}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#111a2e;border-top:1px solid #33415e;display:flex;justify-content:space-around;padding:8px 2px;z-index:8}
-.nav button{background:transparent;color:#cbd5e1;font-size:11px;padding:9px 4px}
-.nav button.active{color:var(--cyan)}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif}
+header{background:linear-gradient(135deg,#5030c9,#9269ff);
+ color:white;padding:25px 18px 28px;border-radius:0 0 25px 25px}
+header h1{margin:0 0 8px;font-size:25px}
+header p{margin:0;color:#eee7ff;font-size:14px}
+.container{max-width:900px;margin:auto;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:-10px}
+.stat{background:white;border-radius:14px;padding:14px 8px;text-align:center;
+ box-shadow:0 4px 15px #33205c0c}
+.stat strong{display:block;font-size:21px;color:var(--primary)}
+.stat span{font-size:11px;color:var(--muted)}
+.search{width:100%;padding:14px;border:1px solid var(--border);
+ border-radius:13px;margin:18px 0 12px;font-size:15px;outline:none}
+.search:focus{border-color:var(--primary)}
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px}
+.filter{border:0;background:white;color:var(--text);padding:10px 14px;
+ border-radius:20px;white-space:nowrap;cursor:pointer}
+.filter.active{background:var(--primary);color:white}
+.section-title{font-size:17px;margin:17px 0 10px}
+.lesson{background:white;border:1px solid var(--border);border-radius:15px;
+ padding:15px;margin-bottom:10px;cursor:pointer}
+.lesson h3{font-size:15px;margin:0 0 7px}
+.lesson p{font-size:12px;color:var(--muted);margin:0;line-height:1.5}
+.lesson-meta{display:flex;justify-content:space-between;align-items:center;
+ margin-top:11px;font-size:11px;color:var(--muted)}
+.tag{background:var(--light);color:var(--primary);padding:5px 8px;
+ border-radius:7px}
+.progress{height:6px;background:#eee;border-radius:10px;margin-top:9px;overflow:hidden}
+.progress div{height:100%;background:var(--green);width:0}
+button{font-family:inherit}
+.primary{background:var(--primary);color:white;border:0;padding:13px 16px;
+ border-radius:11px;font-weight:bold;cursor:pointer}
+.secondary{background:var(--light);color:var(--primary);border:0;
+ padding:12px 15px;border-radius:11px;cursor:pointer}
+.back{border:0;background:transparent;color:var(--primary);
+ padding:10px 0;cursor:pointer;font-size:14px}
+.content{background:white;border-radius:17px;padding:19px;line-height:1.75;
+ font-size:14px}
+.content h2{font-size:21px;line-height:1.3}
+.content h3{color:var(--primary);margin-top:23px}
+.content p{margin:10px 0}
+.content ul{padding-left:22px}
+.formula{background:#f3f0ff;border-left:4px solid var(--primary);
+ padding:12px;border-radius:8px;margin:12px 0;font-weight:bold}
+.note{background:#eaf8f2;border-left:4px solid var(--green);
+ padding:12px;border-radius:8px;margin:12px 0}
+.action-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.action-row button{flex:1;min-width:145px}
+.quiz-question{background:#fff;border:1px solid var(--border);
+ padding:16px;border-radius:13px;margin:12px 0}
+.quiz-question h3{font-size:15px;margin:0 0 12px}
+.option{display:block;width:100%;text-align:left;padding:12px;margin:7px 0;
+ background:#f8f7fc;border:1px solid var(--border);border-radius:9px;
+ cursor:pointer;color:var(--text)}
+.option.selected{border:2px solid var(--primary);background:var(--light)}
+.option.correct{border:2px solid var(--green);background:#eaf8f2}
+.option.wrong{border:2px solid #df5555;background:#fff0f0}
 .hidden{display:none!important}
-#certificate{background:white;color:#19243b;padding:25px;border:8px double #a77c2b;text-align:center}
-#certificate p{color:#26334b}
-.seal{border:3px double #a77c2b;border-radius:50%;width:82px;height:82px;display:flex;align-items:center;justify-content:center;margin:15px auto;color:#a77c2b;font-weight:bold}
-@media(max-width:520px){.grid{grid-template-columns:1fr}.brand{font-size:20px}}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(min-width:650px){
+ .lesson-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .lesson{margin:0}
+}
 </style>
 </head>
 <body>
 <header>
- <div class="brand">CHEMISTRY <span>PRO</span></div>
- <div class="subtitle">Milliy sertifikatga tayyorgarlik platformasi</div>
+ <h1>🧪 Kimyo Akademiyasi</h1>
+ <p>Milliy sertifikatga tayyorgarlik uchun nazariy bilimlar platformasi</p>
 </header>
-<main>
-<section id="home">
- <div class="card">
-  <h2>🧪 Kimyo bilimlaringizni rivojlantiring!</h2>
-  <p>Bu platformada kimyo fanining nazariy asoslari, muhim qonuniyatlari va chuqurlashtirilgan tushunchalarini o‘rganasiz.</p>
-  <div class="grid">
-   <div><small>Yechilgan savollar</small><h2 id="totalSolved">0</h2></div>
-   <div><small>O‘rtacha natija</small><h2 id="average">0%</h2></div>
+
+<div class="container">
+ <div id="home">
+  <div class="stats">
+   <div class="stat"><strong id="totalCount">0</strong><span>Mavzular</span></div>
+   <div class="stat"><strong id="doneCount">0</strong><span>O‘zlashtirilgan</span></div>
+   <div class="stat"><strong id="percentCount">0%</strong><span>Natija</span></div>
+  </div>
+
+  <input id="search" class="search" placeholder="🔎 Mavzu nomini qidiring...">
+  <div class="filters" id="filters"></div>
+  <h2 class="section-title">Kimyo nazariyasi</h2>
+  <div id="lessonList" class="lesson-grid"></div>
+ </div>
+
+ <div id="lessonPage" class="hidden">
+  <button class="back" onclick="goHome()">← Barcha mavzular</button>
+  <div class="content">
+   <span class="tag" id="lessonSection"></span>
+   <h2 id="lessonTitle"></h2>
+   <div id="lessonTheory"></div>
+   <div class="action-row">
+    <button class="primary" id="doneButton" onclick="markDone()">✓ O‘rganib bo‘ldim</button>
+    <button class="secondary" onclick="startQuiz()">Testni boshlash</button>
+   </div>
+   <p id="doneMessage" style="color:var(--green);font-size:13px"></p>
   </div>
  </div>
- <div class="card">
-  <h2>O‘quv markazi</h2>
-  <div class="grid">
-   <div class="tile" onclick="showPage('grades')"><b>📚 Darslar</b><small>7–11-sinf va Milliy sertifikat</small></div>
-   <div class="tile" onclick="startExam()"><b>⏱ Sinov</b><small>Nazariy sinov imtihoni</small></div>
-   <div class="tile" onclick="showPage('mistakes')"><b>🔁 Xatolar</b><small>Takrorlash markazi</small></div>
-   <div class="tile" onclick="showPage('stats')"><b>📊 Statistika</b><small>O‘zlashtirish natijalari</small></div>
-  </div>
+
+ <div id="quizPage" class="hidden">
+  <button class="back" onclick="backToLesson()">← Darsga qaytish</button>
+  <h2 id="quizTitle">Mavzu testi</h2>
+  <div id="quizQuestions"></div>
+  <button class="primary" onclick="finishQuiz()">Testni yakunlash</button>
+  <div id="quizResult" class="content hidden" style="margin-top:15px"></div>
  </div>
-</section>
-
-<section id="grades" class="hidden">
- <div class="card"><h2>Sinflar va kurslar</h2><div id="gradeList"></div></div>
-</section>
-
-<section id="topics" class="hidden">
- <div class="card">
-  <button class="secondary" onclick="showPage('grades')">← Orqaga</button>
-  <h2 id="topicTitle" style="margin-top:15px"></h2>
-  <div id="topicList"></div>
- </div>
-</section>
-
-<section id="lesson" class="hidden">
- <div class="card">
-  <button class="secondary" onclick="showPage('topics')">← Mavzularga qaytish</button>
-  <h2 id="lessonTitle" style="margin-top:15px"></h2>
-  <div id="lessonBody"></div>
- </div>
-</section>
-
-<section id="quiz" class="hidden">
- <div class="card">
-  <div style="display:flex;justify-content:space-between">
-   <small id="quizMode">Mavzu testi</small><b id="timer"></b>
-  </div>
-  <div class="progress"><div id="quizProgress" style="width:0%"></div></div>
-  <small id="questionNumber"></small>
-  <div id="questionText" style="font-size:17px;font-weight:bold;line-height:1.6;margin:14px 0"></div>
-  <div id="options"></div>
-  <div id="explanation" class="hidden result"></div>
-  <button id="nextBtn" onclick="nextQuestion()" style="width:100%;margin-top:12px" disabled>Keyingi savol</button>
- </div>
-</section>
-
-<section id="mistakes" class="hidden">
- <div class="card"><h2>Takrorlash markazi</h2><div id="mistakeList"></div></div>
-</section>
-
-<section id="stats" class="hidden">
- <div class="card"><h2>O‘zlashtirish statistikasi</h2><div id="statsBody"></div></div>
-</section>
-
-<section id="cert" class="hidden">
- <div class="card"><h2>Sertifikatlar</h2><div id="certBody"></div></div>
-</section>
-</main>
-
-<nav class="nav">
- <button class="active" onclick="showPage('home',this)">🏠<br>Bosh sahifa</button>
- <button onclick="showPage('grades',this)">📚<br>Darslar</button>
- <button onclick="startExam()">⏱<br>Sinov</button>
- <button onclick="showPage('mistakes',this)">🔁<br>Xatolar</button>
- <button onclick="showPage('cert',this)">🏅<br>Sertifikat</button>
-</nav>
+</div>
+<footer>Kimyo Akademiyasi • Nazariy ta’lim platformasi</footer>
 
 <script>
-const tg=window.Telegram?.WebApp;
-tg?.ready();tg?.expand();
+const lessons = [
+{
+section:"Umumiy kimyo",title:"Atom tuzilishi",
+theory:`
+<h3>Atom haqida tushuncha</h3>
+<p>Atom — kimyoviy elementning xossalarini saqlab qoluvchi eng kichik zarrachadir. Atom markazida musbat zaryadlangan yadro joylashadi. Yadro proton va neytronlardan tashkil topgan, elektronlar esa yadro atrofidagi elektron bulutida joylashadi.</p>
+<h3>Asosiy zarrachalar</h3>
+<ul><li><b>Proton</b> — musbat zaryadli zarracha.</li><li><b>Neytron</b> — elektroneytral zarracha.</li><li><b>Elektron</b> — manfiy zaryadli zarracha.</li></ul>
+<div class="formula">Z = protonlar soni = neytral atomdagi elektronlar soni</div>
+<p>Atomning tartib raqami protonlar sonini bildiradi. Massa soni proton va neytronlar sonining yig‘indisidir. Bir element atomlarining neytronlar soni turlicha bo‘lishi mumkin. Bunday atomlar izotoplar deyiladi.</p>
+<h3>Izotoplar</h3><p>Izotoplar — yadro zaryadi bir xil, massa soni turlicha bo‘lgan atomlardir. Masalan, vodorodning protiy, deyteriy va tritiy izotoplari mavjud.</p>
+`,
+quiz:[
+["Atom yadrosi qanday zarrachalardan tashkil topgan?",["Proton va neytron","Elektron va proton","Faqat elektron","Elektron va neytron"],0],
+["Atomning tartib raqami nimani bildiradi?",["Neytronlar sonini","Protonlar sonini","Massa sonini","Qavatlar sonini"],1],
+["Izotoplar nimasi bilan farqlanadi?",["Protonlar soni bilan","Elektron zaryadi bilan","Neytronlar soni bilan","Element turi bilan"],2]
+]},
+{
+section:"Umumiy kimyo",title:"Kvant sonlar",
+theory:`
+<h3>Kvant sonlar nima?</h3>
+<p>Atomdagi elektronning holati to‘rtta kvant soni orqali tavsiflanadi. Kvant sonlar elektronning energetik holati, orbital shakli, fazodagi yo‘nalishi va spinini ifodalaydi.</p>
+<ul><li><b>Bosh kvant soni (n)</b> — elektron joylashgan energetik pog‘onani bildiradi.</li><li><b>Orbital kvant soni (l)</b> — orbitalning shaklini belgilaydi.</li><li><b>Magnit kvant soni (m)</b> — orbitalning fazodagi yo‘nalishini ko‘rsatadi.</li><li><b>Spin kvant soni (s)</b> — elektronning spin holatini ifodalaydi.</li></ul>
+<div class="formula">s-orbital: l=0; p-orbital: l=1; d-orbital: l=2; f-orbital: l=3</div>
+<p>Har bir orbitalda qarama-qarshi spinli ko‘pi bilan ikki elektron joylashishi mumkin.</p>
+`,
+quiz:[
+["Orbital shaklini qaysi kvant soni belgilaydi?",["Bosh","Orbital","Magnit","Spin"],1],
+["s-orbital uchun l qiymati nechaga teng?",["0","1","2","3"],0],
+["Bir orbitalda eng ko‘pi bilan nechta elektron bo‘ladi?",["1","2","4","8"],1]
+]},
+{
+section:"Umumiy kimyo",title:"Atom energetik pog‘onalari va orbitallar",
+theory:`
+<h3>Energetik pog‘onalar</h3>
+<p>Elektronlar atomda turli energiyaga ega holatlarda joylashadi. Bosh kvant soni n bilan belgilanadigan energetik pog‘onalar mavjud. Pog‘ona ichida s, p, d va f pog‘onachalar bo‘lishi mumkin.</p>
+<h3>Elektronlarning joylashish qoidalari</h3>
+<ul><li><b>Aufbau qoidasi:</b> elektronlar avval energiyasi past orbitallarni egallaydi.</li><li><b>Pauli prinsipi:</b> bir atomda to‘rtta kvant soni bir xil bo‘lgan ikkita elektron bo‘la olmaydi.</li><li><b>Hund qoidasi:</b> teng energiyali orbitallar avval bittadan, bir xil spinli elektronlar bilan to‘ladi.</li></ul>
+<div class="formula">Orbital sig‘imi: s — 2; p — 6; d — 10; f — 14 elektron</div>
+<p>Elektron konfiguratsiyasi atomdagi elektronlarning orbitallar bo‘yicha taqsimlanishini ko‘rsatadi.</p>
+`,
+quiz:[
+["Aufbau qoidasiga ko‘ra elektronlar qanday joylashadi?",["Avval yuqori energiyali orbitalga","Avval past energiyali orbitalga","Tasodifiy","Faqat p-orbitalga"],1],
+["Pauli prinsipi nimani taqiqlaydi?",["Bir orbitalda ikki elektron bo‘lishini","To‘rtta kvant soni bir xil bo‘lgan elektronlarni","s-orbital to‘lishini","Elektronlarning spinini"],1],
+["p-pog‘onachada nechta elektron bo‘lishi mumkin?",["2","4","6","10"],2]
+]},
+{
+section:"Umumiy kimyo",title:"Valent elektron va valentlik",
+theory:`
+<h3>Valent elektronlar</h3>
+<p>Valent elektronlar — atomning kimyoviy bog‘ hosil qilishida qatnashadigan tashqi elektron qavatidagi yoki ayrim hollarda tashqi qavatga yaqin elektronlardir. Ular elementning kimyoviy xossalarini belgilashda muhim rol o‘ynaydi.</p>
+<h3>Valentlik</h3>
+<p>Valentlik atomning boshqa atomlar bilan hosil qiladigan kimyoviy bog‘lari sonini ifodalovchi tushunchadir. Valentlik odatda rim raqamlari bilan ko‘rsatiladi. Masalan, suvda kislorod ikki valentli, vodorod bir valentlidir.</p>
+<div class="formula">H₂O: H — I valentli; O — II valentli</div>
+<p>Valentlik bilan oksidlanish darajasi bir xil tushuncha emas. Valentlik bog‘lar sonini, oksidlanish darajasi esa atomning shartli zaryadini ifodalaydi.</p>
+`,
+quiz:[
+["Valent elektronlar qaysi elektronlardir?",["Yadrodagi zarrachalar","Kimyoviy bog‘lanishda qatnashuvchi elektronlar","Faqat ichki qavat elektronlari","Neytronlar"],1],
+["Suv molekulasida kislorodning valentligi qanday?",["I","II","III","IV"],1],
+["Valentlik nimani ifodalaydi?",["Atom massasini","Bog‘lar hosil qilish qobiliyatini","Yadro zaryadini","Neytronlar sonini"],1]
+]},
+{
+section:"Umumiy kimyo",title:"Oksidlanish darajasi",
+theory:`
+<h3>Ta’rif</h3>
+<p>Oksidlanish darajasi — birikmadagi atom elektronlarini elektrmanfiyroq atomga to‘liq berilgan yoki undan to‘liq olingan deb faraz qilinganda atomga tegishli bo‘ladigan shartli zaryaddir.</p>
+<h3>Asosiy qoidalar</h3>
+<ul><li>Oddiy moddalarda elementning oksidlanish darajasi 0.</li><li>Bir atomli ionda oksidlanish darajasi ion zaryadiga teng.</li><li>Vodorod ko‘pincha +1, metall gidridlarda −1 bo‘ladi.</li><li>Kislorod ko‘pincha −2, peroksidlarda −1 bo‘ladi.</li><li>Neytral birikmada oksidlanish darajalarining algebraik yig‘indisi 0.</li></ul>
+<div class="formula">H₂O: H = +1; O = −2</div>
+<p>Oksidlanish darajasi oksidlanish-qaytarilish reaksiyalarini aniqlashda muhimdir.</p>
+`,
+quiz:[
+["Oddiy moddalarda oksidlanish darajasi nechaga teng?",["+1","−1","0","+2"],2],
+["Suvdagi kislorodning oksidlanish darajasi?",["+2","−2","+1","0"],1],
+["Neytral birikmada oksidlanish darajalari yig‘indisi?",["0","+1","−1","+2"],0]
+]},
+{
+section:"Umumiy kimyo",title:"Oddiy va murakkab moddalar",
+theory:`
+<h3>Oddiy moddalar</h3>
+<p>Oddiy moddalar faqat bitta kimyoviy element atomlaridan tashkil topadi. Masalan, O₂, H₂, Fe, S₈ va O₃. Bir element bir nechta oddiy modda shaklida uchrashi mumkin. Bu hodisa allotropiya deyiladi.</p>
+<h3>Murakkab moddalar</h3>
+<p>Murakkab moddalar tarkibida ikki yoki undan ortiq kimyoviy element atomlari bo‘ladi. Masalan, H₂O, CO₂, NaCl va H₂SO₄.</p>
+<h3>Aralashmalardan farqi</h3>
+<p>Murakkab modda kimyoviy bog‘langan atomlardan tuzilgan va doimiy tarkibga ega. Aralashma esa bir nechta moddaning fizik aralashuvidan hosil bo‘ladi va tarkibi o‘zgarishi mumkin.</p>
+<div class="note">Eslab qoling: kislorod O₂ — oddiy modda, suv H₂O — murakkab modda.</div>
+`,
+quiz:[
+["Qaysi biri oddiy modda?",["H₂O","CO₂","O₂","NaCl"],2],
+["Murakkab modda qanday atomlardan tashkil topadi?",["Faqat bir element atomlaridan","Ikki yoki undan ortiq element atomlaridan","Faqat metallardan","Faqat gazlardan"],1],
+["Allotropiya nima?",["Eritma hosil bo‘lishi","Bir elementning bir necha oddiy modda shaklida mavjudligi","Atomning parchalanishi","Ionlanish"],1]
+]},
+{
+section:"Umumiy kimyo",title:"Kimyoviy reaksiyalar",
+theory:`
+<h3>Kimyoviy reaksiya</h3>
+<p>Kimyoviy reaksiya — dastlabki moddalarning tarkibi va tuzilishi o‘zgarib, yangi moddalar hosil bo‘lish jarayonidir. Reaksiyalarda atomlar yo‘qolmaydi, balki qayta guruhlanadi.</p>
+<h3>Reaksiyalarning asosiy turlari</h3>
+<ul><li><b>Birikish:</b> bir nechta modda birikib bitta mahsulot hosil qiladi.</li><li><b>Ajralish:</b> bitta modda bir nechta mahsulotga parchalanadi.</li><li><b>O‘rin olish:</b> oddiy modda murakkab modda tarkibidagi elementlardan birini siqib chiqaradi.</li><li><b>Almashinish:</b> ikki murakkab modda tarkibiy qismlarini almashadi.</li></ul>
+<h3>Reaksiya belgilari</h3>
+<p>Gaz ajralishi, cho‘kma hosil bo‘lishi, rang o‘zgarishi, issiqlik yoki yorug‘lik ajralishi kimyoviy reaksiya belgilaridir. Biroq har bir rang yoki holat o‘zgarishi kimyoviy reaksiya degani emas.</p>
+`,
+quiz:[
+["Bitta moddadan bir nechta modda hosil bo‘lishi qaysi reaksiya?",["Birikish","Ajralish","Almashinish","O‘rin olish"],1],
+["Cho‘kma hosil bo‘lishi nimaning belgisi bo‘lishi mumkin?",["Kimyoviy reaksiya","Faqat bug‘lanish","Faqat erish","Atomning yo‘qolishi"],0],
+["Kimyoviy reaksiyada atomlar nima qiladi?",["Yo‘qoladi","Qayta guruhlanadi","Yangi elementga aylanadi","Massasiz bo‘ladi"],1]
+]},
+{
+section:"Umumiy kimyo",title:"Modda massasining saqlanish qonuni",
+theory:`
+<h3>Qonunning mazmuni</h3>
+<p>Kimyoviy reaksiyada reaksiyaga kirishgan moddalarning umumiy massasi hosil bo‘lgan mahsulotlarning umumiy massasiga teng. Yopiq sistemada kimyoviy reaksiya davomida umumiy massa saqlanadi.</p>
+<div class="formula">Reagentlar umumiy massasi = mahsulotlar umumiy massasi</div>
+<p>Bu qonun atomlarning kimyoviy reaksiyada yo‘qolmasligi yoki yangidan paydo bo‘lmasligi bilan izohlanadi. Reaksiya tenglamalarini tenglashtirish ham shu qonunga asoslanadi.</p>
+<h3>Ahamiyati</h3><p>Kimyoviy tenglamalarni to‘g‘ri yozish, reaksiyalarni tahlil qilish va kimyoviy jarayonlarni tushunishda muhimdir.</p>
+`,
+quiz:[
+["Massaning saqlanish qonuniga ko‘ra nima teng bo‘ladi?",["Faqat gazlar massasi","Reagentlar va mahsulotlar umumiy massasi","Atomlar radiusi","Molekulalar soni doim"],1],
+["Qonun nimaga asoslanadi?",["Atomlarning yo‘qolishiga","Atomlarning qayta guruhlanishiga","Yangi element hosil bo‘lishiga","Elektronlarning yo‘qolishiga"],1],
+["Reaksiya tenglamasini tenglashtirish qaysi qonunga bog‘liq?",["Massaning saqlanish qonuni","Boyl qonuni","Avogadro qonuni","Faradey qonuni"],0]
+]},
+{
+section:"Umumiy kimyo",title:"Tarkibning doimiylik qonuni",
+theory:`
+<h3>Qonun</h3>
+<p>Har qanday sof kimyoviy birikma olinish usulidan qat’i nazar, doimo bir xil sifat va miqdoriy tarkibga ega bo‘ladi. Bu tarkib doimiylik qonuni deb ataladi.</p>
+<p>Masalan, toza suv qayerdan olinganidan qat’i nazar, vodorod va kislorod atomlarining 2:1 nisbatiga ega. Suvning kimyoviy formulasi H₂O.</p>
+<h3>Izoh</h3>
+<p>Qonun aniq tarkibli, stexiometrik birikmalarga tegishli. Ayrim nostexiometrik qattiq birikmalarda tarkib ma’lum chegarada o‘zgarishi mumkin.</p>
+`,
+quiz:[
+["Tarkibning doimiylik qonuni nimani bildiradi?",["Birikma tarkibi olinish usuliga bog‘liq","Sof birikmaning tarkibi doimiy","Aralashma tarkibi o‘zgarmaydi","Barcha moddalar bir xil tarkibli"],1],
+["Suvning formulasi qaysi?",["HO","H₂O","H₂O₂","OH"],1],
+["Qonun asosan qaysi moddalarga taalluqli?",["Sof kimyoviy birikmalarga","Har qanday aralashmaga","Faqat metallarga","Faqat gazlarga"],0]
+]},
+{
+section:"Umumiy kimyo",title:"Karrali nisbatlar qonuni",
+theory:`
+<h3>Qonunning mazmuni</h3>
+<p>Agar ikki element o‘zaro bir nechta birikma hosil qilsa, bir elementning bir xil massa miqdoriga to‘g‘ri keladigan ikkinchi element massalari o‘zaro kichik butun sonlar nisbatida bo‘ladi.</p>
+<p>Masalan, uglerod kislorod bilan CO va CO₂ birikmalarini hosil qiladi. Uglerodning bir xil miqdoriga birikkan kislorod miqdori bu ikki birikmada 1:2 nisbatda bo‘ladi.</p>
+<h3>Ahamiyati</h3><p>Bu qonun atomlarning butun sonli nisbatlarda birikishini tasdiqlaydi va atom-molekulyar ta’limotning rivojlanishida muhim bo‘lgan.</p>
+`,
+quiz:[
+["Karrali nisbatlar qonuni qaysi holatga tegishli?",["Ikki element bir nechta birikma hosil qilganda","Faqat eritmalar uchun","Faqat oddiy moddalar uchun","Faqat metallar uchun"],0],
+["CO va CO₂ da uglerodning bir xil miqdoriga kislorod qanday nisbatda to‘g‘ri keladi?",["1:1","1:2","2:3","3:1"],1],
+["Qonun nimani tasdiqlaydi?",["Atomlar butun sonli nisbatlarda birikishini","Atomlar yo‘qolishini","Barcha moddalar gazligini","Massa saqlanmasligini"],0]
+]},
+{
+section:"Umumiy kimyo",title:"Ekvivalent qonuni",
+theory:`
+<h3>Ekvivalent tushunchasi</h3>
+<p>Element yoki moddaning ekvivalenti — muayyan kimyoviy reaksiyada bir birlik vodorod yoki unga ekvivalent miqdordagi boshqa modda bilan birikadigan yoki o‘rin almashadigan miqdorni ifodalovchi tushunchadir.</p>
+<p>Ekvivalent tushunchasi elementlar va birikmalarning reaksiyadagi miqdoriy munosabatlarini tavsiflash uchun qo‘llanadi.</p>
+<h3>Qonunning mazmuni</h3>
+<p>Moddalar o‘zaro ekvivalentlariga mutanosib miqdorlarda reaksiyaga kirishadi. Ekvivalent massa moddaning kimyoviy reaksiyadagi xususiyatiga bog‘liq bo‘lishi mumkin.</p>
+`,
+quiz:[
+["Ekvivalent qonuni nimani ifodalaydi?",["Moddalar ekvivalentlariga mutanosib miqdorda reaksiyaga kirishishini","Barcha moddalar bir xil massali ekanini","Gazlar hajmi tengligini","Atomlar soni doim tengligini"],0],
+["Ekvivalent tushunchasi nimani tavsiflaydi?",["Reaksiyadagi miqdoriy munosabatlarni","Faqat rangni","Faqat zichlikni","Atom radiusini"],0]
+]},
+{
+section:"Umumiy kimyo",title:"Hajmiy nisbatlar qonuni va ideal gaz",
+theory:`
+<h3>Gey-Lyussakning hajmiy nisbatlar qonuni</h3>
+<p>Bir xil harorat va bosimda reaksiyaga kirishayotgan gazlar hamda gazsimon mahsulotlarning hajmlari kichik butun sonlar nisbatida bo‘ladi.</p>
+<p>Gazlarning hajmiy nisbatlari kimyoviy tenglamadagi gaz moddalarning koeffitsiyentlari bilan bog‘liq.</p>
+<h3>Ideal gaz tushunchasi</h3>
+<p>Ideal gaz — molekulalarining xususiy hajmi va o‘zaro tortishish kuchlari hisobga olinmaydigan nazariy gaz modelidir. U real gazlarning ko‘plab xossalarini tushuntirishda ishlatiladi.</p>
+<div class="formula">Ideal gaz holat tenglamasi: pV = nRT</div>
+<p>Bu yerda p — bosim, V — hajm, n — modda miqdori, R — universal gaz doimiysi, T — mutlaq harorat. Harorat Kelvin shkalasida ifodalanadi.</p>
+`,
+quiz:[
+["Hajmiy nisbatlar qonuni qaysi moddalar uchun qo‘llanadi?",["Gazlar","Faqat qattiq moddalar","Faqat suyuqliklar","Metallar"],0],
+["Ideal gaz tenglamasi qaysi?",["pV=nRT","E=mc","F=ma","V=IR"],0],
+["Ideal gaz modelida molekulalarning xususiy hajmi qanday qaraladi?",["Juda katta","Hisobga olinmaydi","Doimiy 1 litr","Bosimga teng"],1]
+]},
+{
+section:"Umumiy kimyo",title:"Modda zichligi va reaksiya unumi",
+theory:`
+<h3>Modda zichligi</h3>
+<p>Zichlik — moddaning birlik hajmiga to‘g‘ri keladigan massasidir. U moddaning muhim fizik xossalaridan biridir.</p>
+<div class="formula">ρ = m / V</div>
+<p>Zichlik odatda kg/m³ yoki g/cm³ birliklarida ifodalanadi. Harorat va bosim o‘zgarishi zichlikka ta’sir qilishi mumkin.</p>
+<h3>Reaksiya unumi</h3>
+<p>Reaksiya unumi — amalda olingan mahsulot miqdorining nazariy jihatdan olinishi mumkin bo‘lgan mahsulot miqdoriga nisbati. U odatda foizda ifodalanadi.</p>
+<div class="formula">Reaksiya unumi = (amaliy mahsulot / nazariy mahsulot) × 100%</div>
+<p>Unumning 100 foizdan kam bo‘lishiga reaksiyaning to‘liq bormasligi, yon reaksiyalar, mahsulot yo‘qotilishi va boshqa omillar sabab bo‘lishi mumkin.</p>
+`,
+quiz:[
+["Zichlik qanday kattalik?",["Massa va hajm nisbatini ifodalovchi","Faqat harorat","Faqat bosim","Modda miqdori"],0],
+["Zichlik formulasi qaysi?",["ρ=m/V","ρ=V/m","ρ=m×V","ρ=pV"],0],
+["Reaksiya unumi nimani ko‘rsatadi?",["Amaliy mahsulotning nazariy mahsulotga nisbatini","Faqat reaksiya tezligini","Modda rangini","Atom massasini"],0]
+]},
+{
+section:"Anorganik kimyo",title:"Oksidlar",
+theory:`
+<h3>Oksidlar ta’rifi</h3>
+<p>Oksidlar — ikki elementdan tashkil topgan murakkab moddalar bo‘lib, ulardan biri kisloroddir. Odatdagi oksidlarda kislorodning oksidlanish darajasi −2 ga teng.</p>
+<h3>Oksidlarning turlari</h3>
+<ul><li><b>Asosli oksidlar:</b> ko‘pincha metall oksidlari. Masalan, Na₂O, CaO.</li><li><b>Kislotali oksidlar:</b> ko‘pincha metallmas oksidlari. Masalan, CO₂, SO₃.</li><li><b>Amfoter oksidlar:</b> kislotalar bilan ham, ishqorlar bilan ham reaksiyaga kirishadi. Masalan, Al₂O₃, ZnO.</li><li><b>Befarq oksidlar:</b> odatdagi sharoitda kislota yoki asos hosil qilish xususiyatiga ega emas. Masalan, CO, NO.</li></ul>
+<h3>Kimyoviy xossalari</h3>
+<p>Asosli oksidlar kislotalar bilan tuz va suv hosil qilishi mumkin. Kislotali oksidlar asoslar bilan reaksiyaga kirishadi. Ayrim oksidlar suv bilan birikib kislota yoki asos hosil qiladi.</p>
+`,
+quiz:[
+["Oksidlar tarkibida qaysi element bo‘ladi?",["Kislorod","Vodorod","Azot","Xlor"],0],
+["Qaysi biri amfoter oksid?",["Na₂O","SO₃","Al₂O₃","CO₂"],2],
+["CO₂ qaysi tur oksid?",["Asosli","Kislotali","Amfoter","Befarq"],1]
+]},
+{
+section:"Anorganik kimyo",title:"Gidroksidlar va asoslar",
+theory:`
+<h3>Gidroksidlar</h3>
+<p>Gidroksidlar tarkibida gidroksid guruhi OH bo‘lgan murakkab moddalardir. Metall gidroksidlarining ayrimlari asos xossasini namoyon qiladi.</p>
+<h3>Asoslar</h3>
+<p>Asoslar — kislotalar bilan reaksiyaga kirishib tuz va suv hosil qiladigan murakkab moddalardir. Suvda eriydigan asoslar ishqorlar deb ataladi.</p>
+<p>Misollar: NaOH, KOH, Ca(OH)₂. Suvda erimaydigan asoslar qatoriga Cu(OH)₂ va Fe(OH)₃ kiradi.</p>
+<h3>Asoslarning xossalari</h3>
+<ul><li>Kislotalar bilan neytrallanish reaksiyasiga kirishadi.</li><li>Ayrimlari qizdirilganda oksid va suvga parchalanadi.</li><li>Indikatorlar rangini o‘zgartiradi.</li></ul>
+<div class="formula">NaOH + HCl → NaCl + H₂O</div>
+`,
+quiz:[
+["Suvda eriydigan asoslar nima deyiladi?",["Kislotalar","Ishqorlar","Oksidlar","Tuzlar"],1],
+["Asoslar kislotalar bilan reaksiyada nimalar hosil qiladi?",["Tuz va suv","Faqat gaz","Faqat metall","Faqat oksid"],0],
+["Qaysi modda ishqor?",["NaOH","CuO","HCl","CO₂"],0]
+]},
+{
+section:"Anorganik kimyo",title:"Kislotalar va tuzlar",
+theory:`
+<h3>Kislotalar</h3>
+<p>Kislotalar tarkibida metall atomlariga almashina oladigan vodorod atomlari va kislota qoldig‘i bo‘lgan murakkab moddalardir. Masalan, HCl, H₂SO₄, HNO₃ va H₃PO₄.</p>
+<p>Kislotalar tarkibiga ko‘ra kislorodli va kislorodsiz, asosligiga ko‘ra bir, ikki yoki uch asosli bo‘ladi.</p>
+<h3>Tuzlar</h3>
+<p>Tuzlar metall kationi yoki ammoniy ioni hamda kislota qoldig‘idan tashkil topgan birikmalardir. Masalan, NaCl, CaCO₃, K₂SO₄.</p>
+<h3>Kimyoviy xossalari</h3>
+<p>Kislotalar faol metallar, asoslar, asosli oksidlar va ayrim tuzlar bilan reaksiyaga kirishishi mumkin. Tuzlar almashinish reaksiyalarida qatnashadi.</p>
+<div class="formula">HCl + NaOH → NaCl + H₂O</div>
+`,
+quiz:[
+["H₂SO₄ qanday kislota?",["Kislorodsiz","Kislorodli","Bir asosli","Organik"],1],
+["NaCl qaysi modda sinfiga kiradi?",["Oksid","Asos","Tuz","Kislota"],2],
+["Neytrallanish reaksiyasida nima hosil bo‘ladi?",["Tuz va suv","Faqat kislorod","Faqat metall","Faqat vodorod"],0]
+]},
+{
+section:"Anorganik kimyo",title:"Vodorod, suv va suvning qattiqligi",
+theory:`
+<h3>Vodorod</h3>
+<p>Vodorod — eng yengil kimyoviy element. Oddiy modda holida H₂ molekulalaridan iborat. U rangsiz, hidsiz gaz bo‘lib, ko‘plab moddalar bilan reaksiyaga kirishadi.</p>
+<h3>Suv</h3>
+<p>Suv H₂O formulali murakkab modda. U qutbli molekulalardan tashkil topgan, yaxshi erituvchi va tabiatdagi muhim moddalardan biridir. Suv vodorod bog‘lari tufayli o‘ziga xos fizik xossalarga ega.</p>
+<h3>Suv qattiqligi</h3>
+<p>Suvning qattiqligi asosan undagi kalsiy va magniy ionlari bilan bog‘liq. Vaqtinchalik qattiqlik gidrokarbonatlar, doimiy qattiqlik esa boshqa erigan tuzlar bilan bog‘liq bo‘lishi mumkin.</p>
+<h3>Yumshatish usullari</h3>
+<ul><li>Qaynatish — vaqtinchalik qattiqlikni kamaytiradi.</li><li>Kimyoviy yumshatish — tegishli reagentlar yordamida ionlarni cho‘ktirish.</li><li>Ion almashinish — Ca²⁺ va Mg²⁺ ionlarini boshqa ionlarga almashtirish.</li><li>Membranali usullar — teskari osmos kabi texnologiyalar.</li></ul>
+`,
+quiz:[
+["Suvning formulasi?",["H₂O","HO₂","H₂O₂","OH"],0],
+["Suv qattiqligiga asosan qaysi ionlar sabab bo‘ladi?",["Na⁺ va K⁺","Ca²⁺ va Mg²⁺","Cl⁻ va F⁻","H⁺ va OH⁻"],1],
+["Qaynatish qaysi qattiqlikni kamaytiradi?",["Vaqtinchalik","Faqat doimiy","Har qanday qattiqlikni to‘liq","Hech qanday"],0]
+]},
+{
+section:"Anorganik kimyo",title:"Kislorod va ozon",
+theory:`
+<h3>Kislorod</h3>
+<p>Kislorod — hayot uchun zarur bo‘lgan kimyoviy element. Oddiy modda holida O₂ molekulalarini hosil qiladi. U rangsiz, hidsiz gaz bo‘lib, yonish jarayonlarini qo‘llab-quvvatlaydi, ammo o‘zi yonuvchi modda emas.</p>
+<h3>Ozon</h3>
+<p>Ozon O₃ formulali kislorodning allotropik shaklidir. U o‘ziga xos hidli, kuchli oksidlovchi xususiyatga ega gaz. Atmosferadagi ozon qatlami Quyoshning zararli ultrabinafsha nurlarining bir qismini yutadi.</p>
+<h3>Allotropiya</h3>
+<p>Kislorodning O₂ va O₃ shakllari bir elementning turli oddiy moddalar hosil qilishiga misoldir.</p>
+<div class="note">Ozonning atmosferadagi himoya vazifasi bilan yer sathidagi yuqori miqdorining zararli ta’sirini farqlash muhim.</div>
+`,
+quiz:[
+["Kislorodning oddiy modda formulasi?",["O","O₂","O₃","O₄"],1],
+["Ozon formulasi?",["O₂","O₃","CO₂","H₂O"],1],
+["Ozon qatlami nimadan himoya qiladi?",["Ultrabinafsha nurlarning bir qismidan","Barcha tovushlardan","Gravitatsiyadan","Sovuqdan"],0]
+]},
+{
+section:"Anorganik kimyo",title:"Galogenlar: ftor, xlor, brom va yod",
+theory:`
+<h3>Galogenlar</h3>
+<p>Galogenlar davriy jadvalning 17-guruh elementlari: ftor, xlor, brom, yod va astat. Ularning tashqi elektron qavatida yettita valent elektron mavjud. Oddiy moddalari ikki atomli molekulalardan tashkil topadi.</p>
+<h3>Fizik xossalari</h3>
+<p>Ftor va xlor gaz, brom suyuqlik, yod esa odatdagi sharoitda qattiq modda. Guruh bo‘ylab pastga tushgan sari rang to‘qlashadi, atom radiusi ortadi, oksidlovchilik xususiyati odatda kamayadi.</p>
+<h3>Kimyoviy xossalari</h3>
+<p>Galogenlar kuchli oksidlovchilardir. Ular metallar bilan galogenidlar, vodorod bilan vodorod galogenidlarni hosil qiladi. Ftor eng faol galogen hisoblanadi.</p>
+<h3>Galogenlararo birikmalar</h3>
+<p>Turli galogen atomlaridan tashkil topgan birikmalar galogenlararo birikmalar deyiladi. Masalan, ICl va ClF.</p>
+<h3>Galogenlarning birikmalari</h3>
+<p>Vodorod galogenidlar suvda erib kislotalar hosil qiladi. Xloridlar, bromidlar va yodidlar ko‘plab tabiiy minerallar hamda laboratoriya moddalarida uchraydi.</p>
+`,
+quiz:[
+["Galogenlar davriy jadvalning qaysi guruhida?",["1-guruh","2-guruh","17-guruh","18-guruh"],2],
+["Odatdagi sharoitda suyuq galogen qaysi?",["Ftor","Xlor","Brom","Yod"],2],
+["Eng faol galogen qaysi?",["Yod","Brom","Xlor","Ftor"],3]
+]},
+{
+section:"Anorganik kimyo",title:"Oltingugurt va uning birikmalari",
+theory:`
+<h3>Oltingugurt</h3>
+<p>Oltingugurt 16-guruh elementi va metallmasdir. Uning allotropik shakllari mavjud. Tabiatda erkin holda hamda sulfid va sulfat minerallari tarkibida uchraydi.</p>
+<h3>Vodorod sulfidi</h3>
+<p>H₂S — o‘ziga xos hidli, zaharli gaz. U suvda kuchsiz kislota xossasini namoyon qiladi va qaytaruvchi xususiyatga ega.</p>
+<h3>Oltingugurt oksidlari</h3>
+<p>SO₂ — oltingugurt(IV)-oksid, SO₃ esa oltingugurt(VI)-oksiddir. Ikkalasi ham kislotali oksidlarga kiradi. SO₃ suv bilan reaksiyaga kirishib sulfat kislota hosil qiladi.</p>
+<h3>Sulfat kislota</h3>
+<p>H₂SO₄ kuchli, ikki asosli kislota. Konsentrlangan sulfat kislota suvni tortib olish va oksidlovchilik xususiyatlarini ham namoyon qilishi mumkin.</p>
+`,
+quiz:[
+["Oltingugurt qaysi guruh elementi?",["14","15","16","17"],2],
+["SO₂ qanday oksid?",["Asosli","Kislotali","Amfoter","Befarq"],1],
+["H₂SO₄ qanday kislota?",["Ikki asosli","Bir asosli","Uch asosli","Kislorodsiz"],0]
+]},
+{
+section:"Anorganik kimyo",title:"Azot va uning birikmalari",
+theory:`
+<h3>Azot</h3>
+<p>Azot davriy jadvalning 15-guruhida joylashgan metallmas. Oddiy modda N₂ molekulasi bo‘lib, unda atomlar orasida mustahkam uch bog‘ mavjud. Atmosfera havosining asosiy qismini azot tashkil qiladi.</p>
+<h3>Ammiak</h3>
+<p>NH₃ — rangsiz, o‘tkir hidli gaz. Suvda yaxshi eriydi va suv bilan ta’sirlashganda ishqoriy muhit hosil qiladi. Ammiak azotli o‘g‘itlar ishlab chiqarishda muhim xomashyo hisoblanadi.</p>
+<h3>Azot oksidlari</h3>
+<p>Azot bir nechta oksid hosil qiladi. Ularning ayrimlari atmosferadagi kimyoviy jarayonlarda qatnashadi. NO va NO₂ muhim azot oksidlaridir.</p>
+<h3>Azot kislotalari va tuzlari</h3>
+<p>HNO₃ — nitrat kislota, kuchli kislota va oksidlovchi. HNO₂ — nitrit kislota, beqaror va kuchsiz kislota. Ularning tuzlari nitratlar va nitritlar deyiladi.</p>
+`,
+quiz:[
+["Azotning oddiy modda formulasi?",["N","N₂","N₃","NH₃"],1],
+["Ammiak formulasi?",["NH₃","NO₂","HNO₃","N₂O"],0],
+["Nitrat kislota formulasi?",["HNO₂","HNO₃","NH₃","H₂NO₃"],1]
+]},
+{
+section:"Anorganik kimyo",title:"Fosfor, mishyak, surma va vismut",
+theory:`
+<h3>15-guruh elementlari</h3>
+<p>Fosfor, mishyak, surma va vismut davriy jadvalning 15-guruhida joylashgan. Guruh bo‘ylab metallmaslik xususiyati kamayib, metallik xususiyat kuchayib boradi.</p>
+<h3>Fosfor</h3>
+<p>Fosforning oq va qizil allotropik shakllari mavjud. Oq fosfor juda faol va zaharli, qizil fosfor esa nisbatan barqarorroq. Fosfor tirik organizmlarda nuklein kislotalar va ATF tarkibida uchraydi.</p>
+<h3>Mishyak, surma va vismut</h3>
+<p>Mishyak metalloid, surma metalloid xossali, vismut esa metall xususiyatli elementdir. Ularning oksidlari va boshqa birikmalari turli oksidlanish darajalarini namoyon qiladi. Mishyak birikmalarining ko‘pchiligi zaharli bo‘lishi mumkin.</p>
+<h3>Mineral o‘g‘itlar</h3>
+<p>O‘simliklar uchun azot, fosfor va kaliy asosiy oziq elementlar hisoblanadi. Azotli, fosforli va kaliyli o‘g‘itlar o‘simlik o‘sishi va hosildorligida muhim rol o‘ynaydi.</p>
+`,
+quiz:[
+["Fosfor qaysi guruh elementi?",["13","14","15","16"],2],
+["Fosforning keng tarqalgan allotropik shakllari?",["Oq va qizil","Qora va ko‘k","Sariq va yashil","Faqat oq"],0],
+["O‘simliklar uchun asosiy oziq elementlar qaysilar?",["Na, Cl, Ar","N, P, K","Fe, Cu, Ag","H, He, Ne"],1]
+]},
+{
+section:"Anorganik kimyo",title:"Uglerod va kremniy birikmalari",
+theory:`
+<h3>Uglerod</h3>
+<p>Uglerod 14-guruh elementi bo‘lib, organik kimyoning asosini tashkil etadi. Uning olmos, grafit va grafen kabi allotropik shakllari mavjud. Uglerod ko‘plab zanjir va halqalar hosil qila oladi.</p>
+<h3>Uglerod oksidlari</h3>
+<p>CO — uglerod(II)-oksid, rangsiz va juda zaharli gaz. CO₂ — uglerod(IV)-oksid, nafas chiqarishda va yonish jarayonlarida hosil bo‘ladi, o‘simliklar fotosintezida ishlatiladi.</p>
+<h3>Kremniy</h3>
+<p>Kremniy yarimo‘tkazgich xossali element. Tabiatda asosan kremniy dioksid va silikatlar tarkibida uchraydi. SiO₂ qum va kvarsning asosiy tarkibiy qismidir.</p>
+<h3>Silikatlar</h3>
+<p>Silikatlar kremniy-kislorod tuzilmalari asosidagi minerallardir. Ular shisha, keramika va qurilish materiallari ishlab chiqarishda muhim.</p>
+`,
+quiz:[
+["Olmos va grafit qaysi elementning allotropik shakllari?",["Kremniy","Uglerod","Oltingugurt","Fosfor"],1],
+["CO qanday modda?",["Zaharli uglerod(II)-oksid","Uglerod(IV)-oksid","Kislotali tuz","Uglevodorod"],0],
+["Qumning asosiy tarkibiy qismi?",["SiO₂","CO₂","CaO","NaCl"],0]
+]},
+{
+section:"Anorganik kimyo",title:"Metallar va ularning umumiy xossalari",
+theory:`
+<h3>Metallarning tuzilishi</h3>
+<p>Metallar kristall panjarasida musbat ionlar va erkin harakatlana oladigan elektronlar mavjud. Metall bog‘lanish metallarga elektr va issiqlik o‘tkazuvchanlik, yaltiroqlik va bolg‘alanuvchanlik kabi xossalarni beradi.</p>
+<h3>Fizik xossalari</h3>
+<p>Ko‘pchilik metallar xona haroratida qattiq, simob esa suyuq holatda bo‘ladi. Metallar odatda elektr va issiqlikni yaxshi o‘tkazadi, ammo ularning xossalari bir-biridan farq qiladi.</p>
+<h3>Kimyoviy xossalari</h3>
+<p>Metallar elektron berib kation hosil qilishga moyil. Ular kislorod, galogenlar, kislotalar va ayrim boshqa moddalar bilan reaksiyaga kirishadi. Faollik metallning tabiatiga va reaksiya sharoitiga bog‘liq.</p>
+`,
+quiz:[
+["Metall bog‘lanishida qanday elektronlar muhim?",["Erkin harakatlanuvchi elektronlar","Faqat neytronlar","Faqat yadro protonlari","Faqat juftlashmagan protonlar"],0],
+["Metallarning ko‘pchiligi qanday elektr xossaga ega?",["Elektrni yaxshi o‘tkazadi","Elektrni umuman o‘tkazmaydi","Faqat yarimo‘tkazgich","Faqat izolyator"],0]
+]},
+{
+section:"Anorganik kimyo",title:"Metallar korroziyasi",
+theory:`
+<h3>Korroziya ta’rifi</h3>
+<p>Korroziya — metallarning atrof-muhit bilan kimyoviy yoki elektrokimyoviy ta’sirlashuvi natijasida yemirilishidir. Temirning zanglashi bunga keng tarqalgan misoldir.</p>
+<h3>Korroziya turlari</h3>
+<ul><li><b>Kimyoviy korroziya:</b> metallning quruq gazlar yoki suyuq muhit bilan bevosita reaksiyasi.</li><li><b>Elektrokimyoviy korroziya:</b> elektrolit ishtirokida anod va katod jarayonlari orqali sodir bo‘ladi.</li></ul>
+<h3>Himoyalash usullari</h3>
+<p>Bo‘yash, moylash, metall qoplama bilan qoplash, korroziyaga chidamli qotishmalar tayyorlash va katod himoyasi korroziyani kamaytirish usullaridir.</p>
+`,
+quiz:[
+["Korroziya nima?",["Metallning yemirilishi","Metallning erishi","Metallning qaynashi","Metallning kristallanishi"],0],
+["Temir zanglashi qaysi jarayonga misol?",["Korroziya","Polimerlanish","Distillash","Sublimatsiya"],0],
+["Korroziyadan himoyalash usuli qaysi?",["Bo‘yash","Suvga solish","Qizdirish","Maydalash"],0]
+]},
+{
+section:"Anorganik kimyo",title:"Ishqoriy va ishqoriy-yer metallari",
+theory:`
+<h3>Litiy, natriy va kaliy</h3>
+<p>Litiy, natriy va kaliy davriy jadvalning 1-guruhida joylashgan ishqoriy metallardir. Ularning tashqi qavatida bittadan valent elektron mavjud. Ular kuchli qaytaruvchilar va tabiatda erkin holda uchramaydi.</p>
+<p>Natriy va kaliy birikmalari tirik organizmlar faoliyati uchun muhim. Natriy xlorid osh tuzi sifatida keng tarqalgan.</p>
+<h3>Berilliy, magniy va kalsiy</h3>
+<p>Berilliy, magniy va kalsiy 2-guruh elementlari. Magniy yengil metall, kalsiy esa suyak va tishlar tarkibida uchraydi. Kalsiy oksid va gidroksidi qurilish materiallari ishlab chiqarishda muhim.</p>
+<h3>Birikkmalari</h3>
+<p>Bu metallar oksidlar, gidroksidlar, karbonatlar va sulfatlar kabi ko‘plab birikmalar hosil qiladi. Ishqoriy metallarning gidroksidlari kuchli ishqorlardir.</p>
+`,
+quiz:[
+["Ishqoriy metallar qaysi guruhda?",["1","2","17","18"],0],
+["Ishqoriy metallarning tashqi qavatida nechta elektron bor?",["1","2","7","8"],0],
+["Kalsiy organizmda qaysi tuzilmalar uchun muhim?",["Suyak va tishlar","Faqat soch","Faqat teri","Faqat qon plazmasi"],0]
+]},
+{
+section:"Anorganik kimyo",title:"Bor va alyuminiy birikmalari",
+theory:`
+<h3>Bor</h3>
+<p>Bor 13-guruh elementi va metalloid hisoblanadi. Uning birikmalari shisha, keramika va ayrim kimyoviy materiallar ishlab chiqarishda qo‘llanadi. Borat kislota va boratlar muhim birikmalardir.</p>
+<h3>Alyuminiy</h3>
+<p>Alyuminiy yengil, kumushsimon metall. Uning yuzasida zich oksid qavati hosil bo‘lib, metallni keyingi korroziyadan himoya qiladi. Alyuminiy yaxshi elektr va issiqlik o‘tkazuvchidir.</p>
+<h3>Alyuminiy birikmalari</h3>
+<p>Al₂O₃ va Al(OH)₃ amfoter xususiyatga ega. Alyuminiy tuzlari suvni tozalash jarayonlarida va boshqa texnologiyalarda ishlatiladi.</p>
+`,
+quiz:[
+["Alyuminiyning oksid qavati qanday vazifa bajaradi?",["Himoya qiladi","Metallni eritadi","Uni gazga aylantiradi","Elektronlarni yo‘q qiladi"],0],
+["Al₂O₃ qanday oksid?",["Amfoter","Faqat kislotali","Faqat asosli","Befarq"],0]
+]},
+{
+section:"Anorganik kimyo",title:"Mis, kumush, oltin, rux va simob",
+theory:`
+<h3>Mis</h3><p>Mis elektr va issiqlikni yaxshi o‘tkazadigan metall. U elektr simlari, qotishmalar va turli texnik buyumlar tayyorlashda ishlatiladi. Misning muhim oksidlanish darajalari +1 va +2.</p>
+<h3>Kumush va oltin</h3><p>Kumush yuqori elektr o‘tkazuvchanlikka ega. Oltin kimyoviy jihatdan nisbatan sust, korroziyaga chidamli va zargarlik hamda elektronikada ishlatiladi.</p>
+<h3>Rux</h3><p>Rux temirni korroziyadan himoyalash uchun galvanik qoplama sifatida ishlatiladi. Rux oksidi va gidroksidi amfoter xususiyat ko‘rsatadi.</p>
+<h3>Simob</h3><p>Simob xona haroratida suyuq bo‘lgan metall. Simob va uning ayrim birikmalari zaharli bo‘lib, ular bilan ishlashda qat’iy xavfsizlik qoidalari talab etiladi.</p>
+`,
+quiz:[
+["Xona haroratida suyuq bo‘lgan metall?",["Temir","Mis","Simob","Rux"],2],
+["Temirni korroziyadan himoyalashda qaysi metall qoplama sifatida ishlatiladi?",["Rux","Natriy","Kaliy","Kalsiy"],0],
+["Oltinning muhim xususiyati?",["Korroziyaga chidamliligi","Suvda tez erishi","Kuchli ishqorligi","Gaz holatdaligi"],0]
+]},
+{
+section:"Anorganik kimyo",title:"Titan, xrom, marganes va temir",
+theory:`
+<h3>Titan</h3><p>Titan yengil, mustahkam va korroziyaga chidamli metall. Uning qotishmalari aviatsiya, tibbiyot va texnikada qo‘llanadi.</p>
+<h3>Xrom</h3><p>Xrom qattiq, yaltiroq metall. Zanglamaydigan po‘lat tarkibida bo‘ladi va metall buyumlarni himoya qoplamasi bilan qoplashda ishlatiladi.</p>
+<h3>Marganes</h3><p>Marganes turli oksidlanish darajalarini namoyon qiladigan metall. Uning birikmalari oksidlovchi yoki qaytaruvchi xossalarni ko‘rsatishi mumkin.</p>
+<h3>Temir</h3><p>Temir muhim sanoat metali. Uning +2 va +3 oksidlanish darajasidagi birikmalari keng tarqalgan. Temir gemoglobin tarkibida ham mavjud.</p>
+<h3>Cho‘yan va po‘lat</h3><p>Cho‘yan va po‘lat temir-uglerod qotishmalaridir. Ular tarkibidagi uglerod miqdori va tuzilishi bilan farqlanadi. Po‘lat odatda cho‘yanga qaraganda kamroq uglerod saqlaydi.</p>
+`,
+quiz:[
+["Zanglamaydigan po‘lat tarkibida qaysi element muhim?",["Xrom","Natriy","Kaliy","Geliy"],0],
+["Temirning keng tarqalgan oksidlanish darajalari?",["+2 va +3","−1 va −2","+5 va +6","0 va −4"],0],
+["Cho‘yan va po‘lat qanday moddalar?",["Temir-uglerod qotishmalari","Sof temir","Sof uglerod","Kislotalar"],0]
+]},
+{
+section:"Organik kimyo",title:"Organik kimyo va uglevodorodlar",
+theory:`
+<h3>Organik kimyo</h3>
+<p>Organik kimyo uglerod birikmalarining tuzilishi, xossalari, olinishi va o‘zgarishlarini o‘rganadi. Organik moddalarning ko‘pchiligida uglerod va vodorod, shuningdek kislorod, azot, oltingugurt va galogenlar bo‘lishi mumkin.</p>
+<h3>Uglevodorodlar</h3>
+<p>Uglevodorodlar faqat uglerod va vodorod atomlaridan tashkil topgan organik moddalardir. Ular ochiq zanjirli yoki halqali tuzilishga ega bo‘lishi mumkin.</p>
+<h3>Izomeriya</h3>
+<p>Bir xil molekulyar formulaga ega, ammo atomlarning bog‘lanish tartibi yoki fazoviy joylashuvi turlicha bo‘lgan moddalar izomerlar deyiladi.</p>
+<h3>Organik reaksiyalar</h3>
+<p>Organik kimyoda birikish, almashinish, ajralish, oksidlanish va polimerlanish reaksiyalari muhim hisoblanadi.</p>
+`,
+quiz:[
+["Uglevodorodlar tarkibida qaysi elementlar bo‘ladi?",["Uglerod va vodorod","Faqat kislorod","Azot va xlor","Faqat metallar"],0],
+["Izomerlar qanday moddalar?",["Formulasi bir xil, tuzilishi turlicha","Tarkibi mutlaqo turlicha","Faqat gazlar","Faqat tuzlar"],0]
+]},
+{
+section:"Organik kimyo",title:"Alkanlar va sikloalkanlar",
+theory:`
+<h3>Alkanlar</h3>
+<p>Alkanlar — uglerod atomlari o‘zaro faqat oddiy sigma bog‘lar bilan bog‘langan to‘yingan ochiq zanjirli uglevodorodlar. Ularning umumiy formulasi CₙH₂ₙ₊₂.</p>
+<p>Eng sodda vakili metan CH₄. Keyingi vakillari etan, propan, butan va boshqalar. Gomologik qatorda qo‘shni vakillar bir-biridan CH₂ guruhiga farq qiladi.</p>
+<h3>Kimyoviy xossalari</h3>
+<p>Alkanlar yonish va galogenlar bilan o‘rin olish reaksiyalariga kirishadi. Ular odatdagi sharoitda nisbatan sust reaksion qobiliyatga ega.</p>
+<h3>Sikloalkanlar</h3>
+<p>Sikloalkanlar uglerod atomlari halqa hosil qilgan to‘yingan uglevodorodlardir. Bir halqali sikloalkanlarning umumiy formulasi CₙH₂ₙ.</p>
+`,
+quiz:[
+["Alkanlarning umumiy formulasi?",["CₙH₂ₙ₊₂","CₙH₂ₙ","CₙH₂ₙ₋₂","CₙHₙ"],0],
+["Alkanlarda uglerod atomlari orasidagi bog‘ qanday?",["Faqat oddiy","Faqat qo‘sh","Faqat uch","Ion"],0],
+["Sikloalkanlarning bir halqali vakillari formulasi?",["CₙH₂ₙ","CₙH₂ₙ₊₂","CₙH₂ₙ₋₂","CₙHₙ"],0]
+]},
+{
+section:"Organik kimyo",title:"Alkenlar va alkadiyenlar",
+theory:`
+<h3>Alkenlar</h3>
+<p>Alkenlar tarkibida bitta uglerod-uglerod qo‘sh bog‘ bo‘lgan ochiq zanjirli to‘yinmagan uglevodorodlardir. Ularning umumiy formulasi CₙH₂ₙ. Eng sodda vakili eten C₂H₄.</p>
+<h3>Kimyoviy xossalari</h3>
+<p>Qo‘sh bog‘ sababli alkenlar birikish reaksiyalariga moyil. Ular vodorod, galogenlar, galogen vodorodlar va suv bilan birikish reaksiyalariga kirishishi mumkin. Shuningdek, polimerlanish xususiyatiga ega.</p>
+<h3>Alkadiyenlar</h3>
+<p>Alkadiyenlarda ikkita uglerod-uglerod qo‘sh bog‘ mavjud. Ularning muhim turlari kumulyatsiyalangan, tutashgan va ajralgan dienlardir. Tutashgan dienlar polimerlar va sintetik kauchuk olishda muhim.</p>
+`,
+quiz:[
+["Alkenlarda qanday bog‘ mavjud?",["Qo‘sh bog‘","Faqat ion bog‘i","Metall bog‘","Faqat uch bog‘"],0],
+["Alkenlarning umumiy formulasi?",["CₙH₂ₙ","CₙH₂ₙ₊₂","CₙH₂ₙ₋₂","CₙHₙ"],0],
+["Alkadiyenlarda nechta qo‘sh bog‘ mavjud?",["Bitta","Ikkita","Uchta","To‘rtta"],1]
+]},
+{
+section:"Organik kimyo",title:"Alkinlar va arenlar",
+theory:`
+<h3>Alkinlar</h3>
+<p>Alkinlar tarkibida bitta uglerod-uglerod uch bog‘ bo‘lgan ochiq zanjirli to‘yinmagan uglevodorodlardir. Ularning umumiy formulasi CₙH₂ₙ₋₂. Eng sodda vakili etin (atsetilen) C₂H₂.</p>
+<p>Ular birikish reaksiyalariga kirishadi. Uch bog‘ reaksiyalarda bosqichma-bosqich o‘zgarishi mumkin.</p>
+<h3>Arenlar</h3>
+<p>Arenlar aromatik uglevodorodlar bo‘lib, ularning eng sodda vakili benzol C₆H₆. Benzol halqasida elektronlar delokallashgan bo‘lib, bu uning barqarorligiga ta’sir qiladi.</p>
+<h3>Arenlarning xossalari</h3>
+<p>Benzol va uning gomologlari asosan elektrofil almashinish reaksiyalariga kirishadi. Benzolning aromatik tuzilishi sababli u alkenlar kabi oddiy birikish reaksiyalariga oson kirishmaydi.</p>
+`,
+quiz:[
+["Alkinlarda qanday bog‘ mavjud?",["Uch bog‘","Faqat oddiy bog‘","Faqat ion bog‘i","Metall bog‘"],0],
+["Etinning formulasi?",["C₂H₂","C₂H₄","C₂H₆","C₆H₆"],0],
+["Benzol qaysi sinfga kiradi?",["Alkan","Alken","Aren","Spirt"],2]
+]},
+{
+section:"Organik kimyo",title:"Spirtlar va fenollar",
+theory:`
+<h3>Spirtlar</h3>
+<p>Spirtlar molekulasida uglevodorod radikali bilan bog‘langan bir yoki bir nechta gidroksil guruhi (−OH) bo‘lgan organik birikmalardir. Bir atomli to‘yingan spirtlarning umumiy formulasi CₙH₂ₙ₊₁OH.</p>
+<p>Metanol CH₃OH va etanol C₂H₅OH muhim vakillardir. Metanol juda zaharli. Etanol sanoat, tibbiyot va kimyo texnologiyalarida turli maqsadlarda qo‘llanadi.</p>
+<h3>Spirtlarning xossalari</h3>
+<p>Spirtlar vodorod bog‘lari hosil qilishi mumkin. Ular oksidlanish, degidratlanish va ayrim faol metallar bilan reaksiyalarga kirishadi.</p>
+<h3>Fenollar</h3>
+<p>Fenollarda gidroksil guruhi bevosita aromatik halqa uglerodiga birikkan bo‘ladi. Fenol C₆H₅OH kuchsiz kislotali xususiyat ko‘rsatadi. Fenollar spirtlardan kimyoviy xossalari bilan farqlanadi.</p>
+`,
+quiz:[
+["Spirtlarning funksional guruhi?",["−OH","−COOH","−CHO","−NH₂"],0],
+["Fenolda OH guruhi qayerga birikkan?",["Aromatik halqaga","Faqat kislorodga","Azotga","Metallga"],0],
+["Metanolning muhim xavfi?",["Juda zaharli","Mutlaqo zararsiz","Faqat rangsizligi","Faqat qattiqligi"],0]
+]},
+{
+section:"Organik kimyo",title:"Oddiy efirlar va oksobirikmalar",
+theory:`
+<h3>Oddiy efirlar</h3>
+<p>Oddiy efirlar kislorod atomi bilan bog‘langan ikkita uglevodorod radikalidan tashkil topadi. Ularning funksional guruhi R−O−R′ ko‘rinishida ifodalanadi.</p>
+<h3>Oksobirikmalar</h3>
+<p>Oksobirikmalar tarkibida karbonil guruhi (C=O) bo‘lgan organik moddalardir. Ular aldegidlar va ketonlarga bo‘linadi.</p>
+<h3>Aldegidlar</h3>
+<p>Aldegidlarda karbonil guruhi zanjir oxirida joylashadi va −CHO guruhi bilan ifodalanadi. Formaldegid va atsetaldegid muhim vakillardir.</p>
+<h3>Ketonlar</h3>
+<p>Ketonlarda karbonil guruhi uglerod zanjiri ichida joylashadi. Atseton (propanon) keng tarqalgan ketondir. Aldegidlar oson oksidlanib karboksil kislotalar hosil qilishi mumkin.</p>
+`,
+quiz:[
+["Oddiy efirlarning funksional tuzilishi?",["R−O−R′","R−COOH","R−CHO","R−NH₂"],0],
+["Aldegid guruhi?",["−CHO","−OH","−COOH","−NH₂"],0],
+["Atseton qaysi sinfga kiradi?",["Keton","Aldegid","Spirt","Kislota"],0]
+]},
+{
+section:"Organik kimyo",title:"Karbon kislotalar va murakkab efirlar",
+theory:`
+<h3>Karbon kislotalar</h3>
+<p>Karbon kislotalar molekulasida karboksil guruhi −COOH bo‘lgan organik birikmalardir. To‘yingan bir asosli karbon kislotalarning umumiy formulasi CₙH₂ₙO₂.</p>
+<p>Chumoli kislota HCOOH va sirka kislota CH₃COOH muhim vakillardir. Karbon kislotalar asoslar va faol metallar bilan reaksiyaga kirishib tuzlar hosil qiladi.</p>
+<h3>Murakkab efirlar</h3>
+<p>Murakkab efirlar karbon kislota va spirt o‘zaro ta’sirlashganda hosil bo‘lishi mumkin. Ularning funksional guruhi −COO−.</p>
+<div class="formula">Kislota + spirt ⇌ murakkab efir + suv</div>
+<p>Bu jarayon esterlanish deyiladi. Murakkab efirlar hid beruvchi moddalar, erituvchilar va polimerlar ishlab chiqarishda muhim.</p>
+`,
+quiz:[
+["Karbon kislotalarning funksional guruhi?",["−COOH","−OH","−CHO","−NH₂"],0],
+["Sirka kislotaning formulasi?",["CH₃COOH","HCOOH","C₂H₅OH","CH₃CHO"],0],
+["Esterlanish natijasida nima hosil bo‘ladi?",["Murakkab efir va suv","Faqat tuz","Faqat metall","Faqat gaz"],0]
+]},
+{
+section:"Organik kimyo",title:"Yog‘lar, moylar va uglevodlar",
+theory:`
+<h3>Yog‘lar va moylar</h3>
+<p>Yog‘lar glitserin va yuqori molekulyar karbon kislotalarning murakkab efirlaridir. Ular tirik organizmlarda energiya zaxirasi va himoya vazifasini bajaradi.</p>
+<p>Odatda xona haroratida qattiq bo‘lgan yog‘larda to‘yingan kislotalar ulushi yuqoriroq, suyuq moylarda esa to‘yinmagan kislotalar ulushi ko‘proq bo‘ladi.</p>
+<h3>Monosaxaridlar</h3>
+<p>Monosaxaridlar gidroliz natijasida oddiyroq uglevodlarga parchalanmaydigan uglevodlardir. Glyukoza va fruktoza muhim vakillardir.</p>
+<h3>Disaxaridlar</h3>
+<p>Disaxaridlar ikki monosaxarid qoldig‘idan tashkil topadi. Saxaroza, maltoza va laktoza muhim vakillardir.</p>
+<h3>Polisaxaridlar</h3>
+<p>Polisaxaridlar ko‘p monosaxarid qoldiqlaridan tashkil topgan yuqori molekulyar uglevodlardir. Kraxmal, glikogen va selluloza bunga misol bo‘ladi.</p>
+`,
+quiz:[
+["Yog‘lar qanday moddalar?",["Glitserin va yog‘ kislotalarining murakkab efirlari","Faqat oqsillar","Faqat polisaxaridlar","Metall oksidlari"],0],
+["Glyukoza qaysi uglevod?",["Monosaxarid","Disaxarid","Polisaxarid","Efir"],0],
+["Kraxmal qaysi sinfga kiradi?",["Monosaxarid","Disaxarid","Polisaxarid","Aminokislota"],2]
+]},
+{
+section:"Organik kimyo",title:"Aminobirikmalar va aminokislotalar",
+theory:`
+<h3>Aminobirikmalar</h3>
+<p>Aminobirikmalar — ammiak molekulasidagi bir yoki bir nechta vodorod atomi uglevodorod radikallari bilan almashgan organik moddalardir. Ularning asosiy funksional guruhi −NH₂, −NHR yoki −NR₂ bo‘lishi mumkin.</p>
+<p>Aminlar birlamchi, ikkilamchi va uchlamchi turlarga bo‘linadi. Ular asos xususiyatini namoyon qilishi mumkin.</p>
+<h3>Nitrobirikmalar</h3>
+<p>Nitroalkan va nitroarenlarda −NO₂ nitroguruhi uglevodorod radikaliga birikkan bo‘ladi. Nitrobenzol nitroarenlarga misol bo‘ladi.</p>
+<h3>Aminokislotalar</h3>
+<p>Aminokislotalar tarkibida ham aminoguruh, ham karboksil guruhi mavjud. Ular oqsillarning tuzilish birliklari hisoblanadi. Tabiiy oqsillarda ko‘plab turdagi aminokislotalar uchraydi.</p>
+<p>Aminokislotalar amfoter xususiyatga ega: sharoitga qarab kislota yoki asos sifatida ta’sirlashishi mumkin. Eritmada ko‘pincha ichki tuz — zvitterion shaklida bo‘ladi.</p>
+`,
+quiz:[
+["Aminlarning asosiy funksional guruhi?",["−NH₂","−COOH","−OH","−CHO"],0],
+["Nitrobirikmalarning funksional guruhi?",["−NO₂","−NH₂","−COOH","−OH"],0],
+["Aminokislotalar tarkibida qaysi guruhlar bo‘ladi?",["Amin va karboksil","Faqat gidroksil","Faqat karbonil","Faqat nitro"],0]
+]},
+{
+section:"Organik kimyo",title:"Oqsillar va sifat reaksiyalari",
+theory:`
+<h3>Oqsillar</h3>
+<p>Oqsillar — aminokislota qoldiqlaridan tashkil topgan yuqori molekulyar tabiiy polimerlardir. Aminokislotalar bir-biri bilan peptid bog‘i orqali birikadi.</p>
+<h3>Oqsil tuzilish darajalari</h3>
+<ul><li>Birlamchi tuzilish — aminokislotalarning ketma-ketligi.</li><li>Ikkiламchi tuzilish — polipeptid zanjirining alfa-spiral yoki beta-qavat shaklida joylashuvi.</li><li>Uchlamchi tuzilish — polipeptid zanjirining fazoviy buklanishi.</li><li>To‘rtlamchi tuzilish — bir nechta polipeptid zanjirlarining birikishi.</li></ul>
+<h3>Sifat reaksiyalari</h3>
+<p>Biuret reaksiyasi peptid bog‘lari mavjudligini aniqlashda qo‘llanadi va binafsha rang hosil bo‘lishi bilan tavsiflanadi. Ksantoprotein reaksiyasida ayrim aromatik aminokislota qoldiqlari ishtirokida sariq rang paydo bo‘ladi.</p>
+<p>Oqsilning tabiiy fazoviy tuzilishi buzilishi denaturatsiya deyiladi. Bu jarayon harorat, kuchli kislota yoki boshqa omillar ta’sirida yuz berishi mumkin.</p>
+`,
+quiz:[
+["Oqsillar qanday monomerlardan tuzilgan?",["Aminokislotalar","Monosaxaridlar","Nukleotidlar","Yog‘ kislotalari"],0],
+["Biuret reaksiyasida qanday rang kuzatiladi?",["Binafsha","Qora","Ko‘k-yashil","Rangsiz"],0],
+["Oqsilning tabiiy fazoviy tuzilishi buzilishi nima deyiladi?",["Denaturatsiya","Esterlanish","Polimerlanish","Gidroliz"],0]
+]},
+{
+section:"Organik kimyo",title:"Kauchuk va polimerlar",
+theory:`
+<h3>Polimerlar</h3>
+<p>Polimerlar ko‘p sonli takrorlanuvchi strukturaviy birliklardan tashkil topgan yuqori molekulyar birikmalardir. Ular tabiiy va sintetik bo‘lishi mumkin.</p>
+<h3>Kauchuk</h3>
+<p>Kauchuk elastik polimer materialdir. Tabiiy kauchuk asosan izoprenning polimeri bo‘lgan sis-1,4-poliizopren hisoblanadi.</p>
+<h3>Kauchuk turlari</h3>
+<p>Tabiiy kauchuk o‘simlik lateksidan olinadi. Sintetik kauchuklar kimyo sanoatida turli monomerlarni polimerlash orqali ishlab chiqariladi. Butadiyen, izopren va boshqa monomerlar kauchuk olishda ishlatiladi.</p>
+<h3>Vulkanizatsiya</h3>
+<p>Kauchukni oltingugurt bilan ishlov berish orqali polimer zanjirlari orasida ko‘priklar hosil qilinadi. Bu jarayon vulkanizatsiya deyiladi va materialning mustahkamligi hamda elastikligini yaxshilaydi.</p>
+`,
+quiz:[
+["Tabiiy kauchukning asosiy polimeri?",["Poliizopren","Polietilen","Polistirol","Selluloza"],0],
+["Kauchukni oltingugurt bilan ishlov berish jarayoni?",["Vulkanizatsiya","Esterlanish","Elektroliz","Distillash"],0],
+["Polimerlar qanday tuzilishga ega?",["Takrorlanuvchi birliklardan tuzilgan zanjir","Faqat bitta atom","Faqat ionlar","Faqat metall kristall"],0]
+]},
+{
+section:"Fizik kimyo",title:"Kimyoviy bog‘lanishlar",
+theory:`
+<h3>Kimyoviy bog‘lanish</h3>
+<p>Kimyoviy bog‘lanish atom va ionlarni molekula yoki kristall tuzilma tarkibida birga ushlab turadigan o‘zaro ta’sirdir.</p>
+<h3>Bog‘lanish turlari</h3>
+<ul><li><b>Ion bog‘lanish:</b> elektron berish va qabul qilish natijasida hosil bo‘lgan qarama-qarshi zaryadli ionlar tortishishi.</li><li><b>Kovalent bog‘lanish:</b> atomlar orasida umumiy elektron juftlari hosil bo‘lishi.</li><li><b>Metall bog‘lanish:</b> metall kristall panjarasidagi ionlar va delokallashgan elektronlar orasidagi ta’sir.</li><li><b>Vodorod bog‘i:</b> vodorod atomi bilan elektrmanfiy atomlar orasidagi maxsus tortishish.</li></ul>
+<h3>Qutblilik</h3>
+<p>Kovalent bog‘ elektrmanfiylik farqiga qarab qutbsiz yoki qutbli bo‘lishi mumkin. Molekulaning qutbliligi uning fazoviy tuzilishiga ham bog‘liq.</p>
+`,
+quiz:[
+["Ion bog‘lanish qanday zarrachalar tortishishi bilan bog‘liq?",["Qarama-qarshi zaryadli ionlar","Neytral atomlar","Faqat neytronlar","Faqat molekulalar"],0],
+["Kovalent bog‘lanishda nima umumlashadi?",["Elektron juftlari","Protonlar","Neytronlar","Yadrolar"],0],
+["Metall bog‘lanishida qanday elektronlar mavjud?",["Delokallashgan elektronlar","Faqat yadro elektronlari","Faqat protonlar","Neytron juftlari"],0]
+]},
+{
+section:"Fizik kimyo",title:"Kimyoviy reaksiya tezligi",
+theory:`
+<h3>Reaksiya tezligi</h3>
+<p>Kimyoviy reaksiya tezligi — vaqt birligida reagent yoki mahsulot konsentratsiyasining o‘zgarishidir. Tezlik moddaning tabiatiga va reaksiya sharoitiga bog‘liq.</p>
+<h3>Tezlikka ta’sir qiluvchi omillar</h3>
+<ul><li>Reagentlar konsentratsiyasi.</li><li>Harorat.</li><li>Gazlar uchun bosim.</li><li>Qattiq moddalar sirt yuzasi.</li><li>Katalizator va ingibitorlar.</li><li>Reagentlarning kimyoviy tabiati.</li></ul>
+<h3>Katalizator</h3>
+<p>Katalizator reaksiya tezligini o‘zgartiradi va jarayon davomida sarflanmaydi. U reaksiyaning aktivlanish energiyasini kamaytiradigan muqobil yo‘l yaratishi mumkin. Katalizator kimyoviy muvozanat holatini o‘zgartirmaydi, faqat unga erishish tezligini o‘zgartiradi.</p>
+`,
+quiz:[
+["Katalizatorning vazifasi?",["Reaksiya tezligini o‘zgartirish","Muvozanat konstantasini doim oshirish","Atomlarni yo‘qotish","Mahsulot massasini yo‘q qilish"],0],
+["Harorat oshishi odatda reaksiya tezligiga qanday ta’sir qiladi?",["Ko‘pincha oshiradi","Doim nolga tushiradi","Hech qachon ta’sir qilmaydi","Faqat rangni o‘zgartiradi"],0],
+["Katalizator muvozanat holatini o‘zgartiradimi?",["Yo‘q","Har doim o‘ngga siljitadi","Har doim chapga siljitadi","Mahsulotni yo‘q qiladi"],0]
+]},
+{
+section:"Fizik kimyo",title:"Eritmalar va elektrolitik dissotsilanish",
+theory:`
+<h3>Eritmalar</h3>
+<p>Eritma — erituvchi va erigan moddadan tashkil topgan bir jinsli sistema. Suv eng ko‘p ishlatiladigan erituvchilardan biridir. Moddalar suvda molekula yoki ionlar holida tarqalishi mumkin.</p>
+<h3>Elektrolitlar</h3>
+<p>Elektrolitlar suvdagi eritmalari yoki suyuqlanmalari elektr tokini o‘tkazadigan moddalardir. Kislotalar, asoslar va tuzlarning ko‘pchiligi elektrolit hisoblanadi.</p>
+<h3>Elektrolitik dissotsilanish</h3>
+<p>Elektrolitlarning suvda eriganda yoki suyuqlanganda ionlarga ajralishi elektrolitik dissotsilanish deyiladi. Musbat ionlar kationlar, manfiy ionlar anionlar deb ataladi.</p>
+<h3>Kuchli va kuchsiz elektrolitlar</h3>
+<p>Kuchli elektrolitlar eritmada katta darajada ionlarga ajraladi. Kuchsiz elektrolitlar esa qisman dissotsilanadi. Dissotsilanish darajasi modda, erituvchi, konsentratsiya va haroratga bog‘liq.</p>
+`,
+quiz:[
+["Elektrolitik dissotsilanish nima?",["Ionlarga ajralish","Molekulalarning yonishi","Moddaning bug‘lanishi","Kristallanish"],0],
+["Musbat ionlar nima deyiladi?",["Kationlar","Anionlar","Radikallar","Molekulalar"],0],
+["Kuchsiz elektrolitlar qanday dissotsilanadi?",["Qisman","To‘liq","Hech qachon","Faqat gaz holida"],0]
+]},
+{
+section:"Fizik kimyo",title:"Oksidlanish-qaytarilish reaksiyalari",
+theory:`
+<h3>Oksidlanish</h3>
+<p>Oksidlanish — atom, ion yoki molekulaning elektron berishi va oksidlanish darajasining ortishi bilan tavsiflanadigan jarayon.</p>
+<h3>Qaytarilish</h3>
+<p>Qaytarilish — zarrachaning elektron qabul qilishi va oksidlanish darajasining kamayishi bilan tavsiflanadi.</p>
+<h3>Oksidlovchi va qaytaruvchi</h3>
+<p>Oksidlovchi elektron qabul qiladi va o‘zi qaytariladi. Qaytaruvchi elektron beradi va o‘zi oksidlanadi. Bu ikki jarayon har doim birgalikda sodir bo‘ladi.</p>
+<div class="note">Eslab qoling: elektron bergan zarracha oksidlanadi; elektron qabul qilgan zarracha qaytariladi.</div>
+<h3>Ahamiyati</h3><p>Yonish, metallarning korroziyasi, nafas olish va fotosintez bilan bog‘liq jarayonlarda oksidlanish-qaytarilish reaksiyalari muhim rol o‘ynaydi.</p>
+`,
+quiz:[
+["Oksidlanish jarayonida nima sodir bo‘ladi?",["Elektron beriladi","Elektron qabul qilinadi","Proton yo‘qoladi","Neytron ko‘payadi"],0],
+["Oksidlovchi qanday jarayonga uchraydi?",["Qaytariladi","Oksidlanadi","Bug‘lanadi","Parchalanadi"],0],
+["Qaytarilishda oksidlanish darajasi qanday o‘zgaradi?",["Kamayadi","Ortadi","Doim nol bo‘ladi","O‘zgarmaydi"],0]
+]},
+{
+section:"Fizik kimyo",title:"Elektroliz va Faradey qonunlari",
+theory:`
+<h3>Elektroliz</h3>
+<p>Elektroliz — elektr toki ta’sirida elektrolit eritmasi yoki suyuqlanmasida sodir bo‘ladigan oksidlanish-qaytarilish jarayonidir. Elektroliz elektrodlarda sodir bo‘ladigan reaksiyalarga asoslanadi.</p>
+<h3>Elektrodlar</h3>
+<p>Katodda qaytarilish, anodda oksidlanish jarayoni sodir bo‘ladi. Elektrolizyorning elektrodlaridagi jarayonlar elektrolit tarkibi va muhit sharoitiga bog‘liq.</p>
+<h3>Faradey qonunlari</h3>
+<p>Elektrolizda elektrodda ajraladigan modda miqdori elektrolitdan o‘tgan elektr zaryadiga bog‘liq. Bir xil zaryad o‘tganda turli moddalarning ajralgan miqdorlari ularning kimyoviy ekvivalentlariga mutanosib bo‘ladi.</p>
+<div class="formula">m = (M × I × t) / (z × F)</div>
+<p>Bu yerda M — molyar massa, I — tok kuchi, t — vaqt, z — elektronlar soni, F — Faradey doimiysi. Formula nazariy ma’lumot sifatida keltirilgan; hisoblash mashqlari ushbu ilovaga kiritilmagan.</p>
+`,
+quiz:[
+["Elektrolizda katodda qaysi jarayon sodir bo‘ladi?",["Qaytarilish","Oksidlanish","Neytrallanish","Gidroliz"],0],
+["Anodda qaysi jarayon sodir bo‘ladi?",["Oksidlanish","Qaytarilish","Faqat erish","Kristallanish"],0],
+["Faradey qonunlari nimani bog‘laydi?",["Ajralgan modda miqdori va elektr zaryadini","Faqat rang va hidni","Faqat bosim va haroratni","Atom radiusi va hajmni"],0]
+]},
+{
+section:"Fizik kimyo",title:"Termokimyo va termodinamika",
+theory:`
+<h3>Termokimyo</h3>
+<p>Termokimyo kimyoviy reaksiyalar va fizik-kimyoviy jarayonlarda issiqlik effektlarini o‘rganadi. Issiqlik ajraladigan reaksiyalar ekzotermik, issiqlik yutiladigan reaksiyalar endotermik deyiladi.</p>
+<h3>Entalpiya</h3>
+<p>Entalpiya sistemaning holat funksiyasi bo‘lib, o‘zgarmas bosimdagi jarayonlarning issiqlik effektini ifodalashda qo‘llanadi. Ekzotermik reaksiyada entalpiya o‘zgarishi manfiy, endotermik reaksiyada musbat bo‘ladi.</p>
+<h3>Termodinamikaning birinchi qonuni</h3>
+<p>Energiya saqlanish qonunining termodinamik ifodasidir: energiya yo‘qolmaydi va yo‘qdan paydo bo‘lmaydi, faqat bir turdan boshqa turga o‘tadi.</p>
+<h3>Ikkinchi qonun</h3>
+<p>O‘z-o‘zidan boradigan jarayonlarda umumiy entropiya ortish tendensiyasiga ega. Entropiya energiyaning tarqalishi va sistemadagi mumkin bo‘lgan mikroholatlar bilan bog‘liq kattalikdir.</p>
+<h3>Gess qonuni</h3>
+<p>Reaksiyaning issiqlik effekti jarayonning qanday bosqichlarda borishiga emas, boshlang‘ich va oxirgi holatlarga bog‘liq.</p>
+`,
+quiz:[
+["Issiqlik ajralishi bilan boradigan reaksiya?",["Ekzotermik","Endotermik","Elektrolitik","Fotokimyoviy"],0],
+["Termodinamikaning birinchi qonuni nimaga asoslanadi?",["Energiya saqlanishiga","Massa ortishiga","Atomlar yo‘qolishiga","Entropiyaning doim kamayishiga"],0],
+["Gess qonuni nimani bildiradi?",["Issiqlik effekti yo‘lga emas, boshlang‘ich va oxirgi holatga bog‘liq","Harorat doim o‘zgarmaydi","Barcha reaksiyalar ekzotermik","Gazlar doim ideal"],0]
+]},
+{
+section:"Fizik kimyo",title:"Magnit xossalar",
+theory:`
+<h3>Moddalarning magnit xossalari</h3>
+<p>Moddalarning magnit maydoniga munosabati ularning elektron tuzilishi bilan bog‘liq. Elektronlarning juftlashgan yoki juftlashmagan bo‘lishi magnit xususiyatni belgilashda muhim.</p>
+<h3>Diamagnetizm</h3>
+<p>Barcha elektronlari juftlashgan moddalar odatda diamagnit xususiyat ko‘rsatadi. Ular magnit maydonidan kuchsiz itariladi.</p>
+<h3>Paramagnetizm</h3>
+<p>Juftlashmagan elektronlarga ega moddalar paramagnit bo‘lishi mumkin. Ular magnit maydoniga kuchsiz tortiladi.</p>
+<h3>Ferromagnetizm</h3>
+<p>Temir, kobalt va nikel kabi ayrim moddalar ferromagnit xususiyatga ega. Ular kuchli magnitlanishi mumkin.</p>
+`,
+quiz:[
+["Diamagnit moddalarda elektronlar qanday?",["Juftlashgan","Barchasi juftlashmagan","Faqat bitta elektron","Elektron yo‘q"],0],
+["Paramagnetizm nimaga bog‘liq?",["Juftlashmagan elektronlarga","Faqat protonlarga","Faqat neytronlarga","Molekula rangiga"],0],
+["Qaysi metall ferromagnit xususiyat ko‘rsatadi?",["Temir","Natriy","Kalsiy","Alyuminiy"],0]
+]},
+{
+section:"Fizik kimyo",title:"Yadro reaksiyalari va yarim yemirilish davri",
+theory:`
+<h3>Atom yadrosi</h3>
+<p>Atom yadrosi proton va neytronlardan tashkil topgan. Ayrim yadrolar beqaror bo‘lib, o‘z-o‘zidan nurlanish chiqarib boshqa yadroga aylanishi mumkin. Bu hodisa radioaktivlik deyiladi.</p>
+<h3>Yadro reaksiyalari</h3>
+<p>Yadro reaksiyalarida atom yadrosining tarkibi yoki energiya holati o‘zgaradi. Yadro bo‘linishi va yadro sintezi muhim jarayonlardir. Bu jarayonlarda katta energiya ajralishi mumkin.</p>
+<h3>Radioaktiv nurlanish</h3>
+<p>Alfa nurlanish geliy yadrosidan, beta nurlanish esa yadrodagi zarrachalar o‘zgarishi bilan bog‘liq elektron yoki pozitron oqimidan iborat. Gamma nurlanish yuqori energiyali elektromagnit nurlanishdir.</p>
+<h3>Yarim yemirilish davri</h3>
+<p>Radioaktiv yadrolarning dastlabki soni yoki miqdori ikki baravar kamayishi uchun ketadigan vaqt yarim yemirilish davri deyiladi. Har bir radionuklid uchun bu qiymat o‘ziga xos bo‘ladi.</p>
+`,
+quiz:[
+["Radioaktivlik nima?",["Beqaror yadrolarning o‘z-o‘zidan nurlanishi","Molekulalarning erishi","Faqat kimyoviy bog‘ uzilishi","Moddaning qaynashi"],0],
+["Gamma nurlanish qanday nurlanish?",["Elektromagnit","Geliy yadrosi oqimi","Elektron oqimi","Tovush to‘lqini"],0],
+["Yarim yemirilish davri nimani bildiradi?",["Radioaktiv miqdor yarmiga kamayish vaqtini","Moddaning qaynash vaqtini","Reaksiya tugash vaqtini","Eritmaning sovish vaqtini"],0]
+]}
+];
 
-function Q(text,options,answer,explain){
- return {text,options,answer,explain};
+// Katalogdagi qo‘shimcha mavzular.
+// Ular tegishli asosiy dars bilan birga qidiruvda ham ko‘rinadi.
+const extraTopics = [
+["Anorganik kimyo","Selen, tellur va poloniy","Selen, tellur va poloniy 16-guruh elementlaridir. Guruh bo‘ylab metallik xususiyat kuchayadi. Selen yarimo‘tkazgich materiallarda, tellur ayrim qotishmalarda ishlatiladi. Poloniy radioaktiv element bo‘lib, uning izotoplari xavfli nurlanish manbai hisoblanadi."],
+["Anorganik kimyo","Germaniy, qalay va qo‘rg‘oshin","Bu elementlar 14-guruhga mansub. Germaniy yarimo‘tkazgich xususiyatli, qalay korroziyaga chidamli qoplamalarda, qo‘rg‘oshin esa ayrim sanoat materiallarida ishlatiladi. Qo‘rg‘oshin va uning birikmalari zaharli."],
+["Anorganik kimyo","Ftor va uning birikmalari","Ftor eng faol galogen bo‘lib, kuchli oksidlovchi xususiyatga ega. Uning vodorodli birikmasi HF shisha bilan ta’sirlashishi mumkin. Ftoridlar tish emalini mustahkamlashda muhim, lekin ortiqcha miqdori zararli."],
+["Anorganik kimyo","Xlor va uning birikmalari","Xlor Cl₂ ikki atomli, sarg‘ish-yashil gaz. U kuchli oksidlovchi va dezinfeksiya jarayonlarida ishlatiladi. Xloridlar, gipoxloritlar va xlorli kislotalar muhim birikmalardir."],
+["Anorganik kimyo","Brom va yod birikmalari","Brom va yod galogenlarga kiradi. Brom oddiy sharoitda suyuq, yod esa qattiq modda. Ularning vodorodli birikmalari HBr va HI, tuzlari bromid va yodidlar deb ataladi."],
+["Anorganik kimyo","Havo va uning tarkibi","Havo gazlar aralashmasi bo‘lib, uning asosiy qismini azot va kislorod tashkil qiladi. Unda argon, karbonat angidrid, suv bug‘i va boshqa gazlar ham mavjud. Havo tarkibi joy va sharoitga qarab biroz o‘zgaradi."],
+["Anorganik kimyo","Vodorod peroksid","Vodorod peroksid H₂O₂ tarkibida kislorodning oksidlanish darajasi −1. U beqaror modda bo‘lib, suv va kislorodga parchalanishi mumkin. Oksidlovchi yoki qaytaruvchi xususiyat namoyon qilishi reaksiya sharoitiga bog‘liq."],
+["Anorganik kimyo","Mineral o‘g‘itlar","Mineral o‘g‘itlar o‘simliklarni zarur oziq elementlar bilan ta’minlaydi. Azotli o‘g‘itlar vegetativ o‘sishga, fosforli o‘g‘itlar ildiz va generativ rivojlanishga, kaliyli o‘g‘itlar esa suv almashinuvi va chidamlilikka ta’sir qiladi."],
+["Organik kimyo","Akrilonitril","Akrilonitril CH₂=CH−CN formulali to‘yinmagan nitril. Unda qo‘sh bog‘ va nitril guruhi mavjud. U poliakrilonitril tolalari va ayrim sintetik materiallar ishlab chiqarishda xomashyo sifatida ishlatiladi."],
+["Organik kimyo","Nitroalkanlar va nitroarenlar","Nitrobirikmalarda −NO₂ guruhi uglerod atomiga birikadi. Nitroalkanlarda bu guruh alifatik zanjirga, nitroarenlarda esa aromatik halqaga birikkan. Nitrobenzol nitroarenlarga misol bo‘ladi."],
+["Organik kimyo","Aminokislotalarning tuzilishi va xossalari","Aminokislotalar tarkibida aminoguruh va karboksil guruhi mavjud. Ularning ko‘pchiligi amfoter xususiyatga ega. Aminokislotalar peptid bog‘lari orqali birikib polipeptid va oqsillarni hosil qiladi."],
+["Organik kimyo","Oqsillarda sifat reaksiyalari","Biuret reaksiyasi peptid bog‘lari uchun binafsha rangli natija beradi. Ksantoprotein reaksiyasi aromatik halqali aminokislota qoldiqlarini aniqlashda qo‘llanadi. Bu reaksiyalar oqsillarni sifat jihatdan aniqlashga yordam beradi."],
+["Umumiy kimyo","Kimyoviy muvozanat","Qaytar reaksiyalarda to‘g‘ri va teskari reaksiyalar tezligi tenglashganda dinamik muvozanat yuzaga keladi. Muvozanatda reagent va mahsulot konsentratsiyalari vaqt bo‘yicha o‘zgarmaydi. Harorat, bosim va konsentratsiya muvozanat holatiga ta’sir ko‘rsatishi mumkin."],
+["Umumiy kimyo","Eritmalar konsentratsiyasi","Eritma konsentratsiyasi erigan moddaning eritma yoki erituvchidagi miqdorini ifodalaydi. Konsentratsiya massa ulushi, molyar konsentratsiya va boshqa birliklarda ifodalanadi. Bu tushunchalar eritmalar xossalarini tavsiflash uchun ishlatiladi."],
+["Umumiy kimyo","Indikatorlar va muhit","Kislota-asos indikatorlari muhitga qarab rangini o‘zgartiradigan moddalar. Lakmus, metiloranj va fenolftalein keng tarqalgan indikatorlardir. Muhit kislotali, neytral yoki ishqoriy bo‘lishi mumkin."],
+["Umumiy kimyo","Kimyoviy muvozanatga ta’sir etuvchi omillar","Le-Shatelye prinsipiga ko‘ra muvozanatdagi sistemaga tashqi ta’sir ko‘rsatilsa, sistema bu ta’sirni kamaytiradigan yo‘nalishda siljiydi. Konsentratsiya, bosim va harorat o‘zgarishi muvozanatga ta’sir qiladi. Katalizator muvozanat holatini o‘zgartirmaydi."],
+["Organik kimyo","Organik moddalarning izomeriyasi","Izomeriya molekulyar formulasi bir xil, ammo tuzilishi yoki fazoviy joylashuvi turlicha bo‘lgan moddalar mavjudligini bildiradi. Tuzilish izomeriyasi va fazoviy izomeriya asosiy ko‘rinishlardir."],
+["Organik kimyo","Polimerlanish va polikondensatlanish","Polimerlanishda monomerlar qo‘shimcha kichik molekulalar ajralmasdan polimerga birikadi. Polikondensatlanishda esa polimer hosil bo‘lishi bilan birga suv yoki boshqa kichik molekulalar ajralishi mumkin."],
+["Organik kimyo","Organik moddalarning funksional guruhlari","Funksional guruh moddaning kimyoviy xossalarini belgilovchi atom yoki atomlar guruhidir. Gidroksil, karboksil, karbonil, amin va nitro guruhlari muhim funksional guruhlardir."]
+];
+
+extraTopics.forEach(([section,title,description])=>{
+ lessons.push({
+  section,title,
+  theory:`<h3>${title}</h3><p>${description}</p>
+  <div class="note">Bu mavzuni o‘rganishda moddaning tuzilishi, fizik xossalari, kimyoviy xossalari, olinishi va qo‘llanilishiga e’tibor bering.</div>`,
+  quiz:[
+   ["Ushbu mavzuda eng avvalo nimani o‘rganish muhim?",["Moddaning tuzilishi va xossalarini","Faqat rangini","Faqat narxini","Faqat nomini"],0],
+   ["Kimyoviy xossalar nimani tavsiflaydi?",["Moddaning boshqa moddalar bilan o‘zgarishini","Faqat tashqi ko‘rinishini","Faqat hajmini","Faqat massasini"],0],
+   ["Kimyoviy formulalar nimani ko‘rsatadi?",["Modda tarkibini","Faqat rangini","Faqat holatini","Faqat hidini"],0]
+  ]
+ });
+});
+
+let currentIndex = 0;
+let selectedAnswers = {};
+let activeFilter = "Barchasi";
+let completed = JSON.parse(localStorage.getItem("kimyo_completed") || "[]");
+let bestScores = JSON.parse(localStorage.getItem("kimyo_scores") || "{}");
+
+const sections = ["Barchasi",...new Set(lessons.map(x=>x.section))];
+
+function saveProgress(){
+ localStorage.setItem("kimyo_completed",JSON.stringify(completed));
+ localStorage.setItem("kimyo_scores",JSON.stringify(bestScores));
+ updateStats();
 }
 
-const DATA={
-"7-sinf":[
-{
-name:"Kimyo faniga kirish",
-theory:`Kimyo — moddalar, ularning tarkibi, tuzilishi, xossalari va o‘zgarishlarini o‘rganuvchi fan.
-
-Modda tabiatdagi jismlarni tashkil etadi. Har bir modda o‘ziga xos fizik va kimyoviy xususiyatlarga ega.
-
-Fizik xossalar moddaning tarkibi o‘zgarmasdan kuzatiladi. Rang, hid, zichlik, erish harorati va agregat holat fizik xossalarga misol bo‘ladi.
-
-Kimyoviy xossalar moddaning boshqa moddaga aylanish qobiliyatini bildiradi. Yonish, oksidlanish, parchalanish va boshqa moddalar bilan reaksiyaga kirishish kimyoviy xossalardir.
-
-Fizik hodisada yangi modda hosil bo‘lmaydi. Kimyoviy hodisada esa moddaning tarkibi o‘zgarib, yangi moddalar hosil bo‘ladi.
-
-Kimyo fani tabiatshunoslikning muhim yo‘nalishidir. U biologiya, fizika, tibbiyot, ekologiya va sanoat bilan chambarchas bog‘liq.
-
-Kimyoning asosiy vazifalaridan biri moddalarning tuzilishi va xossalari orasidagi bog‘liqlikni aniqlashdir.`,
-formula:"Fizik hodisa — yangi modda hosil bo‘lmaydi.\nKimyoviy hodisa — yangi modda hosil bo‘ladi.",
-questions:[
-Q("Kimyo fani nimani o‘rganadi?",["Moddalarning tarkibi, tuzilishi va o‘zgarishini","Faqat tirik organizmlarni","Faqat osmon jismlarini","Faqat mexanik harakatni"],0,"Kimyo moddalarning tarkibi, tuzilishi, xossalari va o‘zgarishini o‘rganadi."),
-Q("Quyidagilardan qaysi biri fizik xususiyat?",["Yonuvchanlik","Zanglash","Rang","Parchalanish"],2,"Rang modda tarkibini o‘zgartirmasdan kuzatiladigan fizik xususiyatdir."),
-Q("Kimyoviy hodisaning asosiy belgisi nima?",["Shakl o‘zgarishi","Yangi modda hosil bo‘lishi","Agregat holat o‘zgarishi","Moddaning maydalanishi"],1,"Kimyoviy hodisada yangi modda yoki moddalar hosil bo‘ladi."),
-Q("Muzning erishi qanday hodisa?",["Kimyoviy","Fizik","Yadro","Biologik"],1,"Muz eriganda suv hosil bo‘ladi, moddaning kimyoviy tarkibi o‘zgarmaydi."),
-Q("Temirning zanglashi qanday hodisa?",["Fizik","Kimyoviy","Mexanik","Optik"],1,"Zanglash jarayonida temirning yangi birikmalari hosil bo‘ladi."),
-Q("Kimyo qaysi fan bilan chambarchas bog‘liq?",["Biologiya","Geometriya bilan xolos","Faqat tarix","Faqat adabiyot"],0,"Kimyo biologiya, fizika, tibbiyot va ekologiya bilan bog‘liq."),
-Q("Moddaning hidini aniqlash qaysi xususiyatga tegishli?",["Fizik","Kimyoviy","Yadro","Elektron"],0,"Hid moddaning fizik xususiyatlaridan biridir."),
-Q("Moddaning yonishi nimani ifodalaydi?",["Fizik o‘zgarishni","Kimyoviy o‘zgarishni","Faqat shakl o‘zgarishini","Mexanik jarayonni"],1,"Yonish kimyoviy reaksiya bo‘lib, yangi moddalar hosil qiladi."),
-Q("Moddaning qaynashi qanday hodisa?",["Kimyoviy","Fizik","Yadro","Elektrolitik"],1,"Qaynash agregat holatning o‘zgarishidir."),
-Q("Kimyoning asosiy tadqiqot obyekti nima?",["Moddalar","Faqat hayvonlar","Faqat yulduzlar","Faqat tovushlar"],0,"Kimyo moddalarni va ularning o‘zgarishlarini o‘rganadi.")
-]
-},
-{
-name:"Atom va molekula",
-theory:`Atom — kimyoviy elementning xossalarini saqlaydigan eng kichik zarracha.
-
-Atom markazida musbat zaryadlangan yadro joylashgan. Yadro proton va neytronlardan tashkil topadi. Elektronlar yadro atrofidagi elektron qavatlarda joylashadi.
-
-Proton musbat, elektron manfiy zaryadga ega. Neytron elektr jihatdan neytraldir.
-
-Neytral atomda protonlar soni elektronlar soniga teng.
-
-Molekula — moddaning kimyoviy xossalarini saqlaydigan eng kichik zarracha. Molekulalar bir xil yoki turli element atomlaridan tashkil topishi mumkin.
-
-Kimyoviy element bir xil protonlar soniga ega atomlar turidir.
-
-Izotoplar — protonlar soni bir xil, neytronlar soni turlicha bo‘lgan bir element atomlaridir.
-
-Atom elektron yo‘qotsa musbat ion, elektron qabul qilsa manfiy ion hosil qiladi.
-
-Ionlar musbat kation va manfiy anionlarga ajratiladi.`,
-formula:"Proton — musbat.\nElektron — manfiy.\nNeytron — neytral.",
-questions:[
-Q("Atomning markaziy qismi nima?",["Elektron qavat","Yadro","Molekula","Ion"],1,"Atom markazida proton va neytronlardan tashkil topgan yadro joylashadi."),
-Q("Qaysi zarracha manfiy zaryadga ega?",["Proton","Neytron","Elektron","Atom yadrosi"],2,"Elektron manfiy elektr zaryadiga ega."),
-Q("Neytral atomda qaysi zarrachalar soni teng?",["Proton va elektron","Proton va neytron","Elektron va neytron","Faqat neytronlar"],0,"Neytral atomning umumiy zaryadi nol bo‘lishi uchun proton va elektron soni teng."),
-Q("Izotoplar nimasi bilan farqlanadi?",["Protonlar soni bilan","Neytronlar soni bilan","Element belgisi bilan","Yadro zaryadining ishorasi bilan"],1,"Izotoplarda protonlar soni bir xil, neytronlar soni esa turlicha."),
-Q("Musbat ion qanday hosil bo‘ladi?",["Elektron qabul qilish orqali","Elektron yo‘qotish orqali","Neytron qabul qilish orqali","Proton yo‘qotish orqali"],1,"Atom elektron yo‘qotganda musbat zaryadlanadi."),
-Q("Manfiy ion qanday hosil bo‘ladi?",["Elektron qabul qilish orqali","Elektron yo‘qotish orqali","Proton qabul qilish orqali","Neytron yo‘qotish orqali"],0,"Elektron qabul qilgan atom manfiy ionga aylanadi."),
-Q("Molekula nima?",["Faqat bitta proton","Moddaning kimyoviy xossalarini saqlaydigan zarracha","Faqat elektronlar yig‘indisi","Faqat yadro"],1,"Molekula moddaning kimyoviy xossalarini saqlaydigan eng kichik zarrachadir."),
-Q("Neytronning zaryadi qanday?",["Musbat","Manfiy","Neytral","O‘zgaruvchan"],2,"Neytron elektr jihatdan neytral zarrachadir."),
-Q("Kimyoviy element nimaga asoslanib aniqlanadi?",["Protonlar soniga","Neytronlar soniga","Molekulalar soniga","Elektron qavatlar shakliga"],0,"Elementning tartib raqami va turi protonlar soni bilan belgilanadi."),
-Q("Kation qanday ion?",["Manfiy","Musbat","Neytral","Faqat gaz holatidagi"],1,"Kation musbat zaryadlangan iondir.")
-]
-},
-{
-name:"Kimyoviy formulalar",
-theory:`Kimyoviy formula moddaning sifat va miqdoriy tarkibini ifodalaydi.
-
-Formuladagi kimyoviy belgilar modda tarkibiga kirgan elementlarni ko‘rsatadi. Indeks esa element atomlarining sonini bildiradi.
-
-Koeffitsiyent formula oldiga yoziladi va molekulalar yoki formulaviy birliklar sonini bildiradi.
-
-Qavs ichidagi guruhdan keyin yozilgan indeks qavs ichidagi barcha atomlarga taalluqlidir.
-
-Kimyoviy formulalar empirik, molekulyar va strukturaviy ko‘rinishlarda bo‘lishi mumkin.
-
-Empirik formula elementlarning eng sodda butun sonli nisbatini ko‘rsatadi. Molekulyar formula esa molekulaning haqiqiy atom tarkibini ifodalaydi.
-
-Strukturaviy formulada atomlarning qanday tartibda bog‘langanligi ko‘rsatiladi.
-
-Kimyoviy tenglama reaksiyaning shartli yozuvidir. Tenglama tuzishda atomlar sonining saqlanishiga amal qilinadi.`,
-formula:"Indeks — atomlar soni.\nKoeffitsiyent — zarrachalar soni.\nFormula — modda tarkibi.",
-questions:[
-Q("Kimyoviy formula nimani bildiradi?",["Moddaning tarkibini","Faqat rangini","Faqat hidini","Faqat agregat holatini"],0,"Formula modda tarkibidagi elementlar va atomlar nisbatini bildiradi."),
-Q("Kimyoviy formuladagi indeks nimani ko‘rsatadi?",["Modda rangini","Atomlar sonini","Reaksiya tezligini","Haroratni"],1,"Indeks tegishli element atomlarining sonini ko‘rsatadi."),
-Q("Koeffitsiyent qayerda yoziladi?",["Formula oldida","Faqat formuladan keyin","Element belgisining ichida","Faqat qavs ichida"],0,"Koeffitsiyent kimyoviy formula oldiga yoziladi."),
-Q("Strukturaviy formula nimani ifodalaydi?",["Atomlarning bog‘lanish tartibini","Faqat modda rangini","Faqat modda massasini","Faqat eruvchanlikni"],0,"Strukturaviy formulada atomlarning bog‘lanish tartibi tasvirlanadi."),
-Q("Kimyoviy tenglamada qaysi qonunga amal qilinadi?",["Massaning saqlanish qonuniga","Faqat energiya ortishiga","Faqat gaz qonuniga","Faqat diffuziya qonuniga"],0,"Kimyoviy reaksiyada atomlar saqlanadi, shuning uchun umumiy massa saqlanadi."),
-Q("Empirik formula nimani ko‘rsatadi?",["Elementlarning eng sodda nisbatini","Molekulaning geometrik shaklini","Reaksiya sharoitini","Elektronlarning harakat yo‘lini"],0,"Empirik formula atomlarning eng sodda butun sonli nisbatini ifodalaydi."),
-Q("Molekulyar formula nimani bildiradi?",["Molekuladagi haqiqiy atom tarkibini","Faqat elementlarning rangini","Faqat moddaning zichligini","Faqat atomlarning joylashuvini"],0,"Molekulyar formula bitta molekuladagi atomlar tarkibini ko‘rsatadi."),
-Q("Qavsdan keyingi indeks nimaga taalluqli?",["Faqat oxirgi elementga","Qavs ichidagi barcha atomlarga","Faqat birinchi elementga","Faqat koeffitsiyentga"],1,"Qavsdan keyingi indeks butun guruhdagi atomlar soniga ko‘paytuvchi sifatida ta’sir qiladi."),
-Q("Kimyoviy tenglama nima?",["Reaksiyaning shartli yozuvi","Moddaning rangi","Atomning rasmi","Faqat laboratoriya asbobi"],0,"Kimyoviy tenglama reaksiya ishtirokchilari va mahsulotlarini formulalar bilan ifodalaydi."),
-Q("Kimyoviy belgilar qaysi alifbo asosida yoziladi?",["Lotin","Kirill","Arab","Yunon"],0,"Kimyoviy element belgilarida lotin harflari ishlatiladi.")
-]
+function updateStats(){
+ document.getElementById("totalCount").textContent=lessons.length;
+ document.getElementById("doneCount").textContent=completed.length;
+ document.getElementById("percentCount").textContent=
+ Math.round(completed.length/lessons.length*100)+"%";
 }
-],
 
-"8-sinf":[
-{
-name:"Davriy qonun va davriy jadval",
-theory:`Davriy qonun kimyoning asosiy qonunlaridan biridir. Zamonaviy davriy qonunga ko‘ra, elementlar va ular hosil qiladigan birikmalarning xossalari atom yadrosi zaryadiga davriy ravishda bog‘liq.
-
-Davriy jadvalda elementlar atom yadrosi zaryadining ortib borishi tartibida joylashtirilgan.
-
-Gorizontal qatorlar davrlar, vertikal ustunlar guruhlar deyiladi.
-
-Bir davrdagi elementlarning elektron qavatlari soni odatda bir xil bo‘ladi. Bir guruhdagi elementlarning tashqi elektron tuzilishida o‘xshashlik mavjud bo‘lishi mumkin.
-
-Davriy jadvalda chapdan o‘ngga qarab atom radiusi odatda kamayadi, metallik xususiyat susayadi, metallmaslik xususiyati kuchayadi.
-
-Guruh bo‘ylab yuqoridan pastga qarab atom radiusi odatda ortadi.
-
-Davriy qonun elementlar xossalarini tushuntirish va yangi moddalar xususiyatlarini oldindan baholash imkonini beradi.`,
-formula:"Davr — gorizontal qator.\nGuruh — vertikal ustun.\nTartib raqami — protonlar soni.",
-questions:[
-Q("Davriy jadval elementlari qanday tartibda joylashgan?",["Atom yadrosi zaryadining ortishi bo‘yicha","Atom rangiga ko‘ra","Moddaning agregat holatiga ko‘ra","Atom hajmining kamayishiga ko‘ra"],0,"Zamonaviy davriy jadval tartib raqami, ya’ni yadro zaryadi ortishi bo‘yicha tuzilgan."),
-Q("Davr qanday joylashgan?",["Gorizontal","Vertikal","Diagonal","Aylana shaklida"],0,"Davrlar jadvalning gorizontal qatorlaridir."),
-Q("Guruh qanday joylashgan?",["Gorizontal","Vertikal","Faqat diagonal","Alohida qatlamda"],1,"Guruhlar jadvalning vertikal ustunlaridir."),
-Q("Davriy qonun nimaga asoslanadi?",["Yadro zaryadiga","Faqat atom rangiga","Faqat moddaning massasiga","Faqat agregat holatiga"],0,"Elementlarning xossalari atom yadrosi zaryadiga davriy bog‘liq."),
-Q("Davr bo‘ylab atom radiusi odatda qanday o‘zgaradi?",["Kamayadi","Ortadi","O‘zgarmaydi","Tasodifiy o‘zgaradi"],0,"Yadro zaryadi ortib, elektronlar yadroga kuchliroq tortiladi."),
-Q("Guruh bo‘ylab pastga tushganda atom radiusi odatda qanday o‘zgaradi?",["Ortadi","Kamayadi","O‘zgarmaydi","Yo‘qoladi"],0,"Yangi elektron qavatlari qo‘shilishi sabab atom radiusi ortadi."),
-Q("Bir guruhdagi elementlar nimasi bilan o‘xshash?",["Tashqi elektron tuzilishi bilan","Rangi bilan","Agregat holati bilan","Atom massasining aynan tengligi bilan"],0,"Bir guruh elementlarining valent elektron tuzilishi ko‘pincha o‘xshash."),
-Q("Metallik xususiyat davr bo‘ylab chapdan o‘ngga qanday o‘zgaradi?",["Susayadi","Kuchayadi","O‘zgarmaydi","Har doim yo‘qoladi"],0,"Davr bo‘ylab metallik xususiyat odatda kamayadi."),
-Q("Metallmaslik xususiyati davr bo‘ylab qanday o‘zgaradi?",["Kuchayadi","Susayadi","O‘zgarmaydi","Faqat gazlarda paydo bo‘ladi"],0,"Davr bo‘ylab metallmaslik xususiyati odatda ortadi."),
-Q("Elementning tartib raqami nimani bildiradi?",["Protonlar sonini","Faqat neytronlar sonini","Elektron qavatlar shaklini","Molekulalar sonini"],0,"Tartib raqami yadrodagi protonlar soniga teng.")
-]
-},
-{
-name:"Kimyoviy bog‘lanish",
-theory:`Kimyoviy bog‘lanish atom va ionlarni birikmalarda tutib turadigan o‘zaro ta’sirdir.
-
-Kimyoviy bog‘lanishning asosiy turlari: ion, kovalent va metall bog‘lanish.
-
-Kovalent bog‘lanish atomlar orasida umumiy elektron juftlari hosil bo‘lishi natijasida vujudga keladi.
-
-Bir xil atomlar orasidagi kovalent bog‘lanish qutbsiz bo‘ladi. Turli atomlar orasida elektron jufti bir tomonga ko‘proq siljisa, qutbli kovalent bog‘lanish yuzaga keladi.
-
-Ion bog‘lanish qarama-qarshi zaryadlangan ionlarning elektrostatik tortishishi bilan bog‘liq.
-
-Metall bog‘lanish metall kristall panjarasidagi musbat ionlar va umumlashgan elektronlar orasidagi tortishishga asoslanadi.
-
-Vodorod bog‘lanish vodorod atomi bilan kuchli elektrmanfiy atomlar orasida yuzaga keladigan o‘ziga xos ta’sirdir. U molekulalararo va ayrim hollarda molekula ichida ham kuzatiladi.
-
-Bog‘lanish turi moddaning fizik va kimyoviy xossalariga ta’sir ko‘rsatadi.`,
-formula:"Ion — elektrostatik tortishish.\nKovalent — umumiy elektron jufti.\nMetall — umumlashgan elektronlar.",
-questions:[
-Q("Kovalent bog‘lanish qanday hosil bo‘ladi?",["Umumiy elektron jufti orqali","Faqat protonlar almashinuvi orqali","Neytronlar birikishi orqali","Faqat ionlarning ajralishi orqali"],0,"Kovalent bog‘lanish umumiy elektron juftlari hosil bo‘lishi bilan yuzaga keladi."),
-Q("Ion bog‘lanish nimaga asoslanadi?",["Qarama-qarshi ionlar tortishishiga","Faqat elektron juftlarining teng bo‘linishiga","Metall yaltiroqligiga","Neytronlarning tortishishiga"],0,"Ion bog‘lanish musbat va manfiy ionlar orasidagi elektrostatik tortishishdir."),
-Q("Bir xil atomlar orasidagi kovalent bog‘lanish odatda qanday?",["Qutbsiz","Qutbli","Ion","Metall"],0,"Bir xil atomlar elektron juftini teng tortadi."),
-Q("Metall bog‘lanishning muhim xususiyati nima?",["Umumlashgan elektronlar mavjudligi","Faqat alohida molekulalar mavjudligi","Faqat manfiy ionlar mavjudligi","Elektronlarning butunlay yo‘qligi"],0,"Metall bog‘lanishda umumlashgan elektronlar muhim o‘rin tutadi."),
-Q("Vodorod bog‘lanish qanday ta’sir?",["O‘ziga xos elektrostatik ta’sir","Faqat metall bog‘lanish","Faqat ionlarning parchalanishi","Yadro reaksiyasi"],0,"Vodorod bog‘lanish vodorod ishtirokidagi maxsus molekulalararo yoki ichki ta’sirdir."),
-Q("HCl molekulasidagi bog‘lanish turi qaysi?",["Qutbli kovalent","Qutbsiz kovalent","Metall","Sof ion"],0,"Vodorod va xlor elektronlarni turlicha tortadi."),
-Q("NaCl birikmasida qanday bog‘lanish mavjud?",["Ion","Metall","Qutbsiz kovalent","Faqat vodorod"],0,"Natriy va xlor orasida qarama-qarshi zaryadlangan ionlar tortishadi."),
-Q("Bog‘lanish turi nimaga ta’sir ko‘rsatadi?",["Moddaning xossalariga","Faqat modda nomiga","Faqat element belgisiga","Faqat laboratoriya idishiga"],0,"Bog‘lanish turi moddaning fizik va kimyoviy xususiyatlarini belgilashda muhim."),
-Q("Qutbli kovalent bog‘lanishda nima sodir bo‘ladi?",["Elektron jufti bir atom tomon ko‘proq siljiydi","Elektronlar butunlay yo‘qoladi","Faqat neytronlar almashinadi","Yadro parchalanadi"],0,"Elektrmanfiylik farqi tufayli umumiy elektron jufti notekis taqsimlanadi."),
-Q("Kovalent bog‘lanish qaysi zarrachalar orasida hosil bo‘ladi?",["Atomlar orasida","Faqat neytronlar orasida","Faqat protonlar orasida","Faqat kristall donalari orasida"],0,"Kovalent bog‘lanish atomlar orasida umumiy elektron juftlari orqali yuzaga keladi.")
-]
-}
-],
-
-"9-sinf":[
-{
-name:"Eritmalar va ularning xossalari",
-theory:`Eritma — erituvchi va erigan moddaning bir jinsli aralashmasidir.
-
-Erituvchi eritmada boshqa moddani eritadigan komponent hisoblanadi. Erigan modda esa erituvchi ichida tarqaladi.
-
-Eritmalar agregat holatiga ko‘ra suyuq, qattiq va gazsimon bo‘lishi mumkin.
-
-Suv eng keng tarqalgan erituvchilardan biridir. Suvli eritmalar kimyo, biologiya, tibbiyot va kundalik hayotda katta ahamiyatga ega.
-
-Eruvchanlik moddaning ma’lum sharoitda erituvchida erish qobiliyatini bildiradi.
-
-To‘yingan eritma muayyan haroratda erigan modda bilan muvozanatda bo‘ladi. To‘yinmagan eritmada esa yana modda erishi mumkin.
-
-Harorat ko‘plab qattiq moddalarning eruvchanligiga ta’sir qiladi. Gazlarning suvdagi eruvchanligi odatda harorat ortganda kamayadi.
-
-Eritmalar haqiqiy eritmalar, kolloid sistemalar va suspenziyalardan farqlanadi. Ularning zarracha o‘lchami va fizik xossalari turlicha.`,
-formula:"Eritma = erituvchi + erigan modda.\nTo‘yingan eritma — muayyan sharoitdagi eruvchanlik chegarasi.",
-questions:[
-Q("Eritma qanday sistema?",["Bir jinsli","Har doim geterogen","Faqat qattiq","Faqat gaz"],0,"Eritma tarkibi butun hajm bo‘ylab bir xil bo‘lgan bir jinsli sistemadir."),
-Q("Erituvchi nima?",["Erigan moddani eritadigan komponent","Faqat cho‘kma","Faqat gaz","Reaksiya katalizatori"],0,"Erituvchi boshqa moddaning tarqalishini ta’minlaydi."),
-Q("To‘yingan eritma qanday holatda bo‘ladi?",["Eruvchanlik chegarasida","Har qanday miqdorda modda qabul qiladi","Faqat gazlardan tashkil topadi","Erituvchisiz bo‘ladi"],0,"To‘yingan eritma muayyan sharoitda erigan modda bilan muvozanatda bo‘ladi."),
-Q("Gazlarning suvdagi eruvchanligi harorat ortganda odatda qanday o‘zgaradi?",["Kamayadi","Ortadi","Doimo o‘zgarmaydi","Gaz qattiq moddaga aylanadi"],0,"Gazlarning ko‘pchiligi uchun harorat ortishi eruvchanlikni kamaytiradi."),
-Q("Suv qanday ahamiyatga ega?",["Keng tarqalgan erituvchi","Faqat katalizator","Faqat metall","Faqat gaz"],0,"Suv ko‘plab moddalarni eritishi sabab keng qo‘llaniladigan erituvchidir."),
-Q("To‘yinmagan eritma qanday xususiyatga ega?",["Yana modda eritishi mumkin","Mutlaqo erita olmaydi","Faqat cho‘kmadan iborat","Erituvchi mavjud emas"],0,"To‘yinmagan eritmada eruvchanlik chegarasiga hali yetilmagan."),
-Q("Eruvchanlik nimani bildiradi?",["Moddaning erituvchida erish qobiliyatini","Moddaning rangini","Faqat qaynashini","Faqat yonishini"],0,"Eruvchanlik moddaning ma’lum sharoitda erituvchida erish xususiyatidir."),
-Q("Suspenziya qanday sistema?",["Geterogen sistema","Bir jinsli eritma","Faqat gaz aralashmasi","Sof element"],0,"Suspenziyada qattiq zarrachalar suyuqlikda tarqalgan bo‘lib, sistema geterogendir."),
-Q("Eritma tarkibidagi erigan modda nima?",["Erituvchida tarqalgan komponent","Har doim idish devori","Faqat gaz","Faqat cho‘kma"],0,"Erigan modda erituvchi ichida tarqalgan komponentdir."),
-Q("Eritmalar qaysi sohalarda muhim?",["Tibbiyot va biologiyada","Faqat astronomiyada","Faqat musiqada","Faqat geometriyada"],0,"Eritmalar organizmdagi suyuqliklar, dori vositalari va biologik jarayonlarda muhim.")
-]
-},
-{
-name:"Oksidlanish-qaytarilish reaksiyalari",
-theory:`Oksidlanish-qaytarilish reaksiyalari elektronlarning bir zarrachadan boshqasiga o‘tishi bilan bog‘liq reaksiyalardir.
-
-Oksidlanish — elektron berish jarayoni. Qaytarilish — elektron qabul qilish jarayoni.
-
-Elektron bergan zarracha oksidlanadi va qaytaruvchi deyiladi. Elektron qabul qilgan zarracha qaytariladi va oksidlovchi deyiladi.
-
-Oksidlanish darajasi atomning birikmadagi shartli zaryadini ifodalaydi.
-
-Oddiy moddalarda elementning oksidlanish darajasi nolga teng. Birikmalarda esa oksidlanish darajasi kimyoviy bog‘lanish xususiyatiga ko‘ra aniqlanadi.
-
-Oksidlovchi elektron qabul qilgani sababli o‘zining oksidlanish darajasini kamaytiradi. Qaytaruvchi esa elektron berib, oksidlanish darajasini oshiradi.
-
-Bu reaksiyalar yonish, metallarning korroziyasi, nafas olish, fotosintezning ayrim bosqichlari va elektrokimyoviy jarayonlarda muhim o‘rin tutadi.`,
-formula:"Oksidlanish — elektron berish.\nQaytarilish — elektron qabul qilish.\nOksidlovchi qaytariladi, qaytaruvchi oksidlanadi.",
-questions:[
-Q("Oksidlanish nima?",["Elektron berish","Elektron qabul qilish","Neytron berish","Proton qabul qilish"],0,"Oksidlanish elektron berish jarayonidir."),
-Q("Qaytarilish nima?",["Elektron qabul qilish","Elektron berish","Faqat gaz ajralishi","Moddaning erishi"],0,"Qaytarilish elektron qabul qilish bilan sodir bo‘ladi."),
-Q("Oksidlovchi qanday zarracha?",["Elektron qabul qiluvchi","Elektron beruvchi","Faqat neytral gaz","Faqat katalizator"],0,"Oksidlovchi elektron qabul qiladi va o‘zi qaytariladi."),
-Q("Qaytaruvchi qanday zarracha?",["Elektron beruvchi","Elektron qabul qiluvchi","Faqat proton beruvchi","Faqat erituvchi"],0,"Qaytaruvchi elektron beradi va o‘zi oksidlanadi."),
-Q("Oddiy moddada elementning oksidlanish darajasi qanday?",["Nol","Doimo +1","Doimo −1","Doimo +2"],0,"Oddiy modda tarkibidagi element atomining oksidlanish darajasi nolga teng."),
-Q("Oksidlanish-qaytarilish jarayonida nima almashinadi?",["Elektronlar","Faqat neytronlar","Faqat molekulalar massasi","Faqat yorug‘lik"],0,"Redoks jarayonlarning asosida elektronlarning berilishi va qabul qilinishi yotadi."),
-Q("Elektron bergan zarracha qanday o‘zgaradi?",["Oksidlanadi","Qaytariladi","Neytrallanadi","Parchalanadi"],0,"Elektron berish oksidlanish hisoblanadi."),
-Q("Elektron qabul qilgan zarracha qanday o‘zgaradi?",["Qaytariladi","Oksidlanadi","Faqat eriydi","Bug‘lanadi"],0,"Elektron qabul qilish qaytarilish jarayonidir."),
-Q("Korroziya qanday jarayon?",["Metallarning kimyoviy yemirilishi","Moddaning muzlashi","Suvning qaynashi","Kristallarning erishi"],0,"Korroziya metallarning tashqi muhit bilan ta’sirlashib yemirilishidir."),
-Q("Redoks reaksiyalar qaysi sohada muhim?",["Elektrokimyoda","Faqat geometriyada","Faqat tilshunoslikda","Faqat astronomik kuzatishda"],0,"Elektrokimyoviy jarayonlar elektron almashinuvi bilan bog‘liq.")
-]
-}
-],
-
-"10-sinf":[
-{
-name:"Organik kimyoga kirish",
-theory:`Organik kimyo uglerod birikmalarini o‘rganuvchi kimyo bo‘limidir.
-
-Organik birikmalarning asosiy qismi uglerod va vodoroddan tashkil topadi. Ko‘plab organik moddalarda kislorod, azot, oltingugurt, fosfor va galogenlar ham uchraydi.
-
-Uglerod atomlari o‘zaro mustahkam kovalent bog‘lar hosil qila oladi. Shu sababli uglerod uzun zanjirlar, tarmoqlangan zanjirlar va halqasimon tuzilmalar hosil qiladi.
-
-Organik moddalarning xossalari ularning tarkibi va tuzilishiga bog‘liq.
-
-Organik birikmalar uglevodorodlar va ularning hosilalariga ajratiladi.
-
-Uglevodorodlar faqat uglerod va vodorod atomlaridan tashkil topadi. Ularning asosiy sinflariga alkanlar, alkenlar, alkinlar va aromatik uglevodorodlar kiradi.
-
-Organik moddalarda izomeriya hodisasi muhim ahamiyatga ega. Izomerlar molekulyar formulasi bir xil, tuzilishi yoki atomlarning fazoviy joylashuvi turlicha bo‘lgan birikmalardir.
-
-Organik reaksiyalarda birikish, almashinish, ajralish va oksidlanish jarayonlari uchraydi.`,
-formula:"Organik kimyo — uglerod birikmalari kimyosi.\nIzomeriya — bir xil molekulyar formula, turlicha tuzilish.",
-questions:[
-Q("Organik kimyo nimani o‘rganadi?",["Uglerod birikmalarini","Faqat metallarni","Faqat suvni","Faqat inert gazlarni"],0,"Organik kimyoning asosiy tadqiqot sohasi uglerod birikmalaridir."),
-Q("Uglerod atomlari qanday bog‘ hosil qila oladi?",["Kovalent","Faqat ion","Faqat metall","Faqat vodorod"],0,"Uglerod atomlari o‘zaro kovalent bog‘lar hosil qiladi."),
-Q("Uglevodorodlar tarkibida qaysi elementlar bo‘ladi?",["Uglerod va vodorod","Uglerod va kislorod","Azot va kislorod","Faqat vodorod"],0,"Uglevodorodlar faqat uglerod va vodoroddan tashkil topadi."),
-Q("Izomerlar qanday birikmalar?",["Formulasi bir xil, tuzilishi turlicha","Formulasi ham, tuzilishi ham bir xil","Faqat turli elementlardan tashkil topgan","Faqat ionlardan iborat"],0,"Izomerlarning molekulyar formulasi bir xil, tuzilishi esa turlicha bo‘ladi."),
-Q("Uglerodning zanjir hosil qilish qobiliyati nimaga bog‘liq?",["Uglerod-uglerod kovalent bog‘lariga","Faqat metall bog‘lanishga","Faqat ionlanishga","Faqat neytronlar soniga"],0,"Uglerod atomlari mustahkam kovalent bog‘lar orqali zanjir hosil qiladi."),
-Q("Uglevodorodlarning qaysi sinfi mavjud?",["Alkanlar","Gidroksidlar","Tuzlar","Oksidlar"],0,"Alkanlar uglevodorodlarning asosiy sinflaridan biridir."),
-Q("Organik birikmalarda qaysi elementlar ham uchrashi mumkin?",["Kislorod va azot","Faqat geliy","Faqat neon","Faqat argon"],0,"Ko‘plab organik birikmalar tarkibida kislorod va azot mavjud."),
-Q("Organik reaksiyalarning turi qaysi?",["Birikish","Faqat sublimatsiya","Faqat kondensatsiya","Faqat kristallanish"],0,"Birikish organik reaksiyalarning asosiy turlaridan biridir."),
-Q("Organik moddalarning xossalari nimaga bog‘liq?",["Tarkibi va tuzilishiga","Faqat nomiga","Faqat rangiga","Faqat idish shakliga"],0,"Organik birikmalarning fizik va kimyoviy xossalari tuzilishiga bog‘liq."),
-Q("Aromatik uglevodorodlarga xos tuzilma qaysi?",["Aromatik halqa","Faqat ion panjarasi","Faqat metall panjara","Faqat alohida atomlar"],0,"Aromatik uglevodorodlarda maxsus elektron tuzilishga ega halqalar mavjud.")
-]
-},
-{
-name:"Uglevodorodlar",
-theory:`Uglevodorodlar uglerod va vodorod atomlaridan tashkil topgan organik birikmalardir.
-
-Alkanlar to‘yingan ochiq zanjirli uglevodorodlar hisoblanadi. Ularning uglerod atomlari orasida oddiy kovalent bog‘lar mavjud.
-
-Alkenlar tarkibida kamida bitta uglerod-uglerod qo‘shbog‘i mavjud bo‘ladi. Qo‘shbog‘ ularning birikish reaksiyalariga kirishish xususiyatini belgilaydi.
-
-Alkinlar tarkibida kamida bitta uch bog‘ mavjud bo‘lgan to‘yinmagan uglevodorodlardir.
-
-Aromatik uglevodorodlarning muhim vakili benzoldir. Benzol halqasida elektronlar delokallashgan bo‘lib, bu uning o‘ziga xos barqarorligini ta’minlaydi.
-
-Uglevodorodlarning fizik xossalari molekulyar tuzilish, molekulyar massa va molekulalararo ta’sirlarga bog‘liq.
-
-Uglevodorodlar yoqilg‘i, polimerlar, erituvchilar va ko‘plab organik moddalar ishlab chiqarishda muhim xomashyo hisoblanadi.`,
-formula:"Alkan — oddiy bog‘.\nAlken — qo‘shbog‘.\nAlkin — uch bog‘.\nAren — aromatik halqa.",
-questions:[
-Q("Alkanlar qanday uglevodorodlar?",["To‘yingan","To‘yinmagan","Faqat aromatik","Faqat kislorodli"],0,"Alkanlarda uglerod atomlari orasida oddiy bog‘lar mavjud."),
-Q("Alkenlarga xos bog‘ qaysi?",["Qo‘shbog‘","Faqat uch bog‘","Ion bog‘","Metall bog‘"],0,"Alkenlar tarkibida uglerod-uglerod qo‘shbog‘i bo‘ladi."),
-Q("Alkinlarda qanday bog‘ mavjud?",["Uch bog‘","Faqat oddiy bog‘","Faqat ion bog‘","Vodorod bog‘i"],0,"Alkinlar tarkibida uglerod atomlari orasida uch bog‘ bo‘ladi."),
-Q("Benzol qaysi sinfga kiradi?",["Aromatik uglevodorod","Alkan","Spirt","Karboksil kislota"],0,"Benzol aromatik uglevodorodlarning muhim vakilidir."),
-Q("Alkanlar nima sababli to‘yingan deyiladi?",["Uglerodlar orasida oddiy bog‘lar mavjudligi sababli","Qo‘shbog‘ ko‘pligi sababli","Faqat kislorod tutgani sababli","Ionlardan tashkil topgani sababli"],0,"Alkanlarda uglerod atomlari orasidagi bog‘lar oddiy bog‘lardir."),
-Q("Alkenlarning qo‘shbog‘i qaysi reaksiyani osonlashtiradi?",["Birikish","Faqat neytrallanish","Faqat gidroliz","Faqat cho‘kma tushishi"],0,"Qo‘shbog‘ alkenlarning birikish reaksiyalariga kirishishiga imkon beradi."),
-Q("Uglevodorodlar tarkibida qaysi element bo‘lmaydi?",["Uglerod va vodoroddan tashqari boshqa elementlar","Uglerod","Vodorod","Ikkalasi ham"],0,"Uglevodorodlar faqat uglerod va vodoroddan iborat."),
-Q("Aromatik halqadagi elektronlar qanday xususiyatga ega?",["Delokallashgan","Faqat bitta atomga tegishli","Harakatsiz protonlar","Yadro ichida joylashgan"],0,"Benzolda π-elektronlar halqa bo‘ylab delokallashgan."),
-Q("Uglevodorodlar qaysi sohada ishlatiladi?",["Yoqilg‘i va kimyo sanoatida","Faqat tibbiy tashxisda","Faqat geometriyada","Faqat optikada"],0,"Uglevodorodlar yoqilg‘i va kimyoviy mahsulotlar ishlab chiqarish xomashyosidir."),
-Q("To‘yinmagan uglevodorodlarga qaysilar kiradi?",["Alken va alkinlar","Faqat alkanlar","Faqat spirtlar","Faqat tuzlar"],0,"Alkenlar va alkinlar qo‘sh yoki uch bog‘ tufayli to‘yinmagan hisoblanadi.")
-]
-}
-],
-
-"11-sinf":[
-{
-name:"Elektrokimyo va elektroliz",
-theory:`Elektrokimyo kimyoviy va elektr energiyasi orasidagi o‘zaro bog‘liqlikni o‘rganuvchi kimyo bo‘limidir.
-
-Elektroliz — elektrolit eritmasi yoki suyuqlanmasidan elektr toki o‘tkazilganda elektrodlarda sodir bo‘ladigan kimyoviy jarayon.
-
-Katodda qaytarilish sodir bo‘ladi, chunki bu elektrodda zarrachalar elektron qabul qiladi.
-
-Anodda oksidlanish sodir bo‘ladi. Anodda zarrachalar elektron beradi.
-
-Elektrolitlar eritmada yoki suyuqlanmada ionlarga ajraladigan moddalar hisoblanadi. Elektrolit eritmalari elektr tokini ionlar harakati orqali o‘tkazadi.
-
-Kuchli elektrolitlar eritmada katta darajada ionlarga ajraladi. Kuchsiz elektrolitlar esa qisman ionlanadi.
-
-Galvanik elementlarda kimyoviy energiya elektr energiyasiga aylanadi. Elektrolizda esa tashqi elektr energiyasi kimyoviy o‘zgarishni amalga oshiradi.
-
-Elektrokimyo akkumulyatorlar, batareyalar, metall qoplamalar va metall olish texnologiyalarida muhim ahamiyatga ega.`,
-formula:"Katod — qaytarilish.\nAnod — oksidlanish.\nElektrolit — ionlar orqali tok o‘tkazuvchi sistema.",
-questions:[
-Q("Elektroliz nima?",["Elektr toki ta’sirida elektrodlar yuzasida kimyoviy o‘zgarish","Moddaning oddiy erishi","Faqat gazlarning aralashishi","Faqat issiqlik tarqalishi"],0,"Elektrolizda elektr toki ta’sirida elektrodlarda redoks jarayonlar sodir bo‘ladi."),
-Q("Katodda qanday jarayon sodir bo‘ladi?",["Qaytarilish","Oksidlanish","Faqat neytrallanish","Bug‘lanish"],0,"Katodda zarrachalar elektron qabul qiladi."),
-Q("Anodda qanday jarayon sodir bo‘ladi?",["Oksidlanish","Qaytarilish","Faqat erish","Kristallanish"],0,"Anodda zarrachalar elektron beradi."),
-Q("Elektrolit nima?",["Ionlar hosil qilib elektr tokini o‘tkazuvchi modda yoki sistema","Faqat metall","Faqat gaz","Elektr tokini mutlaqo o‘tkazmaydigan modda"],0,"Elektrolit eritma yoki suyuqlanmada ionlar harakati orqali tok o‘tkazadi."),
-Q("Kuchli elektrolit qanday xususiyatga ega?",["Eritmada katta darajada ionlanadi","Umuman ionlanmaydi","Faqat molekula holida qoladi","Faqat qattiq holatda mavjud"],0,"Kuchli elektrolitlar eritmada deyarli to‘liq ionlarga ajraladi."),
-Q("Galvanik elementda energiya qanday o‘zgaradi?",["Kimyoviy energiya elektr energiyasiga","Elektr energiyasi faqat yorug‘likka","Issiqlik energiyasi modda massasiga","Mexanik energiya yadro energiyasiga"],0,"Galvanik element kimyoviy reaksiyalar orqali elektr energiyasi hosil qiladi."),
-Q("Elektrolizda tashqi energiya manbai nima?",["Elektr energiyasi","Faqat yorug‘lik","Faqat tovush","Faqat bosim"],0,"Elektroliz uchun tashqi elektr energiyasi kerak."),
-Q("Elektrokimyo qaysi qurilmalarda muhim?",["Akkumulyatorlarda","Faqat teleskoplarda","Faqat termometrlarda","Faqat mikroskoplarda"],0,"Akkumulyatorlar elektrokimyoviy jarayonlar asosida ishlaydi."),
-Q("Kuchsiz elektrolit qanday ionlanadi?",["Qisman","Doimo to‘liq","Hech qachon","Faqat qattiq holatda"],0,"Kuchsiz elektrolit eritmada qisman ionlarga ajraladi."),
-Q("Metall qoplash texnologiyasida qaysi jarayon qo‘llanadi?",["Elektroliz","Faqat sublimatsiya","Faqat distillash","Faqat filtratsiya"],0,"Elektroliz metall buyumlar yuzasini boshqa metall bilan qoplashda ishlatiladi.")
-]
-},
-{
-name:"Kimyoviy muvozanat",
-theory:`Qaytar reaksiyalarda mahsulotlar yana boshlang‘ich moddalarga aylanishi mumkin.
-
-To‘g‘ri va teskari reaksiyalar tezliklari tenglashgan holat kimyoviy muvozanat deyiladi.
-
-Kimyoviy muvozanat dinamik xususiyatga ega. Muvozanat holatida ham to‘g‘ri, ham teskari reaksiyalar davom etadi, ammo ularning tezliklari teng bo‘ladi.
-
-Muvozanat holatida moddalarning konsentratsiyalari vaqt davomida o‘zgarmas bo‘lib qoladi.
-
-Muvozanatga harorat, bosim va konsentratsiya ta’sir ko‘rsatishi mumkin.
-
-Le-Shatelye prinsipiga ko‘ra, muvozanatdagi sistemaga tashqi ta’sir ko‘rsatilganda sistema ushbu ta’sirni kamaytiradigan yo‘nalishda siljiydi.
-
-Katalizator muvozanat holatini o‘zgartirmaydi, balki muvozanatga tezroq erishishga yordam beradi.
-
-Kimyoviy muvozanat sanoat jarayonlarini boshqarishda, ayniqsa ammiak va boshqa muhim moddalar ishlab chiqarishda katta ahamiyatga ega.`,
-formula:"Kimyoviy muvozanat — to‘g‘ri va teskari reaksiyalar tezliklari tenglashgan dinamik holat.",
-questions:[
-Q("Kimyoviy muvozanat qanday holat?",["Dinamik","To‘liq to‘xtagan","Faqat boshlang‘ich moddalardan iborat","Faqat mahsulotlardan iborat"],0,"Muvozanatda reaksiyalar davom etadi, faqat tezliklari tenglashadi."),
-Q("Muvozanatda to‘g‘ri va teskari reaksiyalar tezliklari qanday?",["Teng","To‘g‘ri reaksiya doimo tezroq","Teskari reaksiya doimo tezroq","Ikkalasi nolga teng"],0,"Muvozanatning asosiy sharti — ikki yo‘nalishdagi tezliklar tengligi."),
-Q("Muvozanat holatida konsentratsiyalar qanday bo‘ladi?",["Vaqt davomida o‘zgarmaydi","Doimo ortadi","Doimo kamayadi","Tasodifiy o‘zgaradi"],0,"Muvozanat holatida moddalarning konsentratsiyalari o‘zgarmas bo‘lib qoladi."),
-Q("Le-Shatelye prinsipi nimani tushuntiradi?",["Tashqi ta’sirga muvozanatning javobini","Atom yadrosining tuzilishini","Faqat elektrolizni","Faqat kristallanishni"],0,"Le-Shatelye prinsipi tashqi ta’sir natijasida muvozanat qaysi tomonga siljishini tushuntiradi."),
-Q("Katalizator muvozanatga qanday ta’sir qiladi?",["Muvozanatga erishishni tezlashtiradi","Muvozanat holatini o‘zgartiradi","Mahsulotni yo‘q qiladi","Faqat haroratni oshiradi"],0,"Katalizator to‘g‘ri va teskari reaksiyalarni tezlashtiradi, muvozanat tarkibini o‘zgartirmaydi."),
-Q("Muvozanatdagi reaksiya to‘xtaydimi?",["Yo‘q, ikki yo‘nalishda davom etadi","Ha, barcha reaksiyalar to‘xtaydi","Faqat to‘g‘ri yo‘nalishda davom etadi","Faqat teskari yo‘nalishda davom etadi"],0,"Kimyoviy muvozanat dinamik bo‘lib, ikkala reaksiya ham davom etadi."),
-Q("Muvozanatga qaysi omil ta’sir ko‘rsatishi mumkin?",["Harorat","Faqat modda nomi","Faqat idish rangi","Faqat laboratoriya joyi"],0,"Harorat muvozanat holatini o‘zgartirishi mumkin."),
-Q("Bosim o‘zgarishi ayniqsa qaysi sistemada muhim?",["Gazlar ishtirok etgan sistemada","Faqat qattiq metallarda","Faqat suyuq metallarda","Faqat sof kristallarda"],0,"Gazlarning umumiy hajmi va bosimi muvozanatga ta’sir ko‘rsatishi mumkin."),
-Q("Muvozanat konstantasi nimani tavsiflaydi?",["Muvozanat holatining tarkibiy nisbatini","Reaksiya idishining rangini","Faqat katalizator massasini","Faqat eritmaning hidini"],0,"Muvozanat konstantasi muvozanatdagi moddalarning konsentratsiyalari nisbatini ifodalaydi."),
-Q("Kimyoviy muvozanat qaysi sohada muhim?",["Kimyo sanoatida","Faqat geografiyada","Faqat musiqada","Faqat sportda"],0,"Sanoatda mahsulot unumini boshqarishda muvozanat qonuniyatlari qo‘llanadi.")
-]
-}
-],
-
-"Milliy sertifikat — nazariy chuqurlashtirilgan":[
-{
-name:"Atom tuzilishi va elektron konfiguratsiya",
-theory:`Atomning elektron tuzilishi uning kimyoviy xossalarini belgilovchi asosiy omillardan biridir.
-
-Elektronlar atom yadrosi atrofida energetik pog‘onalar va pog‘onachalar bo‘yicha joylashadi.
-
-Elektron qavatlar K, L, M, N kabi harflar bilan belgilanadi. Elektronlarning energiyasi yadrodan uzoqlashish va energetik holatiga qarab farqlanadi.
-
-Energetik pog‘onachalar s, p, d va f harflari bilan belgilanadi.
-
-s-pog‘onachada bitta orbital, p-pog‘onachada uchta orbital, d-pog‘onachada beshta orbital, f-pog‘onachada yettita orbital mavjud.
-
-Har bir orbitalda qarama-qarshi spinli ko‘pi bilan ikkita elektron joylashishi mumkin.
-
-Pauli prinsipiga ko‘ra, atomda to‘rtta kvant soni bir xil bo‘lgan ikkita elektron bo‘la olmaydi.
-
-Hund qoidasiga ko‘ra, bir xil energiyali orbitallar avval bittadan parallel spinli elektronlar bilan to‘ladi.
-
-Klechkovskiy qoidasiga ko‘ra, elektronlar odatda energiyasi kichik bo‘lgan orbitallardan boshlab joylashadi.
-
-Tashqi elektron qavatdagi elektronlar valent elektronlar deyiladi. Ular elementning kimyoviy xossalari va bog‘lanish hosil qilish xususiyatida muhim rol o‘ynaydi.`,
-formula:"s — 1 orbital; p — 3 orbital; d — 5 orbital; f — 7 orbital.\nPauli, Hund va Klechkovskiy qoidalari elektronlarning joylashishini tushuntiradi.",
-questions:[
-Q("Atomning kimyoviy xossalarini belgilashda qaysi elektronlar muhim?",["Valent elektronlar","Faqat yadrodagi neytronlar","Faqat ichki elektronlar","Faqat protonlar"],0,"Valent elektronlar bog‘lanish hosil qilishda va kimyoviy xossalarda asosiy rol o‘ynaydi."),
-Q("s-pog‘onachada nechta orbital mavjud?",["1","2","3","5"],0,"s-pog‘onachada bitta orbital bo‘ladi."),
-Q("p-pog‘onachada nechta orbital mavjud?",["1","2","3","7"],2,"p-pog‘onacha uchta orbitaldan tashkil topgan."),
-Q("Pauli prinsipining mazmuni qaysi?",["To‘rtta kvant soni bir xil bo‘lgan ikki elektron mavjud bo‘la olmaydi","Elektronlar faqat bir yo‘nalishda harakat qiladi","Atomda neytron bo‘lmaydi","Barcha orbitallar doimo to‘la"],0,"Pauli prinsipiga ko‘ra, bir atomda barcha to‘rtta kvant soni bir xil bo‘lgan ikki elektron bo‘la olmaydi."),
-Q("Hund qoidasi nimani ifodalaydi?",["Teng energiyali orbitallarning avval bittadan to‘lishini","Elektronlarning yadroga tushishini","Protonlarning orbital bo‘ylab harakatini","Atomlarning birikishini"],0,"Hund qoidasiga ko‘ra, teng energiyali orbitallar avval bittadan elektron bilan to‘ladi."),
-Q("Klechkovskiy qoidasi nimaga tegishli?",["Elektronlarning energetik tartibda joylashishiga","Faqat yadro parchalanishiga","Faqat kimyoviy muvozanatga","Faqat eritmalar hosil bo‘lishiga"],0,"Klechkovskiy qoidasi elektronlarning orbital va pog‘onachalar bo‘yicha to‘lish tartibini belgilaydi."),
-Q("d-pog‘onachada nechta orbital mavjud?",["3","5","7","1"],1,"d-pog‘onachada beshta orbital mavjud."),
-Q("f-pog‘onachada nechta orbital mavjud?",["3","5","7","9"],2,"f-pog‘onachada yettita orbital mavjud."),
-Q("Har bir orbitalda ko‘pi bilan nechta elektron joylashadi?",["1","2","4","8"],1,"Bitta orbitalda qarama-qarshi spinli ikkita elektron joylashishi mumkin."),
-Q("Valent elektronlar qayerda joylashadi?",["Tashqi energetik qavatda","Faqat yadroda","Faqat protonlar orasida","Faqat neytronlar qatlamida"],0,"Valent elektronlar odatda atomning tashqi elektron qavatida joylashadi.")
-]
-},
-{
-name:"Kimyoviy bog‘lanish va molekula tuzilishi",
-theory:`Kimyoviy bog‘lanish modda tuzilishi va xossalarini belgilovchi asosiy omildir.
-
-Kovalent bog‘lanish atomlar orasida elektron juftlarining umumlashuvi natijasida hosil bo‘ladi.
-
-Bog‘lanish qutbliligi atomlarning elektrmanfiyligi farqiga bog‘liq. Elektrmanfiylik — atomning kimyoviy bog‘dagi elektronlarni o‘ziga tortish xususiyatidir.
-
-Molekulaning qutbliligi faqat bog‘lanish qutbliligiga emas, balki molekulaning fazoviy tuzilishiga ham bog‘liq.
-
-Molekula simmetrik tuzilishga ega bo‘lsa, ayrim qutbli bog‘larning ta’siri o‘zaro kompensatsiyalanishi mumkin.
-
-Gibridlanish atom orbitallarining o‘zaro aralashib, yangi bir xil energiyali orbitallar hosil qilishini bildiradi.
-
-sp, sp² va sp³ gibridlanish uglerod birikmalarining tuzilishini tushuntirishda muhim.
-
-Molekulalar orasida dispersiya kuchlari, dipol-dipol ta’sirlari va vodorod bog‘lanish mavjud bo‘lishi mumkin.
-
-Molekulalararo ta’sirlar moddalarning qaynash harorati, eruvchanligi va agregat holatiga ta’sir qiladi.`,
-formula:"Elektrmanfiylik — elektronni tortish xususiyati.\nMolekula qutbliligi — bog‘ qutbliligi va fazoviy tuzilish bilan bog‘liq.",
-questions:[
-Q("Elektrmanfiylik nimani bildiradi?",["Atomning bog‘ elektronlarini tortish qobiliyatini","Atomning rangini","Neytronlar sonini","Moddaning qaynash haroratini"],0,"Elektrmanfiylik atomning kimyoviy bog‘dagi elektronlarni tortish xususiyatidir."),
-Q("Molekula qutbliligi nimaga bog‘liq?",["Bog‘ qutbliligi va fazoviy tuzilishga","Faqat molekula nomiga","Faqat moddaning rangiga","Faqat neytronlar soniga"],0,"Molekulaning umumiy dipol xususiyati bog‘lar va geometrik tuzilishga bog‘liq."),
-Q("Gibridlanish nima?",["Atom orbitallarining aralashishi","Yadroning parchalanishi","Elektronning yo‘qolishi","Molekulaning bug‘lanishi"],0,"Gibridlanish atom orbitallaridan yangi gibrid orbitallar hosil bo‘lishidir."),
-Q("sp³ gibridlanish qaysi sohada muhim?",["Uglerod birikmalarining fazoviy tuzilishida","Faqat ionlarning rangida","Faqat metallarning erishida","Faqat yadroviy reaksiyalarda"],0,"sp³ gibridlanish organik molekulalarning tetraedrik tuzilishini tushuntirishda muhim."),
-Q("Vodorod bog‘lanish qanday ta’sir?",["Molekulalararo yoki molekula ichidagi maxsus ta’sir","Faqat metall bog‘lanish","Faqat yadro kuchi","Faqat elektron yo‘qotish"],0,"Vodorod bog‘lanish molekulalararo yoki molekula ichida yuzaga keladigan o‘ziga xos ta’sirdir."),
-Q("Molekulalararo kuchlar nimaga ta’sir qiladi?",["Qaynash harorati va fizik xossalarga","Faqat element belgilariga","Faqat atom tartib raqamiga","Faqat yadroning protonlar soniga"],0,"Molekulalararo ta’sirlar qaynash harorati, eruvchanlik va boshqa xossalarga ta’sir ko‘rsatadi."),
-Q("Dipol-dipol ta’siri qaysi molekulalar orasida muhim?",["Qutbli molekulalar orasida","Faqat qutbsiz atomlar orasida","Faqat metall ionlarida","Faqat neytronlar orasida"],0,"Dipol-dipol kuchlari doimiy dipolga ega molekulalar orasida kuzatiladi."),
-Q("Dispersiya kuchlari qanday zarrachalarda uchraydi?",["Barcha atom va molekulalarda","Faqat ionlarda","Faqat metallarda","Faqat qutbli molekulalarda"],0,"Dispersiya kuchlari barcha atom va molekulalarda mavjud."),
-Q("Molekula simmetriyasi nimaga olib kelishi mumkin?",["Bog‘ dipollarining kompensatsiyalanishiga","Protonlarning yo‘qolishiga","Atomlarning parchalanishiga","Elektronlarning yadroga kirishiga"],0,"Simmetrik tuzilishda bog‘ dipollari bir-birini kompensatsiyalashi mumkin."),
-Q("sp² gibridlanish qaysi tuzilishda uchraydi?",["Trigonal tekis tuzilishda","Faqat tetraedrik tuzilishda","Faqat chiziqli tuzilishda","Faqat ion kristallarda"],0,"sp² gibridlanish odatda trigonal tekis elektron geometriyasi bilan bog‘liq.")
-]
-},
-{
-name:"Anorganik birikmalar va ularning xossalari",
-theory:`Anorganik moddalar tarkibi va tuzilishiga ko‘ra turli sinflarga ajratiladi.
-
-Oksidlar ikki elementdan tashkil topgan bo‘lib, ulardan biri kisloroddir.
-
-Asoslar tarkibida metall atomi yoki ammoniy ioni va gidroksid guruhi mavjud bo‘ladi.
-
-Kislotalar tarkibida metallga almashina oladigan vodorod atomlari mavjud bo‘lgan murakkab moddalardir.
-
-Tuzlar kislota qoldig‘i va kationlardan tashkil topgan murakkab birikmalardir.
-
-Oksidlar asosli, kislotali, amfoter va befarq turlarga bo‘linadi.
-
-Asosli oksidlar ko‘pincha asoslar bilan, kislotali oksidlar esa kislotalar bilan bog‘liq kimyoviy xossalarga ega.
-
-Amfoter oksidlar kislotalar bilan ham, ishqorlar bilan ham reaksiyaga kirishishi mumkin.
-
-Kislotalar indikatorlar rangini o‘zgartiradi. Ishqoriy muhit ham indikatorlarga o‘ziga xos ta’sir ko‘rsatadi.
-
-Neytrallanish reaksiyasi kislota va asos o‘zaro ta’sirlashib tuz hamda suv hosil qiladigan jarayondir.
-
-Tuzlar kimyo sanoati, qishloq xo‘jaligi, tibbiyot va kundalik turmushda keng qo‘llanadi.`,
-formula:"Oksidlar, asoslar, kislotalar, tuzlar — anorganik birikmalarning asosiy sinflari.",
-questions:[
-Q("Oksidlar tarkibida qaysi element bo‘ladi?",["Kislorod","Faqat azot","Faqat vodorod","Faqat oltingugurt"],0,"Oksidlar ikki elementli birikmalar bo‘lib, ulardan biri kisloroddir."),
-Q("Asoslarning tarkibida qaysi guruh mavjud?",["Gidroksid guruhi","Nitrat guruhi","Sulfat guruhi","Karbonil guruhi"],0,"Asoslar tarkibida gidroksid guruhi mavjud bo‘ladi."),
-Q("Kislotalarning muhim tarkibiy qismi qaysi?",["Almashina oladigan vodorod","Faqat metall","Faqat elektron","Faqat inert gaz"],0,"Kislotalar tarkibida metallga almashina oladigan vodorod mavjud."),
-Q("Tuzlar qanday ionlardan tashkil topadi?",["Kation va kislota qoldig‘i anionidan","Faqat elektronlardan","Faqat neytronlardan","Faqat vodorod atomlaridan"],0,"Tuzlar musbat kation va kislota qoldig‘i anionidan tashkil topadi."),
-Q("Amfoter oksidlar qanday xususiyatga ega?",["Kislota va asoslar bilan reaksiyaga kirishishi mumkin","Faqat suvda eriydi","Faqat gaz holatida bo‘ladi","Hech qanday reaksiya bermaydi"],0,"Amfoter oksidlar kislotalar va ishqorlar bilan reaksiyaga kirishishi mumkin."),
-Q("Neytrallanish reaksiyasining asosiy mahsulotlari qaysilar?",["Tuz va suv","Faqat gaz","Faqat metall","Faqat kislorod"],0,"Kislota va asos reaksiyasida tuz va suv hosil bo‘ladi."),
-Q("Kislotali oksidlar odatda qaysi moddalar bilan bog‘liq?",["Kislotalar bilan","Faqat metall qotishmalari bilan","Faqat inert gazlar bilan","Faqat oddiy metallar bilan"],0,"Kislotali oksidlar kislotali xususiyatlarni namoyon qiluvchi oksidlardir."),
-Q("Oksidlar qanday turlarga ajratiladi?",["Asosli, kislotali, amfoter va befarq","Faqat suyuq va qattiq","Faqat metall va gaz","Faqat rangli va rangsiz"],0,"Oksidlar kimyoviy xossalariga ko‘ra shu sinflarga ajratiladi."),
-Q("Kislota va ishqor o‘zaro ta’siri qanday ataladi?",["Neytrallanish","Polimerlanish","Sublimatsiya","Allotropiya"],0,"Kislota va asos reaksiyasi neytrallanish deyiladi."),
-Q("Tuzlar qaysi sohada qo‘llanadi?",["Qishloq xo‘jaligida","Faqat astronomiyada","Faqat musiqa sanoatida","Faqat optikada"],0,"Tuzlar o‘g‘itlar, oziq-ovqat, tibbiyot va boshqa sohalarda ishlatiladi.")
-]
-}
-]
-};
-
-let state=JSON.parse(localStorage.getItem("chempro_final")||'{"solved":0,"scores":[],"mistakes":[],"completed":{},"mastered":{},"certificates":[]}');
-let currentGrade="",currentLesson=null,questions=[],index=0,answers=[],mode="topic",seconds=0,clock=null,selected=null;
-
-function save(){localStorage.setItem("chempro_final",JSON.stringify(state));updateHome()}
-function showPage(id,btn){
- document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));
- document.getElementById(id).classList.remove("hidden");
- document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
- if(btn)btn.classList.add("active");
- if(id==="mistakes")renderMistakes();
- if(id==="stats")renderStats();
- if(id==="cert")renderCertificates();
-}
-function updateHome(){
- document.getElementById("totalSolved").textContent=state.solved;
- let avg=state.scores.length?Math.round(state.scores.reduce((a,b)=>a+b,0)/state.scores.length):0;
- document.getElementById("average").textContent=avg+"%";
-}
-function renderGrades(){
- let el=document.getElementById("gradeList");el.innerHTML="";
- Object.keys(DATA).forEach(g=>{
-  let d=document.createElement("div");d.className="tile";
-  d.innerHTML="<b>"+g+"</b><small>"+DATA[g].length+" ta nazariy mavzu</small>";
-  d.onclick=()=>openGrade(g);el.appendChild(d);
+function renderFilters(){
+ const box=document.getElementById("filters");
+ box.innerHTML="";
+ sections.forEach(s=>{
+  const b=document.createElement("button");
+  b.className="filter "+(activeFilter===s?"active":"");
+  b.textContent=s;
+  b.onclick=()=>{activeFilter=s;renderFilters();renderLessons()};
+  box.appendChild(b);
  });
 }
-function openGrade(g){
- currentGrade=g;document.getElementById("topicTitle").textContent=g;
- let el=document.getElementById("topicList");el.innerHTML="";
- DATA[g].forEach((t,i)=>{
-  let key=g+"-"+i,done=state.completed[key]||0,learned=state.mastered[key];
-  let d=document.createElement("div");d.className="tile";
-  d.innerHTML="<b>"+(i+1)+". "+t.name+"</b><small>"+(learned?"✅ Nazariya o‘rganilgan":"📖 O‘rganilmagan")+"</small><p>Eng yaxshi test natijasi: "+done+"%</p><div class='progress'><div style='width:"+done+"%'></div></div>";
-  d.onclick=()=>openLesson(i);el.appendChild(d);
- });
- showPage("topics");
-}
-function openLesson(i){
- currentLesson=DATA[currentGrade][i];
- currentLesson.key=currentGrade+"-"+i;
- let learned=!!state.mastered[currentLesson.key];
- document.getElementById("lessonTitle").textContent=currentLesson.name;
- document.getElementById("lessonBody").innerHTML=`
- <div class="card">
- <h3>📘 Batafsil nazariya</h3>
- <div class="lessonText">${currentLesson.theory}</div>
- <div class="formula">${currentLesson.formula}</div>
- <p><b>O‘zingizni tekshiring:</b> Mavzudagi tushunchalar, xususiyatlar va qonuniyatlarni kitobsiz tushuntirib bera olishingizga ishonch hosil qiling.</p>
- </div>
- <button class="secondary" id="learnButton" style="width:100%" onclick="markLearned()">${learned?"✅ O‘rganilgan":"✓ O‘rganib bo‘ldim"}</button>
- <p id="learnMessage" class="muted">${learned?"Nazariyani o‘rganganingiz tasdiqlangan.":"Avval mavzuni o‘qib chiqing va o‘rganib bo‘lganingizni tasdiqlang."}</p>
- <button id="lessonTestButton" style="width:100%" ${learned?"":"disabled"} onclick="startTopicTest()">Mavzu testini boshlash →</button>`;
- showPage("lesson");
-}
-function markLearned(){
- if(!currentLesson)return;
- state.mastered[currentLesson.key]=true;save();
- document.getElementById("learnButton").textContent="✅ O‘rganilgan";
- document.getElementById("learnMessage").textContent="Nazariyani o‘rganish tasdiqlandi. Endi testni boshlashingiz mumkin.";
- document.getElementById("lessonTestButton").disabled=false;
-}
-function startTopicTest(){
- if(!currentLesson||!state.mastered[currentLesson.key]){
-  alert("Avval «O‘rganib bo‘ldim» tugmasini bosing.");return;
+
+function renderLessons(){
+ const q=document.getElementById("search").value.toLowerCase().trim();
+ const box=document.getElementById("lessonList");
+ box.innerHTML="";
+ const found=lessons.map((x,i)=>({...x,index:i})).filter(x=>
+  (activeFilter==="Barchasi"||x.section===activeFilter)&&
+  (x.title.toLowerCase().includes(q)||x.section.toLowerCase().includes(q))
+ );
+ if(!found.length){
+  box.innerHTML="<p>Mavzu topilmadi.</p>";return;
  }
- questions=currentLesson.questions;startQuiz("topic",0);
-}
-function shuffle(a){return a.sort(()=>Math.random()-.5)}
-function startExam(){
- questions=shuffle(Object.values(DATA).flatMap(group=>group.flatMap(t=>t.questions))).slice(0,20);
- startQuiz("exam",30*60);
-}
-function startQuiz(m,time){
- mode=m;index=0;answers=[];seconds=time;
- document.getElementById("quizMode").textContent=m==="exam"?"Nazariy sinov imtihoni":"Mavzu testi";
- showPage("quiz");renderQuestion();
- clearInterval(clock);
- if(time>0){
-  document.getElementById("timer").textContent="30:00";
-  clock=setInterval(()=>{
-   seconds--;
-   document.getElementById("timer").textContent=Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
-   if(seconds<=0){clearInterval(clock);finishQuiz()}
-  },1000);
- }else document.getElementById("timer").textContent="Mashq rejimi";
-}
-function renderQuestion(){
- let item=questions[index];
- document.getElementById("questionNumber").textContent="Savol "+(index+1)+" / "+questions.length;
- document.getElementById("quizProgress").style.width=(index/questions.length*100)+"%";
- document.getElementById("questionText").textContent=item.text;
- document.getElementById("options").innerHTML="";
- document.getElementById("explanation").classList.add("hidden");
- let btn=document.getElementById("nextBtn");btn.disabled=true;btn.textContent=index===questions.length-1?"Natijani ko‘rish":"Keyingi savol";btn.onclick=nextQuestion;
- item.options.forEach((o,i)=>{
-  let b=document.createElement("button");b.className="option";b.textContent=String.fromCharCode(65+i)+") "+o;
-  b.onclick=()=>choose(i,b);document.getElementById("options").appendChild(b);
+ found.forEach(x=>{
+  const done=completed.includes(x.index);
+  const card=document.createElement("div");
+  card.className="lesson";
+  card.innerHTML=`
+   <h3>${done?"✓ ":""}${x.title}</h3>
+   <p>${x.section}</p>
+   <div class="lesson-meta">
+    <span class="tag">${x.quiz.length} ta test</span>
+    <span>${done?"O‘zlashtirilgan":"O‘rganilmagan"}</span>
+   </div>
+   <div class="progress"><div style="width:${done?100:0}%"></div></div>`;
+  card.onclick=()=>openLesson(x.index);
+  box.appendChild(card);
  });
 }
-function choose(i,b){
- if(answers[index]!==undefined)return;
- answers[index]=i;
- let item=questions[index],correct=i===item.answer;
- document.querySelectorAll(".option").forEach((x,j)=>{
-  x.disabled=true;
-  if(j===item.answer)x.classList.add("correct");
-  if(j===i&&!correct)x.classList.add("wrong");
+
+function openLesson(index){
+ currentIndex=index;
+ document.getElementById("home").classList.add("hidden");
+ document.getElementById("quizPage").classList.add("hidden");
+ document.getElementById("lessonPage").classList.remove("hidden");
+ const x=lessons[index];
+ document.getElementById("lessonTitle").textContent=x.title;
+ document.getElementById("lessonSection").textContent=x.section;
+ document.getElementById("lessonTheory").innerHTML=x.theory;
+ document.getElementById("doneButton").textContent=
+ completed.includes(index)?"✓ O‘zlashtirilgan":"✓ O‘rganib bo‘ldim";
+ document.getElementById("doneMessage").textContent=
+ completed.includes(index)?"Bu mavzuni o‘rganilgan deb belgilagansiz.":"";
+ window.scrollTo(0,0);
+}
+
+function markDone(){
+ if(!completed.includes(currentIndex))completed.push(currentIndex);
+ saveProgress();
+ document.getElementById("doneButton").textContent="✓ O‘zlashtirilgan";
+ document.getElementById("doneMessage").textContent=
+ "Mavzu o‘rganilganlar ro‘yxatiga qo‘shildi!";
+}
+
+function goHome(){
+ document.getElementById("lessonPage").classList.add("hidden");
+ document.getElementById("quizPage").classList.add("hidden");
+ document.getElementById("home").classList.remove("hidden");
+ renderLessons();
+ window.scrollTo(0,0);
+}
+function backToLesson(){openLesson(currentIndex)}
+
+function startQuiz(){
+ selectedAnswers={};
+ document.getElementById("lessonPage").classList.add("hidden");
+ document.getElementById("quizPage").classList.remove("hidden");
+ document.getElementById("quizTitle").textContent=lessons[currentIndex].title+" — test";
+ document.getElementById("quizResult").classList.add("hidden");
+ const box=document.getElementById("quizQuestions");
+ box.innerHTML="";
+ lessons[currentIndex].quiz.forEach((q,i)=>{
+  const div=document.createElement("div");
+  div.className="quiz-question";
+  div.innerHTML=`<h3>${i+1}. ${q[0]}</h3>`;
+  q[1].forEach((option,j)=>{
+   const b=document.createElement("button");
+   b.className="option";
+   b.textContent=String.fromCharCode(65+j)+") "+option;
+   b.onclick=()=>{
+    selectedAnswers[i]=j;
+    div.querySelectorAll(".option").forEach(el=>el.classList.remove("selected"));
+    b.classList.add("selected");
+   };
+   div.appendChild(b);
+  });
+  box.appendChild(div);
  });
- let ex=document.getElementById("explanation");
- ex.className="result "+(correct?"good":"bad");
- ex.textContent=(correct?"To‘g‘ri javob! ":"Noto‘g‘ri javob. ")+item.explain;
- if(!correct){
-  state.mistakes.push({text:item.text,options:item.options,answer:item.answer,explain:item.explain});
-  save();
- }
- document.getElementById("nextBtn").disabled=false;
+ window.scrollTo(0,0);
 }
-function nextQuestion(){
- if(index<questions.length-1){index++;renderQuestion()}else finishQuiz();
-}
+
 function finishQuiz(){
- clearInterval(clock);
- let correct=answers.filter((a,i)=>a===questions[i].answer).length;
- let score=Math.round(correct/questions.length*100);
- state.solved+=questions.length;state.scores.push(score);
- if(mode==="topic"&&currentLesson){
-  state.completed[currentLesson.key]=Math.max(state.completed[currentLesson.key]||0,score);
+ const questions=lessons[currentIndex].quiz;
+ if(Object.keys(selectedAnswers).length!==questions.length){
+  alert("Iltimos, barcha savollarga javob bering.");return;
  }
- save();
- document.getElementById("questionNumber").textContent="Sinov yakunlandi";
- document.getElementById("quizProgress").style.width="100%";
- document.getElementById("questionText").innerHTML="<h2>Natijangiz: "+score+"%</h2>"+correct+" / "+questions.length+" ta to‘g‘ri javob";
- document.getElementById("options").innerHTML="";
- let ex=document.getElementById("explanation");ex.classList.remove("hidden");
- ex.className="result "+(score>=80?"good":"bad");
- ex.textContent=score===100?"Mukammal natija! Barcha savollarga to‘g‘ri javob berdingiz. Sertifikat olishingiz mumkin.":score>=70?"Yaxshi natija! Xatolarni qayta ko‘rib chiqing va yana urinib ko‘ring.":"Xafa bo‘lmang. Nazariyani qayta o‘qing, xatolarni tahlil qiling va qayta test ishlang.";
- let btn=document.getElementById("nextBtn");btn.textContent="Bosh sahifaga qaytish";btn.onclick=()=>showPage("home");btn.disabled=false;
- if(score===100){
-  let c=document.createElement("button");c.textContent="🏅 Sertifikat yaratish";c.style.width="100%";c.style.marginTop="12px";c.onclick=()=>createCertificate(score);
-  document.getElementById("options").appendChild(c);
- }
-}
-function renderMistakes(){
- let el=document.getElementById("mistakeList");el.innerHTML="";
- if(!state.mistakes.length){el.innerHTML="<p>Hozircha xatolar yo‘q. Testlarni ishlaganingizdan keyin xato javoblar shu yerda saqlanadi.</p>";return}
- state.mistakes.slice(-50).reverse().forEach(m=>{
-  let d=document.createElement("div");d.className="tile";
-  d.innerHTML="<b>"+m.text+"</b><p>To‘g‘ri javob: "+m.options[m.answer]+"</p><small>"+m.explain+"</small>";
-  el.appendChild(d);
+ let score=0;
+ questions.forEach((q,i)=>{
+  if(selectedAnswers[i]===q[2])score++;
+  const div=document.querySelectorAll(".quiz-question")[i];
+  div.querySelectorAll(".option").forEach((b,j)=>{
+   if(j===q[2])b.classList.add("correct");
+   else if(j===selectedAnswers[i])b.classList.add("wrong");
+   b.disabled=true;
+  });
  });
+ const percent=Math.round(score/questions.length*100);
+ bestScores[currentIndex]=Math.max(bestScores[currentIndex]||0,percent);
+ saveProgress();
+ const result=document.getElementById("quizResult");
+ result.classList.remove("hidden");
+ result.innerHTML=`
+  <h2>Test natijasi</h2>
+  <h2 style="color:var(--primary)">${score} / ${questions.length}</h2>
+  <p>Natija: <b>${percent}%</b></p>
+  <p>${percent>=80?"Ajoyib! Mavzuni yaxshi o‘zlashtirgansiz.":"Yaxshi harakat! Nazariyani qayta o‘qib, yana urinib ko‘ring."}</p>
+  <p>Eng yaxshi natijangiz: ${bestScores[currentIndex]}%</p>
+  <button class="primary" onclick="startQuiz()">Qayta ishlash</button>
+ `;
+ result.scrollIntoView({behavior:"smooth"});
 }
-function renderStats(){
- let avg=state.scores.length?Math.round(state.scores.reduce((a,b)=>a+b,0)/state.scores.length):0;
- let learned=Object.keys(state.mastered).filter(k=>state.mastered[k]).length;
- document.getElementById("statsBody").innerHTML="<h3>O‘rtacha natija: "+avg+"%</h3><p>Yechilgan savollar: "+state.solved+"</p><p>Testlar soni: "+state.scores.length+"</p><p>O‘rganilgan mavzular: "+learned+"</p><p>100% natijalar: "+state.scores.filter(x=>x===100).length+"</p>";
+
+document.getElementById("search").addEventListener("input",renderLessons);
+renderFilters();
+renderLessons();
+updateStats();
+
+// Telegram Mini App bilan moslashuv
+if(window.Telegram && window.Telegram.WebApp){
+ Telegram.WebApp.ready();
+ Telegram.WebApp.expand();
 }
-function createCertificate(score){
- let name=prompt("Sertifikat uchun ism-familiyangizni kiriting:");
- if(!name)return;
- let c={name,score,id:"CH-"+Date.now().toString(36).toUpperCase(),date:new Date().toLocaleDateString("uz-UZ")};
- state.certificates.push(c);save();renderCertificates();showCertificate(c);
-}
-function renderCertificates(){
- let el=document.getElementById("certBody");el.innerHTML="";
- if(!state.certificates.length){el.innerHTML="<p>Hozircha sertifikatlar yo‘q. Testni 100% natija bilan yakunlang.</p>";return}
- state.certificates.forEach(c=>{
-  let b=document.createElement("button");b.style.width="100%";b.style.margin="8px 0";
-  b.textContent=c.name+" — "+c.score+"% | Ko‘rish";b.onclick=()=>showCertificate(c);el.appendChild(b);
- });
-}
-function showCertificate(c){
- let w=window.open("","_blank");
- if(!w){alert("Sertifikat oynasi bloklandi. Brauzerda pop-up oynalariga ruxsat bering.");return}
- w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Sertifikat</title><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><style>body{font-family:Arial;padding:20px;background:#eee}#certificate{background:white;color:#19243b;padding:35px;border:9px double #a77c2b;text-align:center;max-width:700px;margin:auto}h1{color:#a77c2b}.seal{border:3px double #a77c2b;border-radius:50%;width:85px;height:85px;display:flex;align-items:center;justify-content:center;margin:20px auto;color:#a77c2b;font-weight:bold}#qr{margin:15px auto;width:100px}@media print{button{display:none}}</style></head><body><div id="certificate"><h1>MUVAFFAQIYAT SERTIFIKATI</h1><p>Ushbu sertifikat</p><h2>${escapeHtml(c.name)}</h2><p>Kimyo fanidan nazariy test sinovini</p><h2>${c.score}%</h2><p>natija bilan yakunlagani uchun taqdim etiladi.</p><div class="seal">CHEMISTRY<br>PRO</div><p><b>Muallif:</b> Maxamatraximova Mubina</p><p><i>M. Mubina</i></p><p>${c.date} | ID: ${c.id}</p><div id="qr"></div><small>QR kod sertifikat ID sini ko‘rsatadi.</small></div><br><center><button onclick="window.print()">Chop etish / PDF</button></center><script>new QRCode(document.getElementById('qr'),{text:${JSON.stringify("CHEMISTRY PRO | "+c.id+" | "+c.name+" | "+c.score+"%")},width:100,height:100});<\/script></body></html>`);
- w.document.close();
-}
-function escapeHtml(s){
- return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-renderGrades();updateHome();
 </script>
 </body>
 </html>
-

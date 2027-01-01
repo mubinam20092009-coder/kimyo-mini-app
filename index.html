@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kimyo Nazariya — Mini Ilova</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0ea5e9;
+      --accent-text: #ffffff;
+      --border: #e2e8f0;
+      --ok: #16a34a;
+      --err: #dc2626;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      padding-bottom: 40px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #0284c7, #0f766e);
+      color: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 13px;
+      opacity: 0.92;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .formula {
+      margin-top: 8px;
+      display: inline-block;
+      background: rgba(14, 165, 233, 0.12);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .flashcard {
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .flashcard .label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .flashcard .term {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn.secondary {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .option {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-top: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .option.correct {
+      border-color: var(--ok);
+      background: rgba(22, 163, 74, 0.12);
+    }
+
+    .option.wrong {
+      border-color: var(--err);
+      background: rgba(220, 38, 38, 0.12);
+    }
+
+    .explain {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1 id="title">Kimyo Nazariya</h1>
+    <p id="subtitle">Telegram Mini Ilova • Mavzular, kartalar va test</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="theory">Nazariya</button>
+    <button class="tab-btn" data-tab="cards">Kartalar</button>
+    <button class="tab-btn" data-tab="quiz">Test</button>
+  </div>
+
+  <section id="theory"></section>
+
+  <section id="cards" class="hidden">
+    <div class="card flashcard" id="flashcard">
+      <div class="label" id="fcLabel">Savol (bosib javobni ko‘ring)</div>
+      <div class="term" id="fcText"></div>
+    </div>
+    <div class="row">
+      <button class="btn secondary" id="prevCard">Oldingi</button>
+      <button class="btn" id="nextCard">Keyingi</button>
+    </div>
+  </section>
+
+  <section id="quiz" class="hidden">
+    <div id="quizBox"></div>
+  </section>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const tp = tg.themeParams || {};
+      const r = document.documentElement.style;
+      if (tp.bg_color) r.setProperty("--bg", tp.bg_color);
+      if (tp.secondary_bg_color) r.setProperty("--card", tp.secondary_bg_color);
+      if (tp.text_color) r.setProperty("--text", tp.text_color);
+      if (tp.hint_color) r.setProperty("--muted", tp.hint_color);
+      if (tp.button_color) r.setProperty("--accent", tp.button_color);
+      if (tp.button_text_color) r.setProperty("--accent-text", tp.button_text_color);
+
+      const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (user && user.first_name) {
+        document.getElementById("subtitle").textContent =
+          `Salom, ${user.first_name}! Kimyodan nazariyani mustahkamlang.`;
+      }
+    }
+
+    const theoryData = [
+      {
+        title: "1. Atom tuzilishi",
+        text: "Atom markazida proton (p⁺) va neytron (n⁰) joylashgan yadro, uning atrofida esa elektron (e⁻) qobiqlari mavjud.",
+        formula: "A = Z + N (Massa soni = Proton + Neytron)"
+      },
+      {
+        title: "2. Kimyoviy bog‘lanish",
+        text: "Ion bog‘lanish elektronlarning to‘liq ko‘chishi, kovalent bog‘lanish esa umumiy elektron juftlari hosil bo‘lishi bilan yuzaga keladi.",
+        formula: "Na⁺Cl⁻ (ion) • H₂, O₂ (kovalent)"
+      },
+      {
+        title: "3. Oksidlanish darajasi",
+        text: "Birikmalarda vodorod odatda +1 (gidridlarda -1), kislorod esa -2 oksidlanish darajasiga ega bo‘ladi.",
+        formula: "H₂SO₄: H(+1), O(-2), S(+6)"
+      },
+      {
+        title: "4. Elektrolitik dissotsiatsiya",
+        text: "Suvda eriganda yoki suyuqlanganda ionlarga ajraluvchi moddalar elektrolitlar deyiladi.",
+        formula: "HCl → H⁺ + Cl⁻"
+      }
+    ];
+
+    const flashData = [
+      { q: "Valentlik nima?", a: "Atomning boshqa atomlar bilan hosil qila oladigan kimyoviy bog‘lar soni." },
+      { q: "Izotoplar deb nimaga aytiladi?", a: "Bir xil proton soniga, lekin har xil neytron soniga ega atom turlari." },
+      { q: "Ekzotermik reaksiya", a: "Issiqlik ajralib chiqishi bilan boradigan kimyoviy reaksiya (ΔH < 0)." },
+      { q: "Katalizator vazifasi", a: "Aktivlanish energiyasini kamaytirib, reaksiyani tezlashtiradi, lekin muvozanatni siljitmaydi." }
+    ];
+
+    const quizData = [
+      {
+        q: "Qaysi zarracha elektr zaryadiga ega emas?",
+        opts: ["Proton", "Elektron", "Neytron", "Kation"],
+        ans: 2,
+        exp: "Neytron (n⁰) zaryadsiz zarracha hisoblanadi."
+      },
+      {
+        q: "H₂SO₄ molekulasida oltingugurt (S) ning oksidlanish darajasi nechaga teng?",
+        opts: ["+2", "+4", "+6", "-2"],
+        ans: 2,
+        exp: "2(+1) + x + 4(-2) = 0 → x = +6."
+      },
+      {
+        q: "Kovalent qutbsiz bog‘lanish qaysi moddada uchraydi?",
+        opts: ["NaCl", "O₂", "HCl", "KBr"],
+        ans: 1,
+        exp: "Bir xil atomlar orasida elektrmanfiylik farqi 0 bo‘ladi (O₂)."
+      }
+    ];
+
+    const theoryEl = document.getElementById("theory");
+    theoryEl.innerHTML = theoryData.map(item => `
+      <div class="card">
+        <h3>${item.title}</h3>
+        <p>${item.text}</p>
+        <div class="formula">${item.formula}</div>
+      </div>
+    `).join("");
+
+    let fcIndex = 0;
+    let showAnswer = false;
+    const fcLabel = document.getElementById("fcLabel");
+    const fcText = document.getElementById("fcText");
+
+    function renderCard() {
+      const item = flashData[fcIndex];
+      fcLabel.textContent = showAnswer
+        ? `Javob (${fcIndex + 1}/${flashData.length})`
+        : `Savol (${fcIndex + 1}/${flashData.length}) — bosib javobni ko‘ring`;
+      fcText.textContent = showAnswer ? item.a : item.q;
+    }
+
+    document.getElementById("flashcard").onclick = () => {
+      showAnswer = !showAnswer;
+      renderCard();
+    };
+    document.getElementById("prevCard").onclick = () => {
+      fcIndex = (fcIndex - 1 + flashData.length) % flashData.length;
+      showAnswer = false;
+      renderCard();
+    };
+    document.getElementById("nextCard").onclick = () => {
+      fcIndex = (fcIndex + 1) % flashData.length;
+      showAnswer = false;
+      renderCard();
+    };
+    renderCard();
+
+    let qIndex = 0;
+    let score = 0;
+    let answered = false;
+    const quizBox = document.getElementById("quizBox");
+
+    function renderQuiz() {
+      if (qIndex >= quizData.length) {
+        quizBox.innerHTML = `
+          <div class="card">
+            <h3>Test yakunlandi!</h3>
+            <p>Natijangiz: <b>${score} / ${quizData.length}</b></p>
+            <div class="row">
+              <button class="btn" id="restartQuiz">Qayta ishlash</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("restartQuiz").onclick = () => {
+          qIndex = 0;
+          score = 0;
+          answered = false;
+          renderQuiz();
+        };
+        return;
+      }
+
+      const item = quizData[qIndex];
+      answered = false;
+      quizBox.innerHTML = `
+        <div class="card">
+          <div class="formula">Savol ${qIndex + 1} / ${quizData.length}</div>
+          <h3 style="margin-top:10px;">${item.q}</h3>
+          ${item.opts.map((opt, i) => `<button class="option" data-i="${i}">${opt}</button>`).join("")}
+          <div class="explain hidden" id="explain"></div>
+          <div class="row hidden" id="nextRow">
+            <button class="btn" id="nextQ">${qIndex + 1 === quizData.length ? "Natijani ko‘rish" : "Keyingi savol"}</button>
+          </div>
+        </div>
+      `;
+
+      quizBox.querySelectorAll(".option").forEach(btn => {
+        btn.onclick = () => {
+          if (answered) return;
+          answered = true;
+          const chosen = Number(btn.dataset.i);
+          quizBox.querySelectorAll(".option").forEach((el, i) => {
+            if (i === item.ans) el.classList.add("correct");
+            else if (i === chosen) el.classList.add("wrong");
+          });
+          if (chosen === item.ans) score++;
+          const exp = document.getElementById("explain");
+          exp.textContent = (chosen === item.ans ? "To‘g‘ri! " : "Noto‘g‘ri. ") + item.exp;
+          exp.classList.remove("hidden");
+          document.getElementById("nextRow").classList.remove("hidden");
+          document.getElementById("nextQ").onclick = () => {
+            qIndex++;
+            renderQuiz();
+          };
+        };
+      });
+    }
+    renderQuiz();
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        ["theory", "cards", "quiz"].forEach(id => {
+          document.getElementById(id).classList.toggle("hidden", id !== target);
+        });
+      };
+    });
+  </script>
+</body>
+</html>

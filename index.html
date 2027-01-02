@@ -3,1080 +3,522 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Kimyo Akademiyasi Pro</title>
+<title>Kimyo Akademiyasi 7–11 Full</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
 :root{
   --bg:#f4f2fc;
   --card:#ffffff;
-  --text:#1d1836;
-  --muted:#6d6687;
-  --primary:#6b46f5;
-  --primary-dark:#4e2fd4;
-  --primary-soft:#efeaff;
-  --green:#10986d;
-  --green-soft:#e6f9f2;
-  --red:#e04f5f;
-  --red-soft:#ffeff1;
-  --amber:#d98a00;
-  --amber-soft:#fff7e6;
-  --border:#e6e0f5;
-  --shadow:0 8px 24px rgba(48,30,110,0.07);
-  --radius:18px;
+  --text:#1b1633;
+  --muted:#675f84;
+  --primary:#5e3be6;
+  --primary-soft:#ede8ff;
+  --accent:#0f9d73;
+  --accent-soft:#e6f8f2;
+  --danger:#d9485f;
+  --danger-soft:#ffedf0;
+  --warn:#d18700;
+  --warn-soft:#fff6e0;
+  --border:#e4def5;
+  --shadow:0 8px 24px rgba(42,24,104,0.07);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;line-height:1.5}
-button,input{font-family:inherit}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;line-height:1.58}
+button,input,select{font-family:inherit}
 header{
-  background:linear-gradient(135deg,#4b29c7 0%,#6b46f5 55%,#9b72ff 100%);
+  background:linear-gradient(135deg,#3e20b0 0%,#5e3be6 55%,#8f67ff 100%);
   color:#fff;
-  padding:28px 18px 42px;
+  padding:26px 18px 40px;
   border-radius:0 0 28px 28px;
-  box-shadow:0 10px 30px rgba(75,41,199,0.22);
-  position:relative;
-  overflow:hidden;
+  box-shadow:0 10px 28px rgba(62,32,176,0.22);
 }
-header::after{
-  content:"";
-  position:absolute;
-  width:180px;height:180px;
-  right:-40px;top:-40px;
-  background:radial-gradient(circle,rgba(255,255,255,0.2) 0%,transparent 70%);
-  border-radius:50%;
-}
-header h1{margin:0 0 6px;font-size:24px;font-weight:800;letter-spacing:-0.3px;position:relative;z-index:1}
-header p{margin:0;color:#ece6ff;font-size:13.5px;position:relative;z-index:1}
-.container{max-width:940px;margin:0 auto;padding:0 15px 30px}
+header h1{margin:0 0 6px;font-size:23px;font-weight:800}
+header p{margin:0;color:#ebe5ff;font-size:13.5px}
+.container{max-width:980px;margin:0 auto;padding:0 14px 36px}
 .stats{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:10px;
-  margin-top:-24px;
-  position:relative;
-  z-index:2;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:9px;
+  margin-top:-22px;position:relative;z-index:2;
 }
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
 .stat{
-  background:var(--card);
-  border-radius:16px;
-  padding:14px 8px;
-  text-align:center;
-  box-shadow:var(--shadow);
-  border:1px solid var(--border);
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:13px 8px;text-align:center;box-shadow:var(--shadow);
 }
-.stat strong{display:block;font-size:22px;color:var(--primary);font-weight:800;line-height:1.1}
+.stat strong{display:block;font-size:20px;color:var(--primary);font-weight:800}
 .stat span{font-size:11px;color:var(--muted);font-weight:600}
 
-.mode-tabs{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:8px;
-  background:#e9e3fb;
-  padding:5px;
-  border-radius:14px;
-  margin:18px 0 14px;
-}
-.mode-tab{
-  border:0;
-  background:transparent;
-  color:var(--muted);
-  padding:10px 12px;
-  border-radius:10px;
-  font-weight:700;
-  font-size:13.5px;
-  cursor:pointer;
-  transition:.2s;
-}
-.mode-tab.active{
-  background:var(--card);
-  color:var(--primary);
-  box-shadow:0 3px 10px rgba(48,30,110,0.08);
-}
-
-.search-wrap{position:relative;margin:10px 0 12px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 10px}
 .search{
-  width:100%;
-  padding:14px 16px;
-  border:1.5px solid var(--border);
-  border-radius:14px;
-  background:var(--card);
-  color:var(--text);
-  font-size:14.5px;
-  outline:none;
-  box-shadow:0 3px 10px rgba(48,30,110,0.03);
-  transition:.2s;
+  flex:1;min-width:220px;padding:12px 15px;border-radius:13px;
+  border:1.5px solid var(--border);background:var(--card);font-size:14px;outline:none;
 }
-.search:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(107,70,245,0.14)}
-
-.filters{
-  display:flex;
-  gap:8px;
-  overflow-x:auto;
-  padding-bottom:10px;
-  scrollbar-width:none;
-}
+.search:focus{border-color:var(--primary)}
+.filters{display:flex;gap:7px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
 .filters::-webkit-scrollbar{display:none}
 .filter{
-  border:1px solid var(--border);
-  background:var(--card);
-  color:var(--text);
-  padding:9px 14px;
-  border-radius:20px;
-  white-space:nowrap;
-  cursor:pointer;
-  font-size:12.5px;
-  font-weight:600;
-  transition:.2s;
+  border:1px solid var(--border);background:var(--card);color:var(--text);
+  padding:8px 13px;border-radius:20px;white-space:nowrap;cursor:pointer;
+  font-size:12.5px;font-weight:700;
 }
-.filter.active{
-  background:var(--primary);
-  color:#fff;
-  border-color:var(--primary);
-  box-shadow:0 4px 12px rgba(107,70,245,0.28);
-}
+.filter.active{background:var(--primary);color:#fff;border-color:var(--primary)}
 
-.section-title{font-size:17px;font-weight:800;margin:14px 0 10px;color:var(--text)}
-.lesson-grid{display:grid;grid-template-columns:1fr;gap:11px}
-@media(min-width:650px){
-  .lesson-grid{grid-template-columns:1fr 1fr}
-  .elements-grid{grid-template-columns:repeat(3,1fr)!important}
-}
-.lesson{
-  background:var(--card);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-  padding:16px;
-  cursor:pointer;
-  box-shadow:0 3px 12px rgba(48,30,110,0.04);
-  transition:transform .16s,border-color .16s,box-shadow .16s;
-}
-.lesson:hover{transform:translateY(-2px);border-color:#cbbdf8;box-shadow:var(--shadow)}
-.lesson:active{transform:scale(0.99)}
-.lesson h3{font-size:15px;margin:0 0 6px;color:var(--text);font-weight:700}
-.lesson p{font-size:12px;color:var(--muted);margin:0}
-.lesson-meta{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-top:12px;
-  font-size:11.5px;
-  color:var(--muted);
-  gap:8px;
-}
-.tag{
-  display:inline-block;
-  background:var(--primary-soft);
-  color:var(--primary);
-  padding:5px 9px;
-  border-radius:8px;
-  font-weight:700;
-  font-size:11px;
-}
-.tag.green{background:var(--green-soft);color:var(--green)}
-.tag.amber{background:var(--amber-soft);color:var(--amber)}
-.progress{height:7px;background:#ece8f6;border-radius:10px;margin-top:10px;overflow:hidden}
-.progress div{height:100%;background:linear-gradient(90deg,#10986d,#2fd19f);width:0;transition:width .35s ease}
-
-/* Elements cards */
-.elements-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.el-card{
-  background:var(--card);
-  border:1px solid var(--border);
-  border-radius:16px;
-  padding:14px;
-  box-shadow:0 3px 12px rgba(48,30,110,0.04);
-  cursor:pointer;
+.grid{display:grid;grid-template-columns:1fr;gap:11px}
+@media(min-width:680px){.grid{grid-template-columns:1fr 1fr}}
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:18px;
+  padding:16px;cursor:pointer;box-shadow:0 3px 12px rgba(42,24,104,0.04);
   transition:.16s;
 }
-.el-card:hover{transform:translateY(-2px);border-color:#c6b6f7;box-shadow:var(--shadow)}
-.el-top{display:flex;justify-content:space-between;align-items:flex-start}
-.el-num{font-size:11px;font-weight:700;color:var(--muted)}
-.el-mass{font-size:11px;color:var(--muted)}
-.el-sym{font-size:28px;font-weight:900;color:var(--primary);line-height:1.1;margin:4px 0}
-.el-name{font-size:13.5px;font-weight:700;color:var(--text)}
-.el-group{font-size:11px;color:var(--muted);margin-top:3px}
+.card:hover{transform:translateY(-2px);border-color:#c6b8f8;box-shadow:var(--shadow)}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.badge{
+  display:inline-block;background:var(--primary-soft);color:var(--primary);
+  padding:4px 9px;border-radius:8px;font-size:11px;font-weight:700;
+}
+.badge.green{background:var(--accent-soft);color:var(--accent)}
+.badge.amber{background:var(--warn-soft);color:var(--warn)}
+.card h3{margin:0 0 5px;font-size:15.5px;font-weight:800}
+.card p{margin:0;color:var(--muted);font-size:12.5px}
+.progress{height:7px;background:#ece8f6;border-radius:99px;margin-top:11px;overflow:hidden}
+.progress div{height:100%;background:linear-gradient(90deg,#0f9d73,#2ad49f);width:0}
 
-/* Content page */
 .back{
-  border:0;
-  background:transparent;
-  color:var(--primary);
-  padding:12px 0 8px;
-  cursor:pointer;
-  font-size:14px;
-  font-weight:700;
-  display:inline-flex;
-  align-items:center;
-  gap:5px;
+  border:0;background:transparent;color:var(--primary);font-weight:700;
+  font-size:14px;padding:12px 0 8px;cursor:pointer;
 }
-.content{
-  background:var(--card);
-  border-radius:20px;
-  padding:20px;
-  line-height:1.72;
-  font-size:14.5px;
-  box-shadow:var(--shadow);
-  border:1px solid var(--border);
+.panel{
+  background:var(--card);border:1px solid var(--border);border-radius:20px;
+  padding:20px;box-shadow:var(--shadow);
 }
-.content h2{font-size:21px;line-height:1.3;margin:10px 0 12px;color:var(--text)}
-.content h3{color:var(--primary);margin:20px 0 8px;font-size:16px}
-.content p{margin:9px 0}
-.content ul{padding-left:20px;margin:8px 0}
-.content li{margin:4px 0}
+.panel h2{margin:8px 0 12px;font-size:21px}
+.panel h3{margin:18px 0 7px;font-size:16px;color:var(--primary)}
 .formula{
-  background:#f4f0ff;
-  border-left:4px solid var(--primary);
-  padding:12px 14px;
-  border-radius:10px;
-  margin:12px 0;
-  font-weight:700;
-  color:#2b1c63;
+  background:#f4f0ff;border-left:4px solid var(--primary);padding:11px 14px;
+  border-radius:10px;margin:10px 0;font-weight:700;color:#281961;
 }
 .note{
-  background:var(--green-soft);
-  border-left:4px solid var(--green);
-  padding:12px 14px;
-  border-radius:10px;
-  margin:12px 0;
-  color:#114d39;
+  background:var(--accent-soft);border-left:4px solid var(--accent);padding:11px 14px;
+  border-radius:10px;margin:10px 0;color:#0e4f3b;
 }
+.tbl-wrap{overflow-x:auto;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left}
+th{background:#f3efff;color:#2b1b66}
 
-.action-row{
-  display:flex;
-  gap:9px;
-  flex-wrap:wrap;
-  margin-top:18px;
-}
-.action-row button{flex:1;min-width:135px}
-.primary{
-  background:linear-gradient(135deg,var(--primary),#8361ff);
-  color:#fff;
-  border:0;
-  padding:13px 15px;
-  border-radius:12px;
-  font-weight:700;
-  font-size:14px;
-  cursor:pointer;
-  box-shadow:0 5px 14px rgba(107,70,245,0.25);
-  transition:.15s;
-}
-.primary:active{transform:scale(0.98)}
-.secondary{
-  background:var(--primary-soft);
-  color:var(--primary);
-  border:0;
-  padding:13px 15px;
-  border-radius:12px;
-  font-weight:700;
-  font-size:14px;
-  cursor:pointer;
-}
-.outline{
-  background:var(--card);
-  color:var(--text);
-  border:1.5px solid var(--border);
-  padding:12px 14px;
-  border-radius:12px;
-  font-weight:700;
-  font-size:14px;
-  cursor:pointer;
-}
-.success{
-  background:linear-gradient(135deg,#0f996d,#1fbe8c);
-  color:#fff;
-  border:0;
-  padding:13px 15px;
-  border-radius:12px;
-  font-weight:700;
-  font-size:14px;
-  cursor:pointer;
-}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.actions button{flex:1;min-width:140px}
+.btn{border:0;border-radius:12px;padding:12px 15px;font-weight:700;font-size:14px;cursor:pointer}
+.btn-primary{background:linear-gradient(135deg,var(--primary),#8361ff);color:#fff}
+.btn-success{background:linear-gradient(135deg,#0f9d73,#20bf90);color:#fff}
+.btn-soft{background:var(--primary-soft);color:var(--primary)}
+.btn-outline{background:var(--card);color:var(--text);border:1.5px solid var(--border)}
 
-/* Quiz */
-.quiz-question{
-  background:var(--card);
-  border:1px solid var(--border);
-  padding:16px;
-  border-radius:16px;
-  margin:12px 0;
-  box-shadow:0 3px 10px rgba(48,30,110,0.03);
+.q-card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:15px;margin:11px 0;box-shadow:0 3px 10px rgba(42,24,104,0.03);
 }
-.quiz-question h3{font-size:15px;margin:0 0 11px;color:var(--text)}
-.option{
-  display:block;
-  width:100%;
-  text-align:left;
-  padding:12px 13px;
-  margin:7px 0;
-  background:#f8f6fd;
-  border:1.5px solid var(--border);
-  border-radius:11px;
-  cursor:pointer;
-  color:var(--text);
-  font-size:14px;
-  transition:.15s;
+.q-card h4{margin:0 0 10px;font-size:15px}
+.opt{
+  display:block;width:100%;text-align:left;padding:11px 13px;margin:6px 0;
+  border-radius:11px;border:1.5px solid var(--border);background:#f8f6fd;cursor:pointer;
 }
-.option.selected{border-color:var(--primary);background:var(--primary-soft);font-weight:700}
-.option.correct{border-color:var(--green);background:var(--green-soft);color:#0f523c;font-weight:700}
-.option.wrong{border-color:var(--red);background:var(--red-soft);color:#8f2330;font-weight:700}
+.opt.sel{border-color:var(--primary);background:var(--primary-soft);font-weight:700}
+.opt.ok{border-color:var(--accent);background:var(--accent-soft);color:#0d523d;font-weight:700}
+.opt.bad{border-color:var(--danger);background:var(--danger-soft);color:#911f33;font-weight:700}
 
-.review-box{
-  margin-top:14px;
-  padding:14px;
-  border-radius:14px;
-  background:#fff6f7;
-  border:1px solid #f6cdd2;
-}
-.review-item{margin:8px 0;padding-bottom:8px;border-bottom:1px dashed #ecc4c9;font-size:13.5px}
-.review-item:last-child{border-bottom:0;padding-bottom:0}
-
-/* Certificate */
-.cert-wrap{
-  margin-top:16px;
-  padding:18px;
-  border-radius:16px;
-  border:2px solid #d4af37;
-  background:linear-gradient(145deg,#fffdf5,#f7f3ff);
+.cert{
+  margin-top:16px;padding:22px;border-radius:18px;
+  border:2.5px solid #d4af37;background:linear-gradient(145deg,#fffdf4,#f6f2ff);
   text-align:center;
 }
-.cert-wrap h3{margin:4px 0;color:#4b29c7;font-size:19px}
+.cert h3{margin:6px 0;font-size:21px;color:#3d20ad}
 .cert-qr{display:flex;justify-content:center;margin:12px auto}
-.cert-id{font-size:12px;color:var(--muted);font-family:monospace}
+.cert-meta{font-size:12px;color:var(--muted);font-family:monospace}
+.input-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.input-row input{
+  flex:1;min-width:200px;padding:11px 13px;border-radius:11px;
+  border:1.5px solid var(--border);font-size:14px;
+}
 
 .hidden{display:none!important}
-footer{text-align:center;color:var(--muted);font-size:11.5px;padding:24px 12px 10px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 10px 10px}
+@media print{
+  header,.stats,.toolbar,.filters,.back,.actions,.input-row,footer{display:none!important}
+  body{background:#fff}
+  .panel,.cert{box-shadow:none;border:2px solid #d4af37}
+}
 </style>
 </head>
 <body>
 
 <header>
-  <h1>🧪 Kimyo Akademiyasi Pro</h1>
-  <p>Milliy sertifikat uchun nazariya, kimyoviy elementlar, testlar va QR sertifikat</p>
+  <h1>🧪 Kimyo Akademiyasi — 7–11-sinf To‘liq Bazasi</h1>
+  <p>Barcha sinf mavzulari, batafsil konspektlar, interaktiv testlar va QR kodli sertifikat</p>
 </header>
 
 <div class="container">
-  <!-- HOME -->
-  <div id="home">
+  <div id="homeView">
     <div class="stats">
-      <div class="stat"><strong id="totalCount">0</strong><span>Mavzular</span></div>
-      <div class="stat"><strong id="doneCount">0</strong><span>O‘zlashtirilgan</span></div>
-      <div class="stat"><strong id="percentCount">0%</strong><span>Natija</span></div>
+      <div class="stat"><strong id="stTopics">0</strong><span>Mavzular</span></div>
+      <div class="stat"><strong id="stDone">0</strong><span>O‘zlashtirilgan</span></div>
+      <div class="stat"><strong id="stAvg">0%</strong><span>O‘rtacha test</span></div>
+      <div class="stat"><strong id="stCerts">0</strong><span>Sertifikatlar</span></div>
     </div>
 
-    <div class="mode-tabs">
-      <button class="mode-tab active" id="tabLessons" onclick="switchMode('lessons')">📚 Darslar</button>
-      <button class="mode-tab" id="tabElements" onclick="switchMode('elements')">⚛️ Elementlar</button>
+    <div class="toolbar">
+      <input id="searchInput" class="search" placeholder="🔎 Mavzu, formula, reaksiya yoki sinfni qidiring...">
+      <button class="btn btn-success" onclick="openFinalExam()">🏆 Yakuniy 7–11 Imtihon & QR Sertifikat</button>
     </div>
 
-    <!-- LESSONS PANEL -->
-    <div id="lessonsPanel">
-      <div class="search-wrap">
-        <input id="search" class="search" placeholder="🔎 Mavzu yoki bo‘lim nomini qidiring...">
-      </div>
-      <div class="filters" id="filters"></div>
-      <h2 class="section-title">Kimyo nazariyasi</h2>
-      <div id="lessonList" class="lesson-grid"></div>
-    </div>
-
-    <!-- ELEMENTS PANEL -->
-    <div id="elementsPanel" class="hidden">
-      <div class="search-wrap">
-        <input id="elementSearch" class="search" placeholder="🔎 Element nomi, belgisi yoki raqamini qidiring (masalan: Fe, Oltin, 8)...">
-      </div>
-      <div class="filters" id="elementFilters"></div>
-      <h2 class="section-title">Asosiy kimyoviy elementlar</h2>
-      <div id="elementsList" class="elements-grid"></div>
-    </div>
+    <div class="filters" id="gradeFilters"></div>
+    <div class="grid" id="topicsGrid"></div>
   </div>
 
-  <!-- LESSON PAGE -->
-  <div id="lessonPage" class="hidden">
+  <div id="topicView" class="hidden">
     <button class="back" onclick="goHome()">← Barcha mavzular</button>
-    <div class="content">
-      <span class="tag" id="lessonSection"></span>
-      <h2 id="lessonTitle"></h2>
-      <div id="lessonTheory"></div>
-
-      <div class="action-row">
-        <button class="primary" id="doneButton" onclick="markDone()">✓ O‘rganib bo‘ldim</button>
-        <button class="outline" onclick="goHome()">🏠 Asosiy sahifa</button>
-        <button class="secondary" onclick="startQuiz()">📝 Testni boshlash</button>
+    <div class="panel">
+      <div class="card-top">
+        <span class="badge" id="tGrade"></span>
+        <span class="badge green" id="tBest"></span>
       </div>
-      <p id="doneMessage" style="color:var(--green);font-size:13px;font-weight:600;margin-top:10px"></p>
+      <h2 id="tTitle"></h2>
+      <div id="tBody"></div>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="startTopicQuiz()">📝 Mavzu testini boshlash</button>
+        <button class="btn btn-soft" id="btnDone" onclick="toggleDone()">✓ O‘rganib bo‘ldim</button>
+        <button class="btn btn-outline" onclick="goHome()">🏠 Asosiy sahifa</button>
+      </div>
+      <p id="doneMsg" style="color:var(--accent);font-weight:700;font-size:13px;margin-top:8px"></p>
     </div>
   </div>
 
-  <!-- ELEMENT DETAIL PAGE -->
-  <div id="elementPage" class="hidden">
-    <button class="back" onclick="goHomeToElements()">← Elementlarga qaytish</button>
-    <div class="content">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-        <span class="tag" id="elDetailType"></span>
-        <span class="tag amber" id="elDetailNum"></span>
-      </div>
-      <h2 id="elDetailTitle"></h2>
-      <div id="elDetailBody"></div>
-      <div class="action-row">
-        <button class="primary" onclick="goHomeToElements()">← Ro‘yxatga qaytish</button>
-        <button class="outline" onclick="goHome()">🏠 Asosiy sahifa</button>
-      </div>
+  <div id="quizView" class="hidden">
+    <button class="back" id="quizBackBtn" onclick="goHome()">← Orqaga</button>
+    <div class="panel" style="margin-bottom:12px">
+      <span class="badge amber" id="qBadge"></span>
+      <h2 id="qTitle"></h2>
+      <p style="margin:0;color:var(--muted);font-size:13.5px">80% va undan yuqori natija olsa, rasmiy QR kodli sertifikat shakllanadi.</p>
     </div>
-  </div>
-
-  <!-- QUIZ PAGE -->
-  <div id="quizPage" class="hidden">
-    <button class="back" onclick="backToLesson()">← Darsga qaytish</button>
-    <h2 id="quizTitle" style="margin:6px 0 12px">Mavzu testi</h2>
-    <div id="quizQuestions"></div>
-    <div class="action-row">
-      <button class="primary" onclick="finishQuiz()">✓ Testni yakunlash</button>
-      <button class="outline" onclick="goHome()">🏠 Asosiy sahifa</button>
+    <div id="qList"></div>
+    <div class="actions">
+      <button class="btn btn-primary" onclick="submitQuiz()">✓ Testni yakunlash</button>
+      <button class="btn btn-outline" onclick="goHome()">🏠 Asosiy sahifa</button>
     </div>
-    <div id="quizResult" class="content hidden" style="margin-top:16px"></div>
+    <div id="qResult" class="panel hidden" style="margin-top:16px"></div>
   </div>
 </div>
 
-<footer>Kimyo Akademiyasi Pro • Muallif: Maxamatraximova Mubina • 2027</footer>
+<footer>Kimyo Akademiyasi Pro • 7–11-sinf • Muallif: Maxamatraximova Mubina • 2027</footer>
 
 <script>
-const rawLessons = [
-{
-  section:"Umumiy kimyo",title:"Atom tuzilishi",
-  theory:`
-  <h3>Atom haqida tushuncha</h3>
-  <p>Atom — kimyoviy elementning xossalarini saqlab qoluvchi eng kichik zarrachadir. Atom markazida musbat zaryadlangan yadro joylashadi. Yadro proton va neytronlardan tashkil topgan, elektronlar esa yadro atrofidagi elektron bulutida joylashadi.</p>
-  <h3>Asosiy zarrachalar</h3>
-  <ul><li><b>Proton (p⁺)</b> — musbat zaryadli (+1), massasi ≈ 1 m.a.b.</li><li><b>Neytron (n⁰)</b> — elektroneytral (0), massasi ≈ 1 m.a.b.</li><li><b>Elektron (e⁻)</b> — manfiy zaryadli (−1), massasi juda kichik.</li></ul>
-  <div class="formula">Z = p⁺ = e⁻ (neytral atomda) &nbsp;|&nbsp; A = p⁺ + n⁰</div>
-  <h3>Izotoplar, izobarlar va izotonlar</h3>
-  <p><b>Izotoplar</b> — yadro zaryadi (Z) bir xil, massa soni (A) turlicha bo‘lgan atomlar (protiy, deyteriy, tritiy). <b>Izobarlar</b> — massa soni bir xil, tartib raqami har xil atomlar. <b>Izotonlar</b> — neytronlar soni bir xil atomlar.</p>`,
-  quiz:[
-    ["Atom yadrosi qanday zarrachalardan tashkil topgan?",["Proton va neytron","Elektron va proton","Faqat elektron","Elektron va neytron"],0],
-    ["Atomning tartib raqami nimani bildiradi?",["Neytronlar sonini","Protonlar sonini","Massa sonini","Qavatlar sonini"],1],
-    ["Izotoplar nimasi bilan farqlanadi?",["Protonlar soni bilan","Elektron zaryadi bilan","Neytronlar soni bilan","Element turi bilan"],2],
-    ["Massa soni (A) qanday topiladi?",["Proton + elektron","Proton + neytron","Neytron − proton","Elektron × 2"],1],
-    ["Neytral atomda protonlar soni nimaga teng?",["Neytronlar soniga","Elektronlar soniga","Massa soniga","Valentlikka"],1]
-  ]
-},
-{
-  section:"Umumiy kimyo",title:"Kvant sonlar",
-  theory:`
-  <h3>Kvant sonlar nima?</h3>
-  <p>Atomdagi elektronning holati to‘rtta kvant soni orqali tavsiflanadi.</p>
-  <ul>
-    <li><b>Bosh kvant soni (n)</b> — energetik pog‘ona (1, 2, 3...).</li>
-    <li><b>Orbital kvant soni (l)</b> — orbital shakli (0 dan n−1 gacha).</li>
-    <li><b>Magnit kvant soni (m)</b> — fazodagi yo‘nalish (−l dan +l gacha).</li>
-    <li><b>Spin kvant soni (s)</b> — elektronning spin holati (+1/2 yoki −1/2).</li>
-  </ul>
-  <div class="formula">s-orbital: l=0 | p-orbital: l=1 | d-orbital: l=2 | f-orbital: l=3</div>
-  <p>Har bir orbitalda qarama-qarshi spinli ko‘pi bilan 2 ta elektron joylashishi mumkin.</p>`,
-  quiz:[
-    ["Orbital shaklini qaysi kvant soni belgilaydi?",["Bosh","Orbital","Magnit","Spin"],1],
-    ["s-orbital uchun l qiymati nechaga teng?",["0","1","2","3"],0],
-    ["Bir orbitalda eng ko‘pi bilan nechta elektron bo‘ladi?",["1","2","4","8"],1],
-    ["d-orbital uchun l qiymati nechaga teng?",["0","1","2","3"],2]
-  ]
-},
-{
-  section:"Umumiy kimyo",title:"Atom energetik pog‘onalari va orbitallar",
-  theory:`
-  <h3>Energetik pog‘onalar</h3>
-  <p>Elektronlar atomda turli energiyaga ega qavatlarda (pog‘onalarda) joylashadi. Pog‘onadagi maksimal elektronlar soni <b>2n²</b> formulasi bilan topiladi.</p>
-  <h3>Joylashtirish qoidalari</h3>
-  <ul>
-    <li><b>Aufbau qoidasi:</b> elektronlar avval energiyasi past orbitallarni egallaydi.</li>
-    <li><b>Pauli prinsipi:</b> bir atomda to‘rtta kvant soni bir xil bo‘lgan ikkita elektron bo‘la olmaydi.</li>
-    <li><b>Hund qoidasi:</b> teng energiyali orbitallar avval bittadan, bir xil spinli elektronlar bilan to‘ladi.</li>
-  </ul>
-  <div class="formula">Orbital sig‘imi: s — 2; p — 6; d — 10; f — 14 elektron</div>`,
-  quiz:[
-    ["Aufbau qoidasiga ko‘ra elektronlar qanday joylashadi?",["Avval yuqori energiyali orbitalga","Avval past energiyali orbitalga","Tasodifiy","Faqat p-orbitalga"],1],
-    ["Pauli prinsipi nimani taqiqlaydi?",["Bir orbitalda ikki elektron bo‘lishini","To‘rtta kvant soni bir xil elektronlarni","s-orbital to‘lishini","Elektronlar spinini"],1],
-    ["p-pog‘onachada ko‘pi bilan nechta elektron bo‘ladi?",["2","4","6","10"],2],
-    ["3-energetik pog‘onada (n=3) maksimal nechta elektron bo‘ladi?",["8","18","32","10"],1]
-  ]
-},
-{
-  section:"Umumiy kimyo",title:"Valent elektron va valentlik",
-  theory:`
-  <h3>Valent elektronlar</h3>
-  <p>Valent elektronlar — kimyoviy bog‘ hosil qilishida qatnashadigan tashqi (ba’zan ichki d-) qavat elektronlaridir.</p>
-  <h3>Valentlik</h3>
-  <p>Valentlik atomning boshqa atomlar bilan hosil qiladigan kimyoviy bog‘lari sonini ifodalaydi. Masalan, suvda kislorod II valentli, vodorod I valentli.</p>
-  <div class="formula">H₂O: H — I valentli; O — II valentli | NH₃: N — III valentli</div>
-  <div class="note">Valentlik — bog‘lar soni, oksidlanish darajasi esa — shartli zaryad.</div>`,
-  quiz:[
-    ["Valent elektronlar qaysi elektronlardir?",["Yadrodagi zarrachalar","Kimyoviy bog‘lanishda qatnashuvchi elektronlar","Faqat ichki qavat elektronlari","Neytronlar"],1],
-    ["Suv molekulasida kislorodning valentligi qanday?",["I","II","III","IV"],1],
-    ["Valentlik nimani ifodalaydi?",["Atom massasini","Bog‘lar hosil qilish qobiliyatini","Yadro zaryadini","Neytronlar sonini"],1],
-    ["Ammiak (NH₃) da azotning valentligi nechaga teng?",["I","II","III","IV"],2]
-  ]
-},
-{
-  section:"Umumiy kimyo",title:"Oksidlanish darajasi",
-  theory:`
-  <h3>Ta’rif va qoidalar</h3>
-  <p>Oksidlanish darajasi — atom elektronlari elektrmanfiyroq atomga to‘liq o‘tdi deb hisoblangandagi shartli zaryaddir.</p>
-  <ul>
-    <li>Oddiy moddalarda elementning oksidlanish darajasi <b>0</b>.</li>
-    <li>Vodorod ko‘pincha <b>+1</b>, metall gidridlarda <b>−1</b>.</li>
-    <li>Kislorod ko‘pincha <b>−2</b>, peroksidlarda <b>−1</b>, OF₂ da <b>+2</b>.</li>
-    <li>Neytral birikmada oksidlanish darajalarining yig‘indisi <b>0</b>.</li>
-  </ul>
-  <div class="formula">H₂SO₄: (+1)×2 + x + (−2)×4 = 0 ⇒ S = +6</div>`,
-  quiz:[
-    ["Oddiy moddalarda oksidlanish darajasi nechaga teng?",["+1","−1","0","+2"],2],
-    ["Suvdagi kislorodning oksidlanish darajasi?",["+2","−2","+1","0"],1],
-    ["H₂SO₄ da oltingugurtning oksidlanish darajasi?",["+4","+6","−2","+2"],1],
-    ["Neytral birikmada oksidlanish darajalari yig‘indisi?",["0","+1","−1","+2"],0]
-  ]
-},
-{
-  section:"Umumiy kimyo",title:"Oddiy va murakkab moddalar",
-  theory:`
-  <h3>Oddiy moddalar</h3>
-  <p>Faqat bitta kimyoviy element atomlaridan tashkil topgan moddalar (O₂, H₂, Fe, S₈, O₃). Bir elementning bir necha oddiy modda hosil qilishi <b>allotropiya</b> deyiladi.</p>
-  <h3>Murakkab moddalar</h3>
-  <p>Ikki yoki undan ortiq kimyoviy element atomlaridan tashkil topgan moddalar (H₂O, CO₂, NaCl, H₂SO₄).</p>
-  <div class="note">O₂ va O₃ — kislorodning allotropik shakllari (oddiy moddalar).</div>`,
-  quiz:[
-    ["Qaysi biri oddiy modda?",["H₂O","CO₂","O₂","NaCl"],2],
-    ["Allotropiya nima?",["Eritma hosil bo‘lishi","Bir elementning bir necha oddiy modda shaklida mavjudligi","Atom parchalanishi","Ionlanish"],1],
-    ["Qaysi biri murakkab modda?",["N₂","Fe","CO₂","O₃"],2]
-  ]
-},
-{
-  section:"Umumiy kimyo",title:"Kimyoviy reaksiyalar va qonunlar",
-  theory:`
-  <h3>Reaksiyalarning asosiy turlari</h3>
-  <ul>
-    <li><b>Birikish:</b> A + B → AB</li>
-    <li><b>Ajralish:</b> AB → A + B</li>
-    <li><b>O‘rin olish:</b> A + BC → AC + B</li>
-    <li><b>Almashinish:</b> AB + CD → AD + CB</li>
-  </ul>
-  <h3>Asosiy stexiometrik qonunlar</h3>
-  <div class="formula">Massa saqlanish: m(reagent) = m(mahsulot) | Ideal gaz: pV = nRT | Zichlik: ρ = m/V</div>
-  <p><b>Tarkibning doimiylik qonuni:</b> sof birikma olinish usulidan qat’i nazar doimiy tarkibga ega. <b>Karrali nisbatlar qonuni:</b> CO va CO₂ da bir xil C ga to‘g‘ri keladigan O massalari 1:2 nisbatda.</p>`,
-  quiz:[
-    ["Bitta moddadan bir nechta modda hosil bo‘lishi qaysi reaksiya?",["Birikish","Ajralish","Almashinish","O‘rin olish"],1],
-    ["Ideal gaz holat tenglamasi qaysi?",["pV = nRT","ρ = m / V","m = I·t","E = m·g·h"],0],
-    ["CO va CO₂ da kislorodlar nisbati qanday?",["1:1","1:2","2:3","3:1"],1],
-    ["Reaksiya unumi formulasi qaysi?",["(amaliy / nazariy) × 100%","(nazariy / amaliy) × 100%","m / V","pV / T"],0]
-  ]
-},
-{
-  section:"Anorganik kimyo",title:"Oksidlar, gidroksidlar, kislotalar va tuzlar",
-  theory:`
-  <h3>Anorganik birikmalarning asosiy sinflari</h3>
-  <ul>
-    <li><b>Oksidlar:</b> asosli (Na₂O, CaO), kislotali (CO₂, SO₃), amfoter (Al₂O₃, ZnO), befarq (CO, NO).</li>
-    <li><b>Asoslar / Ishqorlar:</b> suvda eriydiganlari ishqor deyiladi (NaOH, KOH, Ca(OH)₂).</li>
-    <li><b>Kislotalar:</b> HCl, H₂SO₄, HNO₃, H₃PO₄.</li>
-    <li><b>Tuzlar:</b> NaCl, CaCO₃, K₂SO₄.</li>
-  </ul>
-  <div class="formula">Neytrallanish: HCl + NaOH → NaCl + H₂O</div>`,
-  quiz:[
-    ["Qaysi biri amfoter oksid?",["Na₂O","SO₃","Al₂O₃","CO₂"],2],
-    ["Suvda eriydigan asoslar nima deyiladi?",["Kislotalar","Ishqorlar","Oksidlar","Tuzlar"],1],
-    ["H₂SO₄ qanday kislota?",["Ikki asosli kislorodli","Bir asosli","Kislorodsiz","Amfoter"],0],
-    ["Neytrallanish reaksiyasida nima hosil bo‘ladi?",["Tuz va suv","Faqat gaz","Faqat metall","Oksid"],0]
-  ]
-},
-{
-  section:"Anorganik kimyo",title:"Vodorod, suv, kislorod va ozon",
-  theory:`
-  <h3>Vodorod va suv</h3>
-  <p>Vodorod (H₂) — eng yengil gaz. Suv (H₂O) qutbli erituvchi. Suvning qattiqligiga <b>Ca²⁺ va Mg²⁺</b> ionlari sabab bo‘ladi. Vaqtinchalik qattiqlik qaynatish bilan yo‘qotiladi.</p>
-  <h3>Kislorod va ozon</h3>
-  <p>O₂ yonishni qo‘llab-quvvatlaydi, lekin o‘zi yonmaydi. O₃ (ozon) kuchli oksidlovchi va ultrabinafsha nurlardan himoya qiluvchi qatlam hosil qiladi.</p>`,
-  quiz:[
-    ["Suv qattiqligiga asosan qaysi ionlar sabab bo‘ladi?",["Na⁺ va K⁺","Ca²⁺ va Mg²⁺","Cl⁻ va F⁻","H⁺ va OH⁻"],1],
-    ["Qaynatish qaysi qattiqlikni kamaytiradi?",["Vaqtinchalik","Doimiy","Hech qanday","Barchasini to‘liq"],0],
-    ["Ozonning kimyoviy formulasi?",["O₂","O₃","H₂O₂","CO₂"],1]
-  ]
-},
-{
-  section:"Anorganik kimyo",title:"Galogenlar: F, Cl, Br, I",
-  theory:`
-  <h3>17-guruh elementlari</h3>
-  <p>Ftor (gaz, eng faol), xlor (gaz), brom (suyuqlik), yod (qattiq). Guruh bo‘ylab pastga tushgan sari atom radiusi ortadi, oksidlovchilik kamayadi.</p>
-  <div class="note">Ftoridlar tish emalini mustahkamlaydi, xlor dezinfeksiyada ishlatiladi, yod tirik organizm qalqonsimon bezi uchun muhim.</div>`,
-  quiz:[
-    ["Odatdagi sharoitda suyuq galogen qaysi?",["Ftor","Xlor","Brom","Yod"],2],
-    ["Eng faol galogen va eng kuchli oksidlovchi qaysi?",["Yod","Brom","Xlor","Ftor"],3],
-    ["Galogenlar davriy jadvalning nechanchi guruhida joylashgan?",["1-guruh","2-guruh","17-guruh","18-guruh"],2]
-  ]
-},
-{
-  section:"Anorganik kimyo",title:"Oltingugurt, azot va fosfor birikmalari",
-  theory:`
-  <h3>Oltingugurt (S)</h3>
-  <p>H₂S — zaharli gaz, SO₂ va SO₃ — kislotali oksidlar. H₂SO₄ — kuchli ikki asosli kislota.</p>
-  <h3>Azot (N)</h3>
-  <p>N₂ da mustahkam uch bog‘ bor. NH₃ (ammiak) suvda ishqoriy muhit beradi. HNO₃ — kuchli oksidlovchi kislota.</p>
-  <h3>Fosfor (P) va o‘g‘itlar</h3>
-  <p>Oq fosfor zaharli va o‘z-o‘zidan alangalanishi mumkin, qizil fosfor barqarorroq. O‘simliklar uchun asosiy oziq elementlar: <b>N, P, K</b>.</p>`,
-  quiz:[
-    ["SO₂ qanday oksid?",["Asosli","Kislotali","Amfoter","Befarq"],1],
-    ["Ammiak formulasi qaysi?",["NH₃","NO₂","HNO₃","N₂O"],0],
-    ["O‘simliklar uchun asosiy oziq elementlar?",["Na, Cl, Ar","N, P, K","Fe, Cu, Ag","H, He, Ne"],1],
-    ["Fosforning keng tarqalgan allotropik shakllari?",["Oq va qizil","Qora va ko‘k","Sariq va yashil","Faqat oq"],0]
-  ]
-},
-{
-  section:"Anorganik kimyo",title:"Uglerod va kremniy",
-  theory:`
-  <h3>Uglerod (C)</h3>
-  <p>Allotropik shakllari: olmos, grafit, grafen. CO — is gazi (zaharli), CO₂ — karbonat angidrid (fotosintezda qatnashadi).</p>
-  <h3>Kremniy (Si)</h3>
-  <p>Yarimo‘tkazgich element. SiO₂ — qum va kvarsning asosiy qismi. Silikatlar shisha va keramika ishlab chiqarishda ishlatiladi.</p>`,
-  quiz:[
-    ["Olmos va grafit qaysi elementning allotropik shakllari?",["Kremniy","Uglerod","Oltingugurt","Fosfor"],1],
-    ["Qumning asosiy tarkibiy qismi?",["SiO₂","CO₂","CaO","NaCl"],0],
-    ["CO qanday modda?",["Zaharli uglerod(II)-oksid","Uglerod(IV)-oksid","Tuz","Kislota"],0]
-  ]
-},
-{
-  section:"Anorganik kimyo",title:"Metallar va ularning umumiy xossalari",
-  theory:`
-  <h3>Tuzilishi va xossalari</h3>
-  <p>Metall kristall panjarasida musbat ionlar va erkin harakatlanuvchi elektronlar mavjud. Simob (Hg) — xona haroratida suyuq bo‘lgan yagona metall.</p>
-  <h3>Korroziya va himoya</h3>
-  <p>Korroziya — metallarning yemirilishi (masalan, temirning zanglashi). Bo‘yash, moylash, rux bilan qoplash (galvanizatsiya) korroziyadan himoya qiladi.</p>
-  <h3>Birikmalari</h3>
-  <p>Ishqoriy metallar (Li, Na, K) 1-guruhda, ishqoriy-yer metallari (Mg, Ca) 2-guruhda joylashgan. Cho‘yan va po‘lat — temir-uglerod qotishmalaridir; zanglamaydigan po‘lat tarkibida <b>xrom (Cr)</b> bo‘ladi.</p>`,
-  quiz:[
-    ["Metall bog‘lanishida qanday elektronlar muhim?",["Erkin harakatlanuvchi elektronlar","Faqat neytronlar","Faqat yadro protonlari","Faqat ichki qavat elektronlari"],0],
-    ["Metallarning ko‘pchiligi qanday elektr xossaga ega?",["Elektrni yaxshi o‘tkazadi","Elektrni umuman o‘tkazmaydi","Faqat izolyator","Hech biri"],0],
-    ["Xona haroratida suyuq bo‘lgan metall?",["Temir","Mis","Simob","Rux"],2],
-    ["Zanglamaydigan po‘lat tarkibida qaysi element muhim?",["Xrom","Natriy","Kaliy","Geliy"],0],
-    ["Temirni korroziyadan himoyalashda qaysi metall qoplama ishlatiladi?",["Rux","Natriy","Kaliy","Kalsiy"],0]
-  ]
-},
-{
-  section:"Organik kimyo",title:"Uglevodorodlar: alkan, alken, alkadiyen, alkin, aren",
-  theory:`
-  <h3>Umumiy formulalar</h3>
-  <ul>
-    <li><b>Alkanlar (oddiy bog‘):</b> CₙH₂ₙ₊₂ (metan CH₄)</li>
-    <li><b>Sikloalkanlar / Alkenlar (qo‘sh bog‘):</b> CₙH₂ₙ (eten C₂H₄)</li>
-    <li><b>Alkadiyenlar (2 ta qo‘sh bog‘):</b> CₙH₂ₙ₋₂ (kauchuk olishda)</li>
-    <li><b>Alkinlar (uch bog‘):</b> CₙH₂ₙ₋₂ (etin C₂H₂)</li>
-    <li><b>Arenlar (aromatik halqa):</b> CₙH₂ₙ₋₆ (benzol C₆H₆)</li>
-  </ul>
-  <div class="note">Alken va alkinlar birikish reaksiyalariga moyil; benzol esa asosan almashinish reaksiyalariga kirishadi.</div>`,
-  quiz:[
-    ["Alkanlarning umumiy formulasi?",["CₙH₂ₙ₊₂","CₙH₂ₙ","CₙH₂ₙ₋₂","CₙHₙ"],0],
-    ["Alkenlarda qanday bog‘ mavjud?",["Qo‘sh bog‘","Oddiy bog‘","Uch bog‘","Ion bog‘"],0],
-    ["Etin (atsetilen) formulasi?",["C₂H₂","C₂H₄","C₂H₆","C₆H₆"],0],
-    ["Benzol qaysi sinfga kiradi?",["Alkan","Alken","Aren","Spirt"],2]
-  ]
-},
-{
-  section:"Organik kimyo",title:"Kislorodli organik birikmalar",
-  theory:`
-  <h3>Funksional guruhlar</h3>
-  <ul>
-    <li><b>Spirtlar:</b> R−OH (metanol CH₃OH — juda zaharli, etanol C₂H₅OH)</li>
-    <li><b>Fenollar:</b> Ar−OH (C₆H₅OH, kuchsiz kislotali)</li>
-    <li><b>Oddiy efirlar:</b> R−O−R′</li>
-    <li><b>Aldegidlar:</b> −CHO (oson oksidlanadi)</li>
-    <li><b>Ketonlar:</b> R−CO−R′ (atseton)</li>
-    <li><b>Karbon kislotalar:</b> −COOH (sirka kislota CH₃COOH)</li>
-    <li><b>Murakkab efirlar:</b> −COO− (kislota + spirt ⇌ efir + suv)</li>
-  </ul>`,
-  quiz:[
-    ["Spirtlarning funksional guruhi?",["−OH","−COOH","−CHO","−NH₂"],0],
-    ["Karbon kislotalarning funksional guruhi?",["−COOH","−OH","−CHO","−NH₂"],0],
-    ["Atseton qaysi sinfga kiradi?",["Keton","Aldegid","Spirt","Kislota"],0],
-    ["Esterlanish natijasida nima hosil bo‘ladi?",["Murakkab efir va suv","Faqat tuz","Faqat metall","Faqat gaz"],0]
-  ]
-},
-{
-  section:"Organik kimyo",title:"Yog‘lar, uglevodlar, aminokislotalar va oqsillar",
-  theory:`
-  <h3>Yog‘lar va uglevodlar</h3>
-  <p>Yog‘lar — glitserin va yuqori karbon kislotalarning murakkab efirlari. Uglevodlar: monosaxarid (glyukoza, fruktoza), disaxarid (saxaroza, laktoza), polisaxarid (kraxmal, selluloza).</p>
-  <h3>Aminokislotalar va oqsillar</h3>
-  <p>Aminokislotalarda ham <b>−NH₂</b>, ham <b>−COOH</b> guruhlari bor (amfoter). Oqsillar — peptid bog‘li polimerlar.</p>
-  <ul>
-    <li><b>Birlamchi tuzilish</b> — aminokislotalar ketma-ketligi.</li>
-    <li><b>Ikkilamchi tuzilish</b> — alfa-spiral yoki beta-qavat shakli.</li>
-    <li><b>Uchlamchi tuzilish</b> — polipeptid zanjirining fazoviy buklanishi.</li>
-    <li><b>To‘rtlamchi tuzilish</b> — bir nechta zanjirlarning birikishi.</li>
-  </ul>
-  <div class="note"><b>Biuret reaksiyasi</b> — binafsha rang (peptid bog‘i). <b>Ksantoprotein</b> — sariq rang.</div>`,
-  quiz:[
-    ["Glyukoza qaysi uglevod?",["Monosaxarid","Disaxarid","Polisaxarid","Efir"],0],
-    ["Biuret reaksiyasida qanday rang kuzatiladi?",["Binafsha","Qora","Ko‘k-yashil","Rangsiz"],0],
-    ["Oqsilning tabiiy fazoviy tuzilishi buzilishi nima deyiladi?",["Denaturatsiya","Esterlanish","Polimerlanish","Gidroliz"],0],
-    ["Aminokislotalar tarkibida qaysi guruhlar bo‘ladi?",["Amin va karboksil","Faqat gidroksil","Faqat karbonil","Faqat nitro"],0]
-  ]
-},
-{
-  section:"Fizik kimyo",title:"Kimyoviy bog‘lanish, tezlik va muvozanat",
-  theory:`
-  <h3>Bog‘lanish turlari</h3>
-  <p>Ion (qarama-qarshi ionlar), kovalent (umumiy elektron jufti), metall (delokallashgan elektronlar) va vodorod bog‘i.</p>
-  <h3>Reaksiya tezligi va muvozanat</h3>
-  <p><b>Katalizator</b> aktivlanish energiyasini kamaytirib tezlikni oshiradi, lekin muvozanat holatini o‘zgartirmaydi. <b>Le-Shatelye prinsipi:</b> tashqi ta’sir ko‘rsatilganda sistema uni kamaytirish tomonga siljiydi.</p>`,
-  quiz:[
-    ["Katalizator muvozanat holatini o‘zgartiradimi?",["Yo‘q","Har doim o‘ngga siljitadi","Har doim chapga siljitadi","Mahsulotni yo‘q qiladi"],0],
-    ["Ion bog‘lanish qanday zarrachalar tortishishi bilan bog‘liq?",["Qarama-qarshi zaryadli ionlar","Neytral atomlar","Faqat neytronlar","Molekulalar"],0],
-    ["Kovalent bog‘lanishda nima umumlashadi?",["Elektron juftlari","Protonlar","Neytronlar","Yadrolar"],0]
-  ]
-},
-{
-  section:"Fizik kimyo",title:"Elektrolitlar, OQR, elektroliz va termokimyo",
-  theory:`
-  <h3>Elektrolitik dissotsilanish va elektroliz</h3>
-  <p>Ionlarga ajralish dissotsilanish deyiladi. Musbat ion — kation, manfiy — anion. Elektrolizda <b>katodda qaytarilish</b>, <b>anodda oksidlanish</b> boradi.</p>
-  <div class="formula">Faradey: m = (M × I × t) / (z × F)</div>
-  <h3>Termokimyo va radioaktivlik</h3>
-  <p>Issiqlik ajralsа — <b>ekzotermik</b>, yutilsa — <b>endotermik</b>. <b>Gess qonuni:</b> issiqlik effekti yo‘lga emas, boshlang‘ich va oxirgi holatga bog‘liq.</p>`,
-  quiz:[
-    ["Elektrolizda katodda qaysi jarayon sodir bo‘ladi?",["Qaytarilish","Oksidlanish","Neytrallanish","Gidroliz"],0],
-    ["Issiqlik ajralishi bilan boradigan reaksiya?",["Ekzotermik","Endotermik","Elektrolitik","Fotokimyoviy"],0],
-    ["Oksidlovchi qanday jarayonga uchraydi?",["Qaytariladi","Oksidlanadi","Bug‘lanadi","Parchalanadi"],0],
-    ["Yarim yemirilish davri nimani bildiradi?",["Radioaktiv miqdor yarmiga kamayish vaqtini","Qaynash vaqtini","Reaksiya tugash vaqtini","Sovish vaqtini"],0]
-  ]
-}
+const TOPICS = [
+  {grade:"7-sinf",title:"1. Kimyoga kirish, moddalar va aralashmalar",summary:"Fizik/kimyoviy hodisalar, agregat holatlar, aralashmalarni ajratish usullari.",body:`
+    <h3>Hodisalar va moddalar</h3>
+    <p><b>Fizik hodisalar</b>da moddaning tarkibi o‘zgarmaydi (muz erishi, shisha sinishi). <b>Kimyoviy reaksiyalar</b>da yangi moddalar hosil bo‘ladi (yonish, zanglash, achish).</p>
+    <h3>Aralashmalarni ajratish</h3>
+    <ul><li><b>Filtratsiya</b> — erimaydigan qattiq moddani suyuqlikdan ajratish.</li><li><b>Distillash (haydash)</b> — qaynash harorati farqiga ko‘ra suyuqliklarni ajratish.</li><li><b>Kristallizatsiya</b> — eritmadan kristall ajratish.</li><li><b>Xromatografiya</b> — moddalarning sorbentdagi harakat tezligi farqiga ko‘ra ajratish.</li></ul>`,
+    quiz:[["Qaysi jarayon kimyoviy hodisa?",["Muzning erishi","Temirning zanglashi","Shakar erishi","Suvning bug‘lanishi"],1],["Qaynash harorati farqiga ko‘ra ajratish usuli?",["Filtratsiya","Distillash","Dekantatsiya","Magnitlash"],1],["Kimyoviy reaksiya belgisi emas:",["Cho‘kma tushishi","Gaz ajralishi","Rang o‘zgarishi","Faqat shakl o‘zgarishi"],3]]},
+  {grade:"7-sinf",title:"2. Atom-molekulyar ta’limot va valentlik",summary:"Oddiy/murakkab moddalar, allotropiya, Ar, Mr va valentlik formulalari.",body:`
+    <div class="formula">n = m / M = V / Vm = N / NA | Vm = 22.4 L/mol (n.sh.) | NA = 6.02·10²³</div>
+    <p><b>Valentlik</b> — atomning boshqa atomlar bilan hosil qiladigan bog‘lar soni. O‘zgaruvchan valentlik: Fe (II, III), Cu (I, II), S (II, IV, VI), P (III, V).</p>
+    <div class="note"><b>Allotropiya:</b> bir elementning bir nechta oddiy modda shaklida mavjudligi (O₂ va O₃; olmos, grafit, grafen).</div>`,
+    quiz:[["Normal sharoitda 1 mol gaz hajmi?",["11.2 L","22.4 L","44.8 L","2.24 L"],1],["Allotropiya nima?",["Eritma hosil bo‘lishi","Bir elementning bir necha oddiy modda shakli","Tuz gidrolizi","Atom parchalanishi"],1],["H₂SO₄ da oltingugurt valentligi?",["II","IV","VI","I"],2]]},
+  {grade:"7-sinf",title:"3. Kislorod, vodorod, suv va asosiy sinflar",summary:"Olinishi, xossalari, oksidlar, asoslar, kislotalar va tuzlar.",body:`
+    <div class="formula">2KMnO₄ → K₂MnO₄ + MnO₂ + O₂↑ | Zn + 2HCl → ZnCl₂ + H₂↑</div>
+    <p><b>Oksidlar:</b> asosli (CaO, Na₂O), kislotali (CO₂, SO₃), amfoter (Al₂O₃, ZnO), befarq (CO, NO).</p>`,
+    quiz:[["Qaysi biri amfoter oksid?",["Na₂O","SO₃","Al₂O₃","CO"],2],["Vodorod olishda ishlatiluvchi kislota:",["HCl","HNO₃ (kons)","H₂SO₄ (kons)","H₂SiO₃"],0]]},
+
+  {grade:"8-sinf",title:"4. Atom tuzilishi, kvant sonlar va Davriy qonun",summary:"Proton, neytron, elektron; izotoplar; n, l, m, s; Aufbau, Pauli, Hund; davriy trendlar.",body:`
+    <div class="formula">Z = p⁺ = e⁻ | A = p⁺ + n⁰ | N(pog‘ona) = 2n²</div>
+    <ul><li><b>Davr bo‘ylab (→):</b> radius kamayadi, elektrmanfiylik va metallmaslik ortadi.</li><li><b>Guruh bo‘ylab (↓):</b> radius ortadi, metallik xossa kuchayadi.</li></ul>`,
+    quiz:[["Davr bo‘ylab chapdan o‘ngga atom radiusi qanday o‘zgaradi?",["Kamayadi","Ortadi","O‘zgarmaydi","Nolga tenglashadi"],0],["Pauli prinsipi nimani bildiradi?",["4 kvant soni bir xil 2 ta e⁻ bo‘lmaydi","Orbital 1 ta e⁻ sig‘diradi","Yadro neytronsiz","Spinsiz orbital"],0]]},
+  {grade:"8-sinf",title:"5. Kimyoviy bog‘lanish, gibridlanish va OQR",summary:"Ion, kovalent, vodorod bog‘lari; sp, sp², sp³; oksidlanish-qaytarilish reaksiyalari.",body:`
+    <div class="formula">sp³: 109°28′ (CH₄) | sp²: 120° (C₂H₄) | sp: 180° (C₂H₂)</div>
+    <p>Elektron berish — <b>oksidlanish</b> (qaytaruvchi), elektron olish — <b>qaytarilish</b> (oksidlovchi).</p>`,
+    quiz:[["CH₄ molekulasida uglerod gibridlanishi?",["sp","sp²","sp³","sp³d"],2],["Elektron berish jarayoni:",["Qaytarilish","Oksidlanish","Gidroliz","Neytrallanish"],1]]},
+  {grade:"8-sinf",title:"6. Elektrolitik dissotsilanish, gidroliz va pH",summary:"Kuchli/kuchsiz elektrolitlar, ion tenglamalari, indikatorlar, pH + pOH = 14.",body:`
+    <div class="formula">pH < 7 (kislotali) | pH = 7 (neytral) | pH > 7 (ishqoriy)</div>
+    <p>Fenolftalein ishqoriy muhitda pushti/malina rang beradi. Lakmus kislotada qizil, ishqorda ko‘k.</p>`,
+    quiz:[["Fenolftalein ishqoriy muhitda qanday rangga kiradi?",["Rangsiz","Pushti/malina","Sariq","Qora"],1],["Na₂CO₃ eritmasi muhiti:",["Kislotali","Neytral","Ishqoriy","Oksidlovchi"],2]]},
+
+  {grade:"9-sinf",title:"7. Galogenlar va xalkogenlar (VIIA, VIA)",summary:"F, Cl, Br, I; O₂, O₃, H₂O₂, S, H₂S, SO₂, SO₃, H₂SO₄.",body:`
+    <div class="formula">Faollik: F₂ > Cl₂ > Br₂ > I₂ | Cu + 2H₂SO₄(kons) → CuSO₄ + SO₂↑ + 2H₂O</div>
+    <p>HF shisha (SiO₂) bilan reaksiyaga kirishadi. Konsentrlangan H₂SO₄ sovuqda Fe, Al, Cr ni passivlaydi.</p>`,
+    quiz:[["Qaysi kislota shisha bilan reaksiyaga kirishadi?",["HCl","HF","HNO₃","H₃PO₄"],1],["Suyultirilgan H₂SO₄ qaysi metall bilan reaksiyaga kirmaydi?",["Zn","Mg","Cu","Fe"],2]]},
+  {grade:"9-sinf",title:"8. Azot, fosfor, uglerod va kremniy (VA, IVA)",summary:"NH₃, HNO₃, mineral o‘g‘itlar (N, P, K), allotropiya, CO, CO₂, SiO₂, shisha va sement.",body:`
+    <div class="formula">3Cu + 8HNO₃(suyul) → 3Cu(NO₃)₂ + 2NO↑ + 4H₂O</div>
+    <p>CO₂ ohakli suvni loyqalatadi. Grafit elektr o‘tkazadi, olmos esa eng qattiq tabiiy modda.</p>`,
+    quiz:[["Mineral o‘g‘itlarning asosiy uch elementi?",["Fe, Cu, Zn","N, P, K","Na, Cl, F","Ca, Mg, S"],1],["Elektr o‘tkazuvchi uglerod allotropi:",["Olmos","Grafit","Karbin","Kvars"],1]]},
+  {grade:"9-sinf",title:"9. Metallar, suv qattiqligi va korroziya",summary:"Kuchlanishlar qatori, amfoter metallar, vaqtinchalik/doimiy qattiqlik, cho‘yan va po‘lat.",body:`
+    <div class="formula">2Al + 2NaOH + 6H₂O → 2Na[Al(OH)₄] + 3H₂↑</div>
+    <p>Suv qattiqligiga Ca²⁺ va Mg²⁺ sabab bo‘ladi. Vaqtinchalik qattiqlik qaynatish bilan kamayadi.</p>`,
+    quiz:[["Suv qattiqligini qaynatish bilan yo‘qotish mumkin bo‘lgan turi:",["Doimiy","Vaqtinchalik","Kislotali","Metallik"],1],["Xona haroratida suyuq metall:",["Fe","Zn","Hg","Al"],2]]},
+
+  {grade:"10-sinf",title:"10. Uglevodorodlar: alkan, alken, alkadiyen, alkin, aren",summary:"Umumiy formulalar, izomeriya, Markovnikov, Kucherov, Zelinskiy reaksiyalari.",body:`
+    <div class="tbl-wrap"><table><tr><th>Sinf</th><th>Formula</th><th>Xarakterli reaksiya</th></tr>
+    <tr><td>Alkan</td><td>CₙH₂ₙ₊₂</td><td>Radikal o‘rin olish (SR)</td></tr>
+    <tr><td>Alken</td><td>CₙH₂ₙ</td><td>Elektrofil birikish (AE), polimerlanish</td></tr>
+    <tr><td>Alkin</td><td>CₙH₂ₙ₋₂</td><td>Birikish, Kucherov reaksiyasi</td></tr>
+    <tr><td>Aren</td><td>CₙH₂ₙ₋₆</td><td>Elektrofil o‘rin olish (SE)</td></tr></table></div>`,
+    quiz:[["Alkanlarning umumiy formulasi?",["CₙH₂ₙ₊₂","CₙH₂ₙ","CₙH₂ₙ₋₂","CₙHₙ"],0],["Benzol (C₆H₆) qaysi reaksiyaga moyil?",["O‘rin olish (SE)","Faqat parchalanish","Faqat gidroliz","Neytrallanish"],0]]},
+  {grade:"10-sinf",title:"11. Spirt, fenol, aldegid, keton va karbon kislotalar",summary:"Funksional guruhlar, esterlanish, kumush ko‘zgu, FeCl₃ bilan sifat reaksiya.",body:`
+    <div class="formula">R–COOH + R′–OH ⇌ R–COO–R′ + H₂O (esterlanish)</div>
+    <p>Aldegidlar «kumush ko‘zgu» reaksiyasini beradi. Fenol FeCl₃ bilan binafsha rang hosil qiladi.</p>`,
+    quiz:[["«Kumush ko‘zgu» reaksiyasi qaysi sinfga xos?",["Alkan","Aldegid","Efir","Tuz"],1],["Fenol FeCl₃ bilan qanday rang beradi?",["Qizil","Binafsha","Yashil","Sariq"],1]]},
+  {grade:"10-sinf",title:"12. Yog‘lar, uglevodlar, aminokislotalar, oqsillar va polimerlar",summary:"Sovunlanish, glyukoza, saxaroza, kraxmal, selluloza, biuret/ksantoprotein, vulkanizatsiya.",body:`
+    <div class="note"><b>Sifat reaksiyalari:</b> Kraxmal + I₂ → ko‘k; Oqsil + biuret → binafsha; Oqsil + HNO₃(kons) → sariq (ksantoprotein).</div>
+    <p>Kauchukni oltingugurt bilan qizdirish — <b>vulkanizatsiya</b>.</p>`,
+    quiz:[["Kraxmalga yod ta’sir ettirilganda qanday rang hosil bo‘ladi?",["Qizil","Ko‘k","Sariq","Qora"],1],["Kauchukni oltingugurt bilan ishlov berish:",["Kreking","Vulkanizatsiya","Distillash","Sublimatsiya"],1]]},
+
+  {grade:"11-sinf",title:"13. Termokimyo, kinetika va muvozanat",summary:"ΔH, Gess qonuni, Vant-Goff qoidasi, katalizator va Le-Shatelye prinsipi.",body:`
+    <div class="formula">v(T₂) = v(T₁) · γ^((T₂−T₁)/10) | ΔH < 0 (ekzotermik)</div>
+    <p>Katalizator aktivlanish energiyasini kamaytiradi, lekin muvozanatni siljitmaydi.</p>`,
+    quiz:[["Le-Shatelye prinsipi nimaga taalluqli?",["Kimyoviy muvozanatga","Atom massasiga","Kristall panjaraga","Yadro zaryadiga"],0],["Katalizator muvozanatni o‘zgartiradimi?",["Yo‘q","Ha, o‘ngga","Ha, chapga","Faqat gazda"],0]]},
+  {grade:"11-sinf",title:"14. Elektrokimyo, elektroliz, gaz qonunlari va yadro",summary:"Faradey qonuni, pV = nRT, unum (η), α/β/γ yemirilish.",body:`
+    <div class="formula">m = (M · I · t) / (z · F) | F = 96500 Kl/mol | pV = nRT | η = (m_am / m_naz) · 100%</div>
+    <p>Katodda qaytarilish, anodda oksidlanish boradi. α-yemirilishda Z 2 ga, A 4 ga kamayadi.</p>`,
+    quiz:[["Faradey doimiysi taxminan nechaga teng?",["96500 Kl/mol","8.314","22.4","6.02·10²³"],0],["Elektrolizda anodda qaysi jarayon boradi?",["Qaytarilish","Oksidlanish","Gidroliz","Kondensatsiya"],1]]}
 ];
 
-// Rich periodic table / chemical elements database
-const elementsData = [
-  {z:1,sym:"H",name:"Vodorod",mass:"1.008",type:"Metallmas",group:"1-guruh, 1-davr",info:"Eng yengil element. Suv va barcha organik birikmalar tarkibida mavjud. Yonuvchan rangsiz gaz.",ox:"+1, −1, 0",uses:"Ammiak sintezi, yoqilg‘i, vodorodlash."},
-  {z:2,sym:"He",name:"Geliy",mass:"4.003",type:"Inert gaz",group:"18-guruh, 1-davr",info:"Juda yengil, yonmaydigan inert gaz. Kimyoviy reaksiyalarga oson kirishmaydi.",ox:"0",uses:"Sharlar, MRI sovitish tizimlari, payvandlash."},
-  {z:6,sym:"C",name:"Uglerod",mass:"12.011",type:"Metallmas",group:"14-guruh, 2-davr",info:"Organik kimyoning asosi. Olmos, grafit va grafen allotropik shakllariga ega.",ox:"−4, +2, +4",uses:"Po‘lat, yoqilg‘i, polimerlar, tibbiyot."},
-  {z:7,sym:"N",name:"Azot",mass:"14.007",type:"Metallmas",group:"15-guruh, 2-davr",info:"Havoning ~78% ini tashkil qiladi. N₂ da mustahkam uch bog‘ mavjud.",ox:"−3 dan +5 gacha",uses:"O‘g‘itlar (NH₃, HNO₃), oqsillar, suyuq azot."},
-  {z:8,sym:"O",name:"Kislorod",mass:"15.999",type:"Metallmas",group:"16-guruh, 2-davr",info:"Nafas olish va yonish uchun zarur. O₂ va O₃ (ozon) allotropik shakllari bor.",ox:"−2, −1, +2",uses:"Metallurgiya, tibbiyot, suv tozalash."},
-  {z:9,sym:"F",name:"Ftor",mass:"18.998",type:"Galogen",group:"17-guruh, 2-davr",info:"Eng elektrmanfiy va eng faol galogen. Kuchli oksidlovchi.",ox:"−1",uses:"Tish pastasi, teflon, uran boyitish."},
-  {z:11,sym:"Na",name:"Natriy",mass:"22.990",type:"Ishqoriy metall",group:"1-guruh, 3-davr",info:"Yumshoq, suv bilan shiddatli reaksiyaga kirishadi. Kerovin ostida saqlanadi.",ox:"+1",uses:"Osh tuzi (NaCl), soda, sovun, lampalar."},
-  {z:12,sym:"Mg",name:"Magniy",mass:"24.305",type:"Ishqoriy-yer",group:"2-guruh, 3-davr",info:"Yengil metall, xlorofill tarkibida uchraydi. Yorqin alanga bilan yonadi.",ox:"+2",uses:"Yengil qotishmalar, dori-darmonlar."},
-  {z:13,sym:"Al",name:"Alyuminiy",mass:"26.982",type:"Metall",group:"13-guruh, 3-davr",info:"Yengil, korroziyaga chidamli oksid qavatli metall. Birikmalari amfoter.",ox:"+3",uses:"Aviatsiya, idishlar, elektr simlari."},
-  {z:14,sym:"Si",name:"Kremniy",mass:"28.085",type:"Metalloid",group:"14-guruh, 3-davr",info:"Yer qobig‘ida ko‘p tarqalgan. Muhim yarimo‘tkazgich.",ox:"−4, +4",uses:"Mikrochiplar, quyosh panellari, shisha."},
-  {z:15,sym:"P",name:"Fosfor",mass:"30.974",type:"Metallmas",group:"15-guruh, 3-davr",info:"Oq va qizil shakllari bor. DNK, RNK va ATF tarkibiga kiradi.",ox:"−3, +3, +5",uses:"Gugurt, mineral o‘g‘itlar."},
-  {z:16,sym:"S",name:"Oltingugurt",mass:"32.06",type:"Metallmas",group:"16-guruh, 3-davr",info:"Sariq qattiq modda. Kauchuk vulkanizatsiyasi va H₂SO₄ olishda muhim.",ox:"−2, +4, +6",uses:"Sulfat kislota, kauchuk, o‘g‘itlar."},
-  {z:17,sym:"Cl",name:"Xlor",mass:"35.45",type:"Galogen",group:"17-guruh, 3-davr",info:"Sarg‘ish-yashil zaharli gaz. Kuchli oksidlovchi.",ox:"−1, +1, +3, +5, +7",uses:"Suvni dezinfeksiya qilish, PVX, oqartirish."},
-  {z:19,sym:"K",name:"Kaliy",mass:"39.098",type:"Ishqoriy metall",group:"1-guruh, 4-davr",info:"Natriydan ham faolroq ishqoriy metall. Asab tizimi uchun zarur.",ox:"+1",uses:"Kaliyli o‘g‘itlar, sovun, shisha."},
-  {z:20,sym:"Ca",name:"Kalsiy",mass:"40.078",type:"Ishqoriy-yer",group:"2-guruh, 4-davr",info:"Suyak va tishlarning asosiy tarkibiy qismi.",ox:"+2",uses:"Sement, ohak, gips, qurilish."},
-  {z:26,sym:"Fe",name:"Temir",mass:"55.845",type:"Metall",group:"8-guruh, 4-davr",info:"Muhim sanoat metali. Ferromagnit. Qon gemoglobini tarkibida mavjud.",ox:"+2, +3",uses:"Po‘lat, cho‘yan, qurilish, mashinasozlik."},
-  {z:29,sym:"Cu",name:"Mis",mass:"63.546",type:"Metall",group:"11-guruh, 4-davr",info:"Qizg‘ish rangli, elektr va issiqlikni juda yaxshi o‘tkazadi.",ox:"+1, +2",uses:"Elektr simlari, bronza, jez."},
-  {z:30,sym:"Zn",name:"Rux",mass:"65.38",type:"Metall",group:"12-guruh, 4-davr",info:"Amfoter xossali birikmalar hosil qiladi. Temirni zangdan himoya qiladi.",ox:"+2",uses:"Galvanizatsiya, batareyalar, qotishmalar."},
-  {z:35,sym:"Br",name:"Brom",mass:"79.904",type:"Galogen",group:"17-guruh, 4-davr",info:"Odatdagi sharoitda suyuq bo‘lgan yagona metallmas.",ox:"−1, +1, +5",uses:"Dori vositalari, olovbardosh moddalar."},
-  {z:47,sym:"Ag",name:"Kumush",mass:"107.868",type:"Metall",group:"11-guruh, 5-davr",info:"Eng yuqori elektr o‘tkazuvchanlikka ega metall. Antibakterial.",ox:"+1",uses:"Zargarlik, elektronika, ko‘zgular."},
-  {z:53,sym:"I",name:"Yod",mass:"126.904",type:"Galogen",group:"17-guruh, 5-davr",info:"Qattiq, sublimatsiyalanuvchi binafsha-qora kristall. Qalqonsimon bez uchun muhim.",ox:"−1, +1, +5, +7",uses:"Tibbiyot antiseptigi, osh tuzini yodlash."},
-  {z:79,sym:"Au",name:"Oltin",mass:"196.967",type:"Metall",group:"11-guruh, 6-davr",info:"Korroziyaga juda chidamli asl metall.",ox:"+1, +3",uses:"Zargarlik, mikroelektronika, moliya."},
-  {z:80,sym:"Hg",name:"Simob",mass:"200.592",type:"Metall",group:"12-guruh, 6-davr",info:"Xona haroratida suyuq yagona metall. Bug‘lari juda zaharli.",ox:"+1, +2",uses:"Ilmiy asboblar (ehtiyotkorlik bilan)."}
+const FINAL_EXAM = [
+  {q:"7-sinf: 22.4 L (n.sh.) kislorod necha mol?",opts:["0.5 mol","1 mol","2 mol","22.4 mol"],a:1},
+  {q:"8-sinf: Nechta orbitalda maksimal 6 ta elektron bo‘ladi (p-pog‘onacha)?",opts:["1","2","3","6"],a:2},
+  {q:"8-sinf: Qaysi bog‘lanishda elektron jufti umumlashadi?",opts:["Ion","Kovalent","Metall","Yadro"],a:1},
+  {q:"9-sinf: Eng kuchli oksidlovchi galogen:",opts:["I₂","Br₂","Cl₂","F₂"],a:3},
+  {q:"9-sinf: Suvning vaqtinchalik qattiqligini ketkazish usuli:",opts:["Qaynatish","Filtrlash","Yuvish","Sovutish"],a:0},
+  {q:"10-sinf: Alkenlarning umumiy formulasi:",opts:["CₙH₂ₙ₊₂","CₙH₂ₙ","CₙH₂ₙ₋₂","CₙHₙ₋₆"],a:1},
+  {q:"10-sinf: Oqsillarga biuret reaksiyasida qanday rang hosil bo‘ladi?",opts:["Ko‘k","Binafsha","Yashil","Rangsiz"],a:1},
+  {q:"11-sinf: Ideal gaz holat tenglamasi:",opts:["pV = nRT","m = It","E = mc","pH = 7"],a:0},
+  {q:"11-sinf: Reaksiya unumi (η) formulasi:",opts:["m_naz / m_am","(m_am / m_naz) × 100%","n × Vm","Z + N"],a:1},
+  {q:"11-sinf: α-yemirilishda massa soni (A) qanday o‘zgaradi?",opts:["4 ga kamayadi","2 ga ortadi","O‘zgarmaydi","1 ga kamayadi"],a:0}
 ];
 
-// Deduplicate lessons by title
-const seenTitles = new Set();
-const lessons = rawLessons.filter(l => {
-  const key = l.title.trim().toLowerCase();
-  if (seenTitles.has(key)) return false;
-  seenTitles.add(key);
-  return true;
-});
+const GRADES = ["Barchasi","7-sinf","8-sinf","9-sinf","10-sinf","11-sinf"];
+let activeGrade = "Barchasi";
+let currentTopicIdx = 0;
+let activeQuiz = [];
+let activeQuizTitle = "";
+let activeQuizKey = "";
+let chosen = {};
 
-let currentIndex = 0;
-let selectedAnswers = {};
-let activeFilter = "Barchasi";
-let activeElFilter = "Barchasi";
-let completed = JSON.parse(localStorage.getItem("kimyo_completed_titles") || "[]");
-let bestScores = JSON.parse(localStorage.getItem("kimyo_scores_titles") || "{}");
+let state = JSON.parse(localStorage.getItem("ka_full_state_v1") || '{"done":[],"scores":{},"certs":[]}');
+function saveState(){ localStorage.setItem("ka_full_state_v1", JSON.stringify(state)); renderStats(); }
 
-const sections = ["Barchasi", ...new Set(lessons.map(x => x.section))];
-const elTypes = ["Barchasi", ...new Set(elementsData.map(x => x.type))];
-
-function saveProgress() {
-  localStorage.setItem("kimyo_completed_titles", JSON.stringify(completed));
-  localStorage.setItem("kimyo_scores_titles", JSON.stringify(bestScores));
-  updateStats();
+function renderStats(){
+  document.getElementById("stTopics").textContent = TOPICS.length;
+  document.getElementById("stDone").textContent = state.done.length;
+  const vals = Object.values(state.scores);
+  const avg = vals.length ? Math.round(vals.reduce((a,b)=>a+b,0)/vals.length) : 0;
+  document.getElementById("stAvg").textContent = avg + "%";
+  document.getElementById("stCerts").textContent = state.certs.length;
 }
 
-function updateStats() {
-  document.getElementById("totalCount").textContent = lessons.length;
-  document.getElementById("doneCount").textContent = completed.length;
-  document.getElementById("percentCount").textContent =
-    Math.round((completed.length / lessons.length) * 100) + "%";
-}
-
-function switchMode(mode) {
-  const isLessons = mode === "lessons";
-  document.getElementById("lessonsPanel").classList.toggle("hidden", !isLessons);
-  document.getElementById("elementsPanel").classList.toggle("hidden", isLessons);
-  document.getElementById("tabLessons").classList.toggle("active", isLessons);
-  document.getElementById("tabElements").classList.toggle("active", !isLessons);
-}
-
-function renderFilters() {
-  const box = document.getElementById("filters");
+function renderFilters(){
+  const box = document.getElementById("gradeFilters");
   box.innerHTML = "";
-  sections.forEach(s => {
+  GRADES.forEach(g => {
     const b = document.createElement("button");
-    b.className = "filter " + (activeFilter === s ? "active" : "");
-    b.textContent = s;
-    b.onclick = () => { activeFilter = s; renderFilters(); renderLessons(); };
+    b.className = "filter " + (activeGrade === g ? "active" : "");
+    b.textContent = g;
+    b.onclick = () => { activeGrade = g; renderFilters(); renderTopics(); };
     box.appendChild(b);
   });
 }
 
-function renderLessons() {
-  const q = document.getElementById("search").value.toLowerCase().trim();
-  const box = document.getElementById("lessonList");
-  box.innerHTML = "";
-  const found = lessons
-    .map((x, i) => ({ ...x, index: i }))
-    .filter(x =>
-      (activeFilter === "Barchasi" || x.section === activeFilter) &&
-      (x.title.toLowerCase().includes(q) || x.section.toLowerCase().includes(q))
-    );
-  if (!found.length) {
-    box.innerHTML = "<p style='color:var(--muted)'>Mavzu topilmadi.</p>";
-    return;
-  }
-  found.forEach(x => {
-    const done = completed.includes(x.title);
-    const best = bestScores[x.title] || 0;
-    const card = document.createElement("div");
-    card.className = "lesson";
-    card.innerHTML = `
-      <h3>${done ? "✓ " : ""}${x.title}</h3>
-      <p>${x.section}</p>
-      <div class="lesson-meta">
-        <span class="tag">${x.quiz.length} ta test</span>
-        <span>${best > 0 ? "Eng yaxshi: " + best + "%" : (done ? "O‘zlashtirilgan" : "O‘rganilmagan")}</span>
-      </div>
-      <div class="progress"><div style="width:${best > 0 ? best : (done ? 100 : 0)}%"></div></div>`;
-    card.onclick = () => openLesson(x.index);
-    box.appendChild(card);
-  });
-}
-
-function renderElementFilters() {
-  const box = document.getElementById("elementFilters");
-  box.innerHTML = "";
-  elTypes.forEach(t => {
-    const b = document.createElement("button");
-    b.className = "filter " + (activeElFilter === t ? "active" : "");
-    b.textContent = t;
-    b.onclick = () => { activeElFilter = t; renderElementFilters(); renderElements(); };
-    box.appendChild(b);
-  });
-}
-
-function renderElements() {
-  const q = document.getElementById("elementSearch").value.toLowerCase().trim();
-  const box = document.getElementById("elementsList");
-  box.innerHTML = "";
-  const found = elementsData.filter(e =>
-    (activeElFilter === "Barchasi" || e.type === activeElFilter) &&
-    (e.name.toLowerCase().includes(q) || e.sym.toLowerCase().includes(q) || String(e.z) === q)
+function renderTopics(){
+  const q = document.getElementById("searchInput").value.toLowerCase().trim();
+  const grid = document.getElementById("topicsGrid");
+  grid.innerHTML = "";
+  const list = TOPICS.map((t,i)=>({...t,i})).filter(t =>
+    (activeGrade === "Barchasi" || t.grade === activeGrade) &&
+    (t.title.toLowerCase().includes(q) || t.summary.toLowerCase().includes(q) || t.grade.toLowerCase().includes(q))
   );
-  if (!found.length) {
-    box.innerHTML = "<p style='color:var(--muted)'>Element topilmadi.</p>";
-    return;
-  }
-  found.forEach(e => {
+  list.forEach(t => {
+    const done = state.done.includes(t.title);
+    const best = state.scores[t.title] || 0;
     const card = document.createElement("div");
-    card.className = "el-card";
+    card.className = "card";
     card.innerHTML = `
-      <div class="el-top"><span class="el-num">№ ${e.z}</span><span class="el-mass">${e.mass}</span></div>
-      <div class="el-sym">${e.sym}</div>
-      <div class="el-name">${e.name}</div>
-      <div class="el-group">${e.type}</div>`;
-    card.onclick = () => openElement(e);
-    box.appendChild(card);
+      <div class="card-top">
+        <span class="badge">${t.grade}</span>
+        <span class="badge ${best>=80?'green':(done?'amber':'')}">${best>0?best+'%':(done?'O‘zlashtirilgan':'Yangi')}</span>
+      </div>
+      <h3>${done?'✓ ':''}${t.title}</h3>
+      <p>${t.summary}</p>
+      <div class="progress"><div style="width:${best>0?best:(done?100:0)}%"></div></div>`;
+    card.onclick = () => openTopic(t.i);
+    grid.appendChild(card);
   });
 }
 
-function openElement(e) {
-  document.getElementById("home").classList.add("hidden");
-  document.getElementById("lessonPage").classList.add("hidden");
-  document.getElementById("quizPage").classList.add("hidden");
-  document.getElementById("elementPage").classList.remove("hidden");
-  document.getElementById("elDetailType").textContent = e.type;
-  document.getElementById("elDetailNum").textContent = `Tartib raqami: ${e.z} | Ar ≈ ${e.mass}`;
-  document.getElementById("elDetailTitle").textContent = `${e.sym} — ${e.name}`;
-  document.getElementById("elDetailBody").innerHTML = `
-    <div class="formula">Joylashuvi: ${e.group} &nbsp;|&nbsp; Oksidlanish darajasi: ${e.ox}</div>
-    <h3>Asosiy ma’lumot</h3>
-    <p>${e.info}</p>
-    <h3>Qo‘llanilishi</h3>
-    <div class="note">${e.uses}</div>`;
-  window.scrollTo(0, 0);
+function openTopic(idx){
+  currentTopicIdx = idx;
+  const t = TOPICS[idx];
+  document.getElementById("homeView").classList.add("hidden");
+  document.getElementById("quizView").classList.add("hidden");
+  document.getElementById("topicView").classList.remove("hidden");
+  document.getElementById("tGrade").textContent = t.grade;
+  const best = state.scores[t.title] || 0;
+  document.getElementById("tBest").textContent = best ? `Eng yaxshi test: ${best}%` : "Test ishlanmagan";
+  document.getElementById("tTitle").textContent = t.title;
+  document.getElementById("tBody").innerHTML = t.body;
+  const isDone = state.done.includes(t.title);
+  document.getElementById("btnDone").textContent = isDone ? "✓ O‘zlashtirilgan" : "✓ O‘rganib bo‘ldim";
+  document.getElementById("doneMsg").textContent = isDone ? "Mavzu o‘rganilganlar ro‘yxatida." : "";
+  window.scrollTo(0,0);
 }
 
-function openLesson(index) {
-  currentIndex = index;
-  document.getElementById("home").classList.add("hidden");
-  document.getElementById("elementPage").classList.add("hidden");
-  document.getElementById("quizPage").classList.add("hidden");
-  document.getElementById("lessonPage").classList.remove("hidden");
-  const x = lessons[index];
-  document.getElementById("lessonTitle").textContent = x.title;
-  document.getElementById("lessonSection").textContent = x.section;
-  document.getElementById("lessonTheory").innerHTML = x.theory;
-  const isDone = completed.includes(x.title);
-  document.getElementById("doneButton").textContent = isDone ? "✓ O‘zlashtirilgan" : "✓ O‘rganib bo‘ldim";
-  document.getElementById("doneMessage").textContent = isDone ? "Bu mavzuni o‘rganilgan deb belgilagansiz." : "";
-  window.scrollTo(0, 0);
+function toggleDone(){
+  const title = TOPICS[currentTopicIdx].title;
+  if(!state.done.includes(title)) state.done.push(title);
+  saveState();
+  document.getElementById("btnDone").textContent = "✓ O‘zlashtirilgan";
+  document.getElementById("doneMsg").textContent = "Saqlandi!";
 }
 
-function markDone() {
-  const title = lessons[currentIndex].title;
-  if (!completed.includes(title)) completed.push(title);
-  saveProgress();
-  document.getElementById("doneButton").textContent = "✓ O‘zlashtirilgan";
-  document.getElementById("doneMessage").textContent = "Mavzu o‘rganilganlar ro‘yxatiga qo‘shildi!";
+function goHome(){
+  document.getElementById("topicView").classList.add("hidden");
+  document.getElementById("quizView").classList.add("hidden");
+  document.getElementById("homeView").classList.remove("hidden");
+  renderTopics();
+  window.scrollTo(0,0);
 }
 
-function goHome() {
-  document.getElementById("lessonPage").classList.add("hidden");
-  document.getElementById("elementPage").classList.add("hidden");
-  document.getElementById("quizPage").classList.add("hidden");
-  document.getElementById("home").classList.remove("hidden");
-  renderLessons();
-  window.scrollTo(0, 0);
+function startTopicQuiz(){
+  const t = TOPICS[currentTopicIdx];
+  openQuizEngine(t.quiz.map(x=>({q:x[0],opts:x[1],a:x[2]})), t.title, `${t.grade} • Mavzu testi`, t.title, ()=>openTopic(currentTopicIdx));
 }
 
-function goHomeToElements() {
-  goHome();
-  switchMode("elements");
+function openFinalExam(){
+  openQuizEngine(FINAL_EXAM, "7–11-sinf Yakuniy Milliy Sertifikat Sinovi", "10 ta savol • QR Sertifikat", "FINAL_7_11", goHome);
 }
 
-function backToLesson() { openLesson(currentIndex); }
+function openQuizEngine(questions, title, badge, key, backFn){
+  activeQuiz = questions;
+  activeQuizTitle = title;
+  activeQuizKey = key;
+  chosen = {};
+  document.getElementById("homeView").classList.add("hidden");
+  document.getElementById("topicView").classList.add("hidden");
+  document.getElementById("quizView").classList.remove("hidden");
+  document.getElementById("quizBackBtn").onclick = backFn;
+  document.getElementById("qBadge").textContent = badge;
+  document.getElementById("qTitle").textContent = title;
+  document.getElementById("qResult").classList.add("hidden");
 
-function startQuiz() {
-  selectedAnswers = {};
-  document.getElementById("lessonPage").classList.add("hidden");
-  document.getElementById("quizPage").classList.remove("hidden");
-  document.getElementById("quizTitle").textContent = lessons[currentIndex].title + " — test";
-  document.getElementById("quizResult").classList.add("hidden");
-  const box = document.getElementById("quizQuestions");
-  box.innerHTML = "";
-  lessons[currentIndex].quiz.forEach((q, i) => {
+  const list = document.getElementById("qList");
+  list.innerHTML = "";
+  questions.forEach((item, i) => {
     const div = document.createElement("div");
-    div.className = "quiz-question";
-    div.innerHTML = `<h3>${i + 1}. ${q[0]}</h3>`;
-    q[1].forEach((option, j) => {
+    div.className = "q-card";
+    div.innerHTML = `<h4>${i+1}. ${item.q}</h4>`;
+    item.opts.forEach((opt, j) => {
       const b = document.createElement("button");
-      b.className = "option";
-      b.textContent = String.fromCharCode(65 + j) + ") " + option;
+      b.className = "opt";
+      b.textContent = String.fromCharCode(65+j) + ") " + opt;
       b.onclick = () => {
-        selectedAnswers[i] = j;
-        div.querySelectorAll(".option").forEach(el => el.classList.remove("selected"));
-        b.classList.add("selected");
+        chosen[i] = j;
+        div.querySelectorAll(".opt").forEach(el=>el.classList.remove("sel"));
+        b.classList.add("sel");
       };
       div.appendChild(b);
     });
-    box.appendChild(div);
+    list.appendChild(div);
   });
-  window.scrollTo(0, 0);
+  window.scrollTo(0,0);
 }
 
-function finishQuiz() {
-  const lesson = lessons[currentIndex];
-  const questions = lesson.quiz;
-  if (Object.keys(selectedAnswers).length !== questions.length) {
+function submitQuiz(){
+  if(Object.keys(chosen).length !== activeQuiz.length){
     alert("Iltimos, barcha savollarga javob bering.");
     return;
   }
-  let score = 0;
-  let mistakes = [];
-  questions.forEach((q, i) => {
-    const div = document.querySelectorAll(".quiz-question")[i];
-    if (selectedAnswers[i] === q[2]) {
-      score++;
-    } else {
-      mistakes.push({ q: q[0], yours: q[1][selectedAnswers[i]], correct: q[1][q[2]] });
-    }
-    div.querySelectorAll(".option").forEach((b, j) => {
-      if (j === q[2]) b.classList.add("correct");
-      else if (j === selectedAnswers[i]) b.classList.add("wrong");
+  let ok = 0;
+  activeQuiz.forEach((item, i) => {
+    const div = document.querySelectorAll(".q-card")[i];
+    if(chosen[i] === item.a) ok++;
+    div.querySelectorAll(".opt").forEach((b, j) => {
+      if(j === item.a) b.classList.add("ok");
+      else if(j === chosen[i]) b.classList.add("bad");
       b.disabled = true;
     });
   });
+  const pct = Math.round((ok / activeQuiz.length) * 100);
+  state.scores[activeQuizKey] = Math.max(state.scores[activeQuizKey] || 0, pct);
+  if(pct >= 70 && activeQuizKey !== "FINAL_7_11" && !state.done.includes(activeQuizKey)){
+    state.done.push(activeQuizKey);
+  }
+  const certId = "KA711-" + Math.floor(100000 + Math.random()*899999);
+  const tgUser = (window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.user);
+  const defaultName = tgUser ? `${tgUser.first_name || ""} ${tgUser.last_name || ""}`.trim() : "Maxamatraximova Mubina";
 
-  const percent = Math.round((score / questions.length) * 100);
-  bestScores[lesson.title] = Math.max(bestScores[lesson.title] || 0, percent);
-  if (percent >= 70 && !completed.includes(lesson.title)) completed.push(lesson.title);
-  saveProgress();
+  const res = document.getElementById("qResult");
+  res.classList.remove("hidden");
+  res.innerHTML = `
+    <h2 style="margin-top:0">Natija: ${ok} / ${activeQuiz.length} (${pct}%)</h2>
+    <p>${pct>=80 ? "Tabriklaymiz! QR kodli sertifikat olish huquqini qo‘lga kiritdingiz." : "80% va undan yuqori natija uchun testni qayta ishlang."}</p>
+    ${pct>=80 ? `
+      <div class="input-row">
+        <input id="studentNameInput" value="${defaultName}" placeholder="O‘quvchi F.I.Sh.">
+        <button class="btn btn-success" onclick="buildCert('${certId}', ${pct})">🏅 Sertifikatni yangilash</button>
+        <button class="btn btn-soft" onclick="window.print()">🖨️ Chop etish / PDF</button>
+      </div>
+      <div id="certMount"></div>
+    ` : `<button class="btn btn-primary" onclick="submitQuizReset()">🔄 Qayta ishlash</button>`}
+    <div class="actions">
+      <button class="btn btn-success" onclick="sendResultToBot('${certId}', ${pct})">📤 Botga yuborish</button>
+      <button class="btn btn-outline" onclick="goHome()">🏠 Asosiy sahifa</button>
+    </div>
+  `;
+  if(pct>=80) buildCert(certId, pct);
+  res.scrollIntoView({behavior:"smooth"});
+}
 
-  const certId = `KA-2027-${Math.floor(10000 + Math.random() * 89999)}`;
-  const mistakesHtml = mistakes.length ? `
-    <div class="review-box">
-      <h4 style="margin:0 0 8px;color:var(--red)">❌ Xatolar ustida ishlash (${mistakes.length} ta)</h4>
-      ${mistakes.map(m => `
-        <div class="review-item">
-          <div><b>${m.q}</b></div>
-          <div style="color:var(--red)">Sizning javob: ${m.yours}</div>
-          <div style="color:var(--green)">To‘g‘ri javob: ${m.correct}</div>
-        </div>
-      `).join("")}
-    </div>` : `<div class="note"><b>Mukammal!</b> Hech qanday xato yo‘q.</div>`;
+function submitQuizReset(){
+  openQuizEngine(activeQuiz, activeQuizTitle, "Qayta urinish", activeQuizKey, goHome);
+}
 
-  const certHtml = percent >= 80 ? `
-    <div class="cert-wrap">
-      <div class="tag green">RASMIY NATIJA</div>
-      <h3>🏆 Kimyo Akademiyasi Sertifikati</h3>
-      <p style="margin:6px 0"><b>${lesson.title}</b> mavzusidan <b>${percent}%</b> natija qayd etildi!</p>
-      <div id="certQrBox" class="cert-qr"></div>
-      <div class="cert-id">ID: ${certId} • Muallif: Maxamatraximova Mubina</div>
-    </div>` : "";
-
-  const result = document.getElementById("quizResult");
-  result.classList.remove("hidden");
-  result.innerHTML = `
-    <h2 style="margin-top:0">Test natijasi</h2>
-    <h2 style="color:var(--primary);font-size:32px;margin:4px 0">${score} / ${questions.length} (${percent}%)</h2>
-    <p>${percent >= 80 ? "Ajoyib! Mavzuni juda yaxshi o‘zlashtirgansiz." : "Yaxshi harakat! Nazariyani qayta ko‘rib, yana urinib ko‘ring."}</p>
-    <p style="font-size:13px;color:var(--muted)">Eng yaxshi natijangiz: <b>${bestScores[lesson.title]}%</b></p>
-    ${mistakesHtml}
-    ${certHtml}
-    <div class="action-row">
-      <button class="primary" onclick="startQuiz()">🔄 Qayta ishlash</button>
-      <button class="success" onclick="sendToBot('${lesson.title.replace(/'/g,"")}', ${percent}, '${certId}')">📤 Botga yuborish</button>
-      <button class="outline" onclick="goHome()">🏠 Asosiy sahifa</button>
+function buildCert(certId, pct){
+  const name = (document.getElementById("studentNameInput")?.value || "O‘quvchi").trim();
+  const dateStr = new Date().toLocaleDateString("uz-UZ");
+  if(!state.certs.find(c=>c.id===certId)){
+    state.certs.push({id:certId,name,title:activeQuizTitle,pct,date:dateStr});
+    saveState();
+  }
+  const mount = document.getElementById("certMount");
+  mount.innerHTML = `
+    <div class="cert">
+      <span class="badge green">RASMIY SERTIFIKAT</span>
+      <h3>Kimyo Akademiyasi (7–11-sinf)</h3>
+      <p style="margin:4px 0">Ushbu sertifikat</p>
+      <div style="font-size:20px;font-weight:800;color:#1b1633;margin:4px 0">${name}</div>
+      <p style="margin:4px 0">ga <b>${activeQuizTitle}</b> bo‘yicha <b>${pct}%</b> natija uchun berildi.</p>
+      <div id="qrBox" class="cert-qr"></div>
+      <div class="cert-meta">ID: ${certId} • Sana: ${dateStr} • Muallif: Maxamatraximova Mubina</div>
     </div>`;
-
-  if (percent >= 80 && window.QRCode) {
-    new QRCode(document.getElementById("certQrBox"), {
-      text: `Kimyo Akademiyasi Pro | ${lesson.title} | ${percent}% | ${certId}`,
-      width: 112,
-      height: 112,
-      colorDark: "#2b1c63",
-      colorLight: "#ffffff"
+  if(window.QRCode){
+    new QRCode(document.getElementById("qrBox"), {
+      text: `CERT|${certId}|${name}|${activeQuizTitle}|${pct}%|${dateStr}`,
+      width: 120, height: 120, colorDark:"#281961", colorLight:"#ffffff"
     });
   }
-
-  result.scrollIntoView({ behavior: "smooth" });
 }
 
-function sendToBot(topic, percent, certId) {
-  const payload = JSON.stringify({ type: "quiz_result", topic, percent, certId });
-  if (window.Telegram && Telegram.WebApp && Telegram.WebApp.sendData) {
+function sendResultToBot(certId, pct){
+  const payload = JSON.stringify({type:"chem_7_11_cert", certId, title:activeQuizTitle, pct});
+  if(window.Telegram && Telegram.WebApp && Telegram.WebApp.sendData){
     Telegram.WebApp.sendData(payload);
   } else {
-    alert(`Natija tayyor (Telegram Mini App ichida botga yuboriladi):\nMavzu: ${topic}\nNatija: ${percent}%\nID: ${certId}`);
+    alert(`Botga yuborish paketi tayyor:\n${payload}`);
   }
 }
 
-document.getElementById("search").addEventListener("input", renderLessons);
-document.getElementById("elementSearch").addEventListener("input", renderElements);
+document.getElementById("searchInput").addEventListener("input", renderTopics);
 renderFilters();
-renderLessons();
-renderElementFilters();
-renderElements();
-updateStats();
-
-if (window.Telegram && window.Telegram.WebApp) {
-  Telegram.WebApp.ready();
-  Telegram.WebApp.expand();
-}
+renderTopics();
+renderStats();
+if(window.Telegram && Telegram.WebApp){ Telegram.WebApp.ready(); Telegram.WebApp.expand(); }
 </script>
 </body>
 </html>

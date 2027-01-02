@@ -41,7 +41,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .tag{display:inline-block;background:var(--soft);color:var(--primary);border-radius:8px;padding:2px 8px;font-size:11px;margin-right:6px}
 .flash{min-height:230px;display:flex;flex-direction:column;justify-content:center;text-align:center;margin-top:10px}
 .flash .eq{font-size:21px}
-nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:7px 6px calc(7px + env(safe-area-inset-bottom));z-index:5}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:7px 6px calc(7px + env(safe-area-inset-bottom));z-index:5}
 nav button{border:0;background:none;font-size:11px;color:var(--muted);border-radius:12px;padding:5px}
 nav button span{display:block;font-size:20px}
 nav button.on{color:var(--primary);background:var(--soft)}
@@ -78,6 +78,7 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 <button data-t="home"><span>📚</span>Mavzular</button>
 <button data-t="rx"><span>⚗️</span>Reaksiyalar</button>
 <button data-t="learn"><span>🧠</span>Yodlash</button>
+<button data-t="tasks"><span>🧮</span>Masalalar</button>
 <button data-t="exam"><span>🏆</span>Imtihon</button>
 </nav>
 <script>
@@ -2786,6 +2787,11 @@ function home(){
   view.innerHTML = `<header><h1>🧪 Kimyo Akademiyasi</h1><p>Milliy sertifikatga tayyorgarlik</p>
     <div class="bar"><i style="width:${pct}%"></i></div><small>${completed.length}/${L.length} mavzu · ${pct}%</small></header>
     <div id="review"></div><input id="s" placeholder="🔎 Mavzu qidiring..."><div class="chips" id="f"></div><div class="grid" id="list"></div>`;
+  const wrong = load("kimyo_mistakes", []).length;
+  if(wrong){
+    const m = el(`<button class="btn alt" style="margin:0 0 12px">📕 Xatolar daftari (${wrong})</button>`);
+    m.onclick = mistakes; $("#review").appendChild(m);
+  }
   if(completed.length){
     const b = el(`<button class="btn alt" style="margin:0 0 12px">🔁 O‘tilgan mavzulardan takrorlash testi</button>`);
     b.onclick = () => quiz("Takrorlash testi", shuffle(completed.flatMap(i=>L[i].quiz)).slice(0,5), home);
@@ -2829,6 +2835,7 @@ function quiz(title, qs, goBack, id){
   $("#fin").onclick = () => {
     if(picked.filter(v=>v!==undefined).length < qs.length){ $("#res").innerHTML="<p class='muted'>Barcha savollarga javob bering.</p>"; return }
     items.forEach(d => d.querySelectorAll(".opt").forEach(b => { if(b.dataset.ok) b.classList.add("good"); else if(b.classList.contains("sel")) b.classList.add("bad"); b.disabled=true }));
+    record(items);
     const pct = Math.round(picked.filter(Boolean).length / qs.length * 100);
     if(id!=null){ scores[id]=Math.max(scores[id]||0,pct); save("kimyo_scores",scores) }
     $("#fin").remove();
@@ -2921,6 +2928,7 @@ function runExam(){
       if(b.dataset.ok){ b.classList.add("good"); if(b.classList.contains("sel")) score++ } else if(b.classList.contains("sel")) b.classList.add("bad");
       b.disabled = true;
     }));
+    record(all);
     const pct = Math.round(score/all.length*100);
     save("kimyo_best", Math.max(load("kimyo_best",0), pct));
     $("#fin").remove();
@@ -2932,7 +2940,49 @@ function runExam(){
   tick(); examTimer = setInterval(tick,1000);
 }
  
-const tabs = {home, rx, learn, exam};
+/* ---------- Xatolar daftari ---------- */
+function record(cards){
+  let list = load("kimyo_mistakes", []);
+  cards.forEach(d => {
+    const opts = [...d.querySelectorAll(".opt")], text = d.querySelector("b").textContent.replace(/^\d+\. /,"");
+    const ok = opts.findIndex(b=>b.dataset.ok), picked = opts.findIndex(b=>b.classList.contains("sel"));
+    list = list.filter(q => q[0]!==text);
+    if(picked!==ok) list.push([text, opts.map(b=>b.textContent), ok]);
+  });
+  save("kimyo_mistakes", list);
+}
+function mistakes(){
+  const list = load("kimyo_mistakes", []);
+  if(!list.length){ home(); return }
+  quiz("📕 Xatolar daftari", shuffle(list).slice(0,10), home);
+}
+ 
+/* ---------- Masalalar ---------- */
+const TASKS = [["Mol", "36 g suv necha mol? (M(H₂O)=18)", 2.0, "mol", ["n = m / M", "n = 36 / 18 = 2 mol"]], ["Mol", "0,5 mol CO₂ massasi necha gramm?", 22.0, "g", ["M(CO₂) = 12 + 2·16 = 44 g/mol", "m = n·M = 0,5·44 = 22 g"]], ["Mol", "3 mol NaOH massasi necha gramm?", 120.0, "g", ["M(NaOH) = 40 g/mol", "m = 3·40 = 120 g"]], ["Mol", "49 g H₂SO₄ necha mol?", 0.5, "mol", ["M(H₂SO₄) = 98 g/mol", "n = 49 / 98 = 0,5 mol"]], ["Mol", "2 mol modda ichida nechta molekula bor? Javobni ×10²³ ko‘rinishida yozing.", 12.04, "×10²³", ["N = n·N_A", "N = 2·6,02·10²³ = 12,04·10²³"]], ["Gaz", "n.sh. da 11,2 l kislorod necha mol?", 0.5, "mol", ["n = V / 22,4", "n = 11,2 / 22,4 = 0,5 mol"]], ["Gaz", "n.sh. da 8,8 g CO₂ qancha hajm egallaydi?", 4.48, "l", ["n = 8,8 / 44 = 0,2 mol", "V = 0,2·22,4 = 4,48 l"]], ["Gaz", "CH₄ ning vodorodga nisbatan zichligi nechaga teng?", 8.0, "", ["D = M(CH₄) / M(H₂)", "D = 16 / 2 = 8"]], ["Gaz", "Vodorodga nisbatan zichligi 22 bo‘lgan gazning molyar massasini toping.", 44.0, "g/mol", ["M = D·M(H₂)", "M = 22·2 = 44 g/mol"]], ["Massa ulushi", "200 g eritmada 30 g tuz bor. Tuzning massa ulushi necha foiz?", 15.0, "%", ["ω = m(tuz) / m(eritma)·100 %", "ω = 30 / 200·100 = 15 %"]], ["Massa ulushi", "20 g shakar 180 g suvda eritildi. Massa ulushi necha foiz?", 10.0, "%", ["m(eritma) = 20 + 180 = 200 g", "ω = 20 / 200·100 = 10 %"]], ["Massa ulushi", "300 g 10 % li eritma tayyorlash uchun necha gramm tuz kerak?", 30.0, "g", ["m(tuz) = m(eritma)·ω", "m = 300·0,1 = 30 g"]], ["Massa ulushi", "100 g 20 % li eritmaga 100 g suv qo‘shildi. Yangi massa ulushi necha foiz?", 10.0, "%", ["Tuz: 100·0,2 = 20 g", "Eritma: 100 + 100 = 200 g", "ω = 20 / 200·100 = 10 %"]], ["Massa ulushi", "100 g 10 % li va 300 g 30 % li eritma aralashtirildi. Natijaviy massa ulushi necha foiz?", 25.0, "%", ["Tuz: 10 + 90 = 100 g", "Eritma: 400 g", "ω = 100 / 400·100 = 25 %"]], ["Massa ulushi", "CaCO₃ tarkibida kalsiyning massa ulushi necha foiz?", 40.0, "%", ["M(CaCO₃) = 100 g/mol", "ω(Ca) = 40 / 100·100 = 40 %"]], ["Konsentratsiya", "2 l eritmada 80 g NaOH bor. Molyar konsentratsiyani toping.", 1.0, "mol/l", ["n = 80 / 40 = 2 mol", "C = n / V = 2 / 2 = 1 mol/l"]], ["Konsentratsiya", "0,5 l 2 mol/l li HCl eritmasida necha gramm HCl bor?", 36.5, "g", ["n = C·V = 2·0,5 = 1 mol", "m = 1·36,5 = 36,5 g"]], ["Tenglama bo‘yicha", "4 g vodorod yonganda necha gramm suv hosil bo‘ladi?", 36.0, "g", ["2H₂ + O₂ → 2H₂O", "n(H₂) = 4 / 2 = 2 mol, n(H₂O) = 2 mol", "m = 2·18 = 36 g"]], ["Tenglama bo‘yicha", "13 g rux xlorid kislotada eriganda n.sh. da qancha vodorod ajraladi?", 4.48, "l", ["Zn + 2HCl → ZnCl₂ + H₂", "n(Zn) = 13 / 65 = 0,2 mol = n(H₂)", "V = 0,2·22,4 = 4,48 l"]], ["Tenglama bo‘yicha", "50 g CaCO₃ parchalanganda necha gramm CaO hosil bo‘ladi?", 28.0, "g", ["CaCO₃ → CaO + CO₂", "n = 50 / 100 = 0,5 mol", "m(CaO) = 0,5·56 = 28 g"]], ["Tenglama bo‘yicha", "16 g metan to‘la yonishi uchun n.sh. da necha litr kislorod kerak?", 44.8, "l", ["CH₄ + 2O₂ → CO₂ + 2H₂O", "n(CH₄) = 1 mol, n(O₂) = 2 mol", "V = 2·22,4 = 44,8 l"]], ["Unum", "100 g CaCO₃ dan 42 g CaO olindi. Reaksiya unumi necha foiz?", 75.0, "%", ["Nazariy: 1 mol CaO = 56 g", "unum = 42 / 56·100 = 75 %"]], ["Unum", "Nazariy 40 g mahsulot kutilgan, unum 80 %. Amalda necha gramm olinadi?", 32.0, "g", ["m(amaliy) = m(nazariy)·unum", "m = 40·0,8 = 32 g"]], ["Formula", "Tarkibida 75 % C va 25 % H bo‘lgan uglevodorodda har bir C atomiga nechta H to‘g‘ri keladi?", 4.0, "ta", ["C : H = 75/12 : 25/1 = 6,25 : 25 = 1 : 4", "Formula CH₄"]], ["Formula", "Vodorodga nisbatan zichligi 14 bo‘lgan alkenda nechta uglerod atomi bor?", 2.0, "ta", ["M = 14·2 = 28", "CₙH₂ₙ: 14n = 28, n = 2 (C₂H₄)"]]];
+let taskCat = "Barchasi";
+function tasks(){
+  const solved = load("kimyo_solved", []);
+  view.innerHTML = `<h2>🧮 Masalalar</h2><p class="muted">Yechildi: ${solved.length}/${TASKS.length}</p><div class="chips" id="f"></div><div class="grid" id="list"></div>`;
+  chips($("#f"), ["Barchasi", ...new Set(TASKS.map(t=>t[0]))].map(s=>[s,s]), taskCat, v=>{taskCat=v;tasks()});
+  TASKS.forEach(([cat,q,ans,unit,steps], i) => {
+    if(taskCat!=="Barchasi" && cat!==taskCat) return;
+    const c = el(`<div class="card"><span class="tag">${cat}</span>${solved.includes(i)?"✅":""}<p>${q}</p><input inputmode="decimal" placeholder="Javob ${unit}">
+      <div class="row"><button class="btn">Tekshirish</button><button class="btn alt">Yechim</button></div><p class="msg"></p><div class="note" hidden>${steps.join("<br>")}</div></div>`);
+    const [check, show] = c.querySelectorAll(".btn"), msg = c.querySelector(".msg");
+    check.onclick = () => {
+      const v = parseFloat(c.querySelector("input").value.replace(",","."));
+      if(isNaN(v)){ msg.textContent = "Javobni son bilan yozing."; return }
+      if(Math.abs(v-ans) <= Math.abs(ans)*0.01){
+        msg.textContent = "To‘g‘ri! Barakalla! 🎉";
+        if(!solved.includes(i)){ solved.push(i); save("kimyo_solved", solved) }
+      } else msg.textContent = "Hali to‘g‘ri emas. Yana urinib ko‘ring yoki yechimni oching. 💪";
+    };
+    show.onclick = () => { const n=c.querySelector(".note"); n.hidden=!n.hidden };
+    $("#list").appendChild(c);
+  });
+}
+ 
+const tabs = {home, rx, learn, tasks, exam};
 function open(t){
   clearInterval(examTimer);
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
